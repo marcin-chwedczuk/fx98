@@ -119,10 +119,6 @@
     -fx-background-image: url($image-tree-minus);
 }
 
-.tree-cell .label {
-    -fx-padding: 0 0 0 2px;
-}
-
 // Tables: rows of plain cells, no grid lines (Windows' list views in report
 // view draw none).
 .table-view,
@@ -170,9 +166,16 @@
     -fx-border-color: c(focus-on-highlight);
 }
 
+// In cell selection every cell keeps a transparent focus rectangle, so the
+// focused one doesn't move.
+.table-view:cell-selection .table-cell,
+.tree-table-view:cell-selection .tree-table-cell {
+    @include focus-rect(0);
+    -fx-padding: -1px 3px ($text-line-correction - 1px) 3px;
+}
+
 .table-view:focused:cell-selection > .virtual-flow > .clipped-container > .sheet > .table-row-cell > .table-cell:focused,
 .tree-table-view:focused:cell-selection > .virtual-flow > .clipped-container > .sheet > .tree-table-row-cell > .tree-table-cell:focused {
-    @include focus-rect(0);
     @include focus-rect-shown;
 }
 
@@ -233,9 +236,11 @@
     -fx-font-size: $font-size;
 }
 
+// (The header row sizes the image by its padding alone.)
 .table-view .show-hide-column-image,
 .tree-table-view .show-hide-column-image {
     @include glyph(plus);
+    -fx-padding: 2.5px;
 }
 
 // While a column is dragged and resized.

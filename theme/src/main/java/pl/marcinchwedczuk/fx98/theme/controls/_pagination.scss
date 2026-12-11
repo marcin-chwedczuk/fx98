@@ -68,6 +68,11 @@
     }
 }
 
+// Keyboard focus: the dotted rectangle on the current page's number.
+.pagination:focus-visible > .pagination-control > .control-box > .number-button:selected {
+    @include focus-rect-shown;
+}
+
 .pagination > .pagination-control > .control-box > .bullet-button {
     @include flat;
     -fx-background-image: url($image-radio-ring-white);

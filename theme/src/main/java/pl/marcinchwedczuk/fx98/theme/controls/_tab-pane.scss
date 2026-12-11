@@ -10,26 +10,46 @@
 // further left, over the previous tab. On the right it ends where the next
 // tab begins.
 
-// A tab's edge, open at the bottom: white left and top (with a cut corner
-// pixel), dark grey and black on the right. The base insets move the whole
-// shape (top, right, bottom, left).
-@mixin tab-edge($t, $r, $b, $l) {
+// A tab's edge, open at the bottom of its own (unrotated) box. For top
+// tabs: white left and top (with a cut corner pixel), dark grey and black
+// on the right. The skin rotates the tab row for the other sides, so the
+// lit sides are given in the tab's own coordinates: $top, $left and $right
+// are true for a lit (white) side, false for a shaded one. The base insets
+// move the whole shape (top, right, bottom, left).
+@mixin tab-edge($t, $r, $b, $l, $top: true, $left: true, $right: false) {
     $H: c(button-highlight);
     $S: c(button-shadow);
     $D: c(button-dark-shadow);
     $F: c(button-face);
-    -fx-background-color: $D, $D, $H, $H, $H, $S, $F, $F;
+    $T-out: if($top, $H, $D);
+    $T-in: if($top, $F, $S);
+    $L-out: if($left, $H, $D);
+    $L-in: if($left, $F, $S);
+    $R-out: if($right, $H, $D);
+    $R-in: if($right, $F, $S);
+    -fx-background-color: $R-out, $R-out, $T-out, $L-out, $L-out, $R-in, $T-in, $L-in, $F;
     -fx-background-insets:
-        unquote("#{$t + 2px} #{$r} #{$b} #{$l}"),
-        unquote("#{$t + 1px} #{$r + 1px} #{$b} #{$l + 1px}"),
-        unquote("#{$t} #{$r + 2px} #{$b} #{$l + 2px}"),
-        unquote("#{$t + 1px} #{$r + 2px} #{$b} #{$l + 1px}"),
-        unquote("#{$t + 2px} #{$r + 2px} #{$b} #{$l}"),
-        unquote("#{$t + 2px} #{$r + 1px} #{$b} #{$l + 1px}"),
-        unquote("#{$t + 1px} #{$r + 2px} #{$b} #{$l + 2px}"),
-        unquote("#{$t + 2px} #{$r + 2px} #{$b} #{$l + 1px}");
+        unquote("#{$t + 2px} #{$r} #{$b} #{$l}"),                 // right edge
+        unquote("#{$t + 1px} #{$r + 1px} #{$b} #{$l + 1px}"),     // top-right corner
+        unquote("#{$t} #{$r + 2px} #{$b} #{$l + 2px}"),           // top edge
+        unquote("#{$t + 1px} #{$r + 2px} #{$b} #{$l + 1px}"),     // top-left corner
+        unquote("#{$t + 2px} #{$r + 2px} #{$b} #{$l}"),           // left edge
+        unquote("#{$t + 2px} #{$r + 1px} #{$b} #{$l + 1px}"),     // inner right
+        unquote("#{$t + 1px} #{$r + 2px} #{$b} #{$l + 2px}"),     // inner top
+        unquote("#{$t + 2px} #{$r + 2px} #{$b} #{$l + 1px}"),     // inner left
+        unquote("#{$t + 2px} #{$r + 2px} #{$b} #{$l + 2px}");     // face
     -fx-background-radius: 0;
 }
+
+// The lit sides of a tab, in its own coordinates, per side of the pane:
+// (top, left, right). Bottom tabs are turned 180 degrees, left tabs -90 and
+// right tabs 90, and Windows lights the top and left of the screen.
+$tab-lighting: (
+    top: (true, true, false),
+    bottom: (false, false, true),
+    left: (true, false, true),
+    right: (false, true, false)
+);
 
 .tab-pane {
     -fx-tab-min-height: 15px;
@@ -53,7 +73,6 @@
     }
 
     > .tab-header-area > .headers-region > .tab {
-        @include tab-edge(2px, 2px, 1px, -2px);
         -fx-padding: 4px 6px 1px 6px;   // 4 + 15 + 1 = 20px
 
         > .tab-container > .tab-label {
@@ -75,9 +94,6 @@
             -fx-max-width: 12px;
         }
 
-        &:selected {
-            @include tab-edge(0, 2px, 0, -4px);
-        }
 
         &:disabled > .tab-container > .tab-label {
             -fx-text-fill: c(gray-text);
@@ -111,11 +127,45 @@
         }
     }
 
-    // The panel: raised, its top line drawn by the tab row above.
+    // The panel: raised, without an edge on the tabs' side (the tab row
+    // draws that line).
     > .tab-content-area {
         -fx-background-color: c(button-dark-shadow), c(button-highlight), c(button-shadow), c(button-face);
-        -fx-background-insets: 0, 0 1px 1px 0, 0 1px 1px 1px, 0 2px 2px 1px;
         -fx-padding: 4px 6px 6px 5px;
+    }
+
+    &:top > .tab-content-area {
+        -fx-background-insets: 0, 0 1px 1px 0, 0 1px 1px 1px, 0 2px 2px 1px;
+    }
+
+    &:bottom > .tab-content-area {
+        -fx-background-insets: 0, 0 1px 0 0, 1px 1px 0 1px, 1px 2px 0 1px;
+    }
+
+    &:left > .tab-content-area {
+        -fx-background-insets: 0, 0 1px 1px 0, 1px 1px 1px 0, 1px 2px 2px 0;
+    }
+
+    &:right > .tab-content-area {
+        -fx-background-insets: 0, 0 0 1px 0, 1px 0 1px 1px, 1px 0 2px 1px;
+    }
+
+    // Tabs, lit for their side.
+    @each $side, $lit in $tab-lighting {
+        &:#{$side} > .tab-header-area > .headers-region > .tab {
+            @include tab-edge(2px, 2px, 1px, -2px, nth($lit, 1), nth($lit, 2), nth($lit, 3));
+        }
+
+        &:#{$side} > .tab-header-area > .headers-region > .tab:selected {
+            @include tab-edge(0, 2px, 0, -4px, nth($lit, 1), nth($lit, 2), nth($lit, 3));
+        }
+    }
+
+    // The line under the tab row is the panel's edge on that side: white
+    // above or left of the panel, black below or right of it.
+    &:bottom > .tab-header-area > .tab-header-background,
+    &:right > .tab-header-area > .tab-header-background {
+        -fx-border-color: transparent transparent c(button-dark-shadow) transparent;
     }
 
     &.floating > .tab-content-area {

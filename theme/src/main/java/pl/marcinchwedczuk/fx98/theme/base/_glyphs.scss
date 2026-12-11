@@ -15,7 +15,8 @@ $glyphs: (
     arrow-down-small: ("M0 0h5v1h-5zM1 1h3v1h-3zM2 2h1v1h-1z", 5px, 3px),
     arrow-left-small: ("M2 0h1v1h-1zM1 1h2v1h-2zM0 2h3v1h-3zM1 3h2v1h-2zM2 4h1v1h-1z", 3px, 5px),
     arrow-right-small: ("M0 0h1v1h-1zM0 1h2v1h-2zM0 2h3v1h-3zM0 3h2v1h-2zM0 4h1v1h-1z", 3px, 5px),
-    chevron: ("M0 0h2v1h-2zM4 0h2v1h-2zM1 1h2v1h-2zM5 1h2v1h-2zM2 2h2v1h-2zM6 2h2v1h-2zM1 3h2v1h-2zM5 3h2v1h-2zM0 4h2v1h-2zM4 4h2v1h-2z", 8px, 5px)
+    chevron: ("M0 0h2v1h-2zM4 0h2v1h-2zM1 1h2v1h-2zM5 1h2v1h-2zM2 2h2v1h-2zM6 2h2v1h-2zM1 3h2v1h-2zM5 3h2v1h-2zM0 4h2v1h-2zM4 4h2v1h-2z", 8px, 5px),
+    chevron-down: ("M0 0h1v1h-1zM4 0h1v1h-1zM0 1h2v1h-2zM3 1h2v1h-2zM1 2h3v1h-3zM2 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM0 5h2v1h-2zM3 5h2v1h-2zM1 6h3v1h-3zM2 7h1v1h-1z", 5px, 8px)
 );
 
 // Draws a glyph from $glyphs in the given colour, at its natural size.

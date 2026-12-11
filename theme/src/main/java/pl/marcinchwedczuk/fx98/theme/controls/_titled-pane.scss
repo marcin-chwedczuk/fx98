@@ -28,8 +28,16 @@
         -fx-padding: 6px;
     }
 
-    &:disabled > .title > .arrow-button > .arrow {
-        -fx-background-color: c(gray-text);
+    &:disabled {
+        -fx-text-fill: c(gray-text);
+
+        > .title > .text {
+            @include embossed;
+        }
+
+        > .title > .arrow-button > .arrow {
+            -fx-background-color: c(gray-text);
+        }
     }
 }
 

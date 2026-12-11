@@ -111,8 +111,11 @@
     -fx-effect: null;
 
     // 13px rows.
+    // (No focus rectangle: the one list rows get would make them 15px.)
     .list-cell {
         @include flat(c(window));
+        -fx-border-width: 0;
+        -fx-border-insets: 0;
         -fx-padding: 0 $field-padding-x $text-line-correction;
         -fx-text-fill: c(window-text);
 

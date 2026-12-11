@@ -13,10 +13,6 @@ $menu-gutter: 18px;
     > .scroll-arrow {
         @include flat;
         -fx-padding: 2px;
-
-        &:hover {
-            @include flat(c(highlight));
-        }
     }
 }
 
@@ -63,10 +59,27 @@ $menu-gutter: 18px;
         -fx98-emboss: transparent;
     }
 
-    // A disabled item stays grey when highlighted, without the emboss.
+    // Disabled items are embossed grey (only the row is disabled, not its
+    // labels); highlighted, they stay grey without the emboss.
     &:disabled > .label {
         -fx-text-fill: c(gray-text);
+
+        > .text {
+            @include embossed;
+        }
     }
+
+    // The mnemonic underline follows the text colour.
+    &:focused :show-mnemonics > .mnemonic-underline {
+        -fx-stroke: c(highlight-text);
+    }
+}
+
+// Custom items (a slider, a text field) aren't highlighted as a whole.
+.custom-menu-item:focused {
+    @include flat;
+    -fx-text-base-color: c(menu-text);
+    -fx98-emboss: c(button-highlight);
 }
 
 .menu > .right-container > .arrow {

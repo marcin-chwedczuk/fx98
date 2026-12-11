@@ -41,7 +41,10 @@
     -fx-padding: 0;
 }
 
+// The drop-down part is narrow and has no focus rectangle.
 .tool-bar .split-menu-button > .arrow-button {
+    -fx-border-width: 0;
+    -fx-border-insets: 0;
     -fx-padding: 0 3px;
 }
 
@@ -76,15 +79,22 @@
     @include bevel-thin-sunken(c(button-face));
 }
 
+// The chevron for buttons that don't fit: flat, rising while hovered.
 .tool-bar-overflow-button {
-    -fx-padding: 0 0 0 3px;
+    @include flat;
+    -fx-padding: 3px;
 
     > .arrow {
         @include glyph(chevron);
         -fx-effect: null;
     }
+
+    &:hover {
+        @include bevel-thin-raised;
+    }
 }
 
-.tool-bar:vertical > .tool-bar-overflow-button {
-    -fx-padding: 3px 0 0 0;
+// (The skin resets the arrow's rotation, so vertical bars get their own glyph.)
+.tool-bar:vertical > .tool-bar-overflow-button > .arrow {
+    @include glyph(chevron-down);
 }
