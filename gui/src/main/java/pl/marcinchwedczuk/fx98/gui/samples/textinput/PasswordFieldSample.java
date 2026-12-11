@@ -6,9 +6,10 @@ import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.layout.GridPane;
 import pl.marcinchwedczuk.fx98.gui.samples.ComponentSample;
+import pl.marcinchwedczuk.fx98.gui.samples.FakeFocus;
 import pl.marcinchwedczuk.fx98.gui.samples.SamplePage;
 
-import static pl.marcinchwedczuk.fx98.gui.samples.textinput.TextInputStates.mnemonicLabel;
+import static pl.marcinchwedczuk.fx98.gui.samples.SampleControls.mnemonicLabel;
 
 public class PasswordFieldSample implements ComponentSample {
     @Override
@@ -24,7 +25,7 @@ public class PasswordFieldSample implements ComponentSample {
 
         new TextInputStates(
                 () -> sized(new PasswordField()),
-                () -> sized(new TextInputStates.FakeFocus.PasswordField()),
+                () -> sized(new FakeFocus.FocusedPasswordField()),
                 "secret123").addTo(page.states());
 
         page.interactive()

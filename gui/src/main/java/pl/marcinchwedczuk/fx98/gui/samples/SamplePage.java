@@ -53,9 +53,22 @@ public final class SamplePage {
         return section("States", true);
     }
 
+    /** Another frozen section of states, e.g. for an editable variant of the control. */
+    public Section states(String title) {
+        return section(title, true);
+    }
+
     /** Additional static tiles, e.g. with icons or long text. Also frozen. */
     public Section variants() {
         return section("Variants", true);
+    }
+
+    /**
+     * Popup content shown inline (see {@link PopupPreview}). Live, so hover
+     * effects inside the popup can be tried with the mouse.
+     */
+    public Section popups() {
+        return section("Popup (shown inline)", false);
     }
 
     /** Live controls the user can click and type into. */

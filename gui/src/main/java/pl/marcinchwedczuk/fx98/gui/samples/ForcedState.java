@@ -1,5 +1,6 @@
 package pl.marcinchwedczuk.fx98.gui.samples;
 
+import javafx.collections.ListChangeListener;
 import javafx.css.PseudoClass;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
@@ -104,28 +105,32 @@ public final class ForcedState {
     /**
      * Forces a state on a part of the control's skin, e.g. the arrow of a
      * SplitMenuButton, for themes that style the parts instead of the control.
-     * Applied once the skin exists.
+     * The part is a direct child of the control, matched by style class.
+     * Applied once the part exists: some skins add parts only on first layout.
      */
     public static <T extends Control> T onPart(T control, String partSelector, UnaryOperator<Node> state) {
-        if (control.getSkin() != null) {
-            applyToPart(control, partSelector, state);
-        } else {
-            control.skinProperty().addListener((obs, oldSkin, newSkin) -> {
-                if (newSkin != null) {
-                    applyToPart(control, partSelector, state);
+        String styleClass = partSelector.replaceFirst("^\\.", "");
+        if (!applyToPart(control, styleClass, state)) {
+            control.getChildrenUnmodifiable().addListener(new ListChangeListener<Node>() {
+                @Override
+                public void onChanged(Change<? extends Node> change) {
+                    if (applyToPart(control, styleClass, state)) {
+                        control.getChildrenUnmodifiable().removeListener(this);
+                    }
                 }
             });
         }
         return control;
     }
 
-    private static void applyToPart(Control control, String partSelector, UnaryOperator<Node> state) {
-        control.getChildrenUnmodifiable().stream()
-                .filter(child -> child.getStyleClass().contains(partSelector.replaceFirst("^\\.", "")))
+    private static boolean applyToPart(Control control, String styleClass, UnaryOperator<Node> state) {
+        return control.getChildrenUnmodifiable().stream()
+                .filter(child -> child.getStyleClass().contains(styleClass))
                 .findFirst()
-                .ifPresentOrElse(state::apply, () -> {
-                    throw new IllegalStateException(
-                            "No part " + partSelector + " in " + control.getClass().getSimpleName());
-                });
+                .map(part -> {
+                    state.apply(part);
+                    return true;
+                })
+                .orElse(false);
     }
 }

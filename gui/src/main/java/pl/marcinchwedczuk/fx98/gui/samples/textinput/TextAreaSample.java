@@ -5,6 +5,7 @@ import javafx.scene.control.CheckBox;
 import javafx.scene.control.TextArea;
 import javafx.scene.layout.VBox;
 import pl.marcinchwedczuk.fx98.gui.samples.ComponentSample;
+import pl.marcinchwedczuk.fx98.gui.samples.FakeFocus;
 import pl.marcinchwedczuk.fx98.gui.samples.SamplePage;
 
 import static pl.marcinchwedczuk.fx98.gui.samples.ForcedState.disabled;
@@ -39,7 +40,7 @@ public class TextAreaSample implements ComponentSample {
 
         new TextInputStates(
                 () -> sized(new TextArea()),
-                () -> sized(new TextInputStates.FakeFocus.TextArea()),
+                () -> sized(new FakeFocus.FocusedTextArea()),
                 SHORT_TEXT).addTo(page.states());
 
         TextArea wrapped = area();
@@ -49,7 +50,7 @@ public class TextAreaSample implements ComponentSample {
         page.variants()
                 .tile("Scroll bars", scrollingArea())
                 .tile("Word wrap", wrapped)
-                .tile("Scroll bars, focused", focused(withLongText(sized(new TextInputStates.FakeFocus.TextArea()))))
+                .tile("Scroll bars, focused", focused(withLongText(sized(new FakeFocus.FocusedTextArea()))))
                 .tile("Scroll bars, read-only", TextInputStates.readOnly(scrollingArea()))
                 .tile("Scroll bars, disabled", disabled(scrollingArea()))
                 .tile("Monospaced font", monospaced(scrollingArea()));

@@ -7,6 +7,11 @@ import pl.marcinchwedczuk.fx98.gui.samples.buttons.MenuButtonSample;
 import pl.marcinchwedczuk.fx98.gui.samples.buttons.RadioButtonSample;
 import pl.marcinchwedczuk.fx98.gui.samples.buttons.SplitMenuButtonSample;
 import pl.marcinchwedczuk.fx98.gui.samples.buttons.ToggleButtonSample;
+import pl.marcinchwedczuk.fx98.gui.samples.choosers.ChoiceBoxSample;
+import pl.marcinchwedczuk.fx98.gui.samples.choosers.ColorPickerSample;
+import pl.marcinchwedczuk.fx98.gui.samples.choosers.ComboBoxSample;
+import pl.marcinchwedczuk.fx98.gui.samples.choosers.DatePickerSample;
+import pl.marcinchwedczuk.fx98.gui.samples.choosers.SpinnerSample;
 import pl.marcinchwedczuk.fx98.gui.samples.textinput.PasswordFieldSample;
 import pl.marcinchwedczuk.fx98.gui.samples.textinput.TextAreaSample;
 import pl.marcinchwedczuk.fx98.gui.samples.textinput.TextFieldSample;
@@ -33,8 +38,14 @@ public final class ComponentCatalog {
                     new TextFieldSample(),
                     new PasswordFieldSample(),
                     new TextAreaSample());
+            case CHOOSERS_AND_PICKERS -> List.of(
+                    new ChoiceBoxSample(),
+                    new ComboBoxSample(),
+                    new SpinnerSample(),
+                    new ColorPickerSample(),
+                    new DatePickerSample());
             // Not implemented yet. No default branch, so a new group must be listed here.
-            case CHOOSERS_AND_PICKERS, VALUE_AND_PROGRESS, LISTS_TREES_AND_TABLES,
+            case VALUE_AND_PROGRESS, LISTS_TREES_AND_TABLES,
                  MENUS, CONTAINERS_AND_SCROLLING, LABELS_AND_DECORATION, DIALOGS, CHARTS, WEB -> List.of();
         };
     }

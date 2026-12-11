@@ -3,7 +3,11 @@ package pl.marcinchwedczuk.fx98.gui.mainwindow;
 import javafx.css.PseudoClass;
 import javafx.scene.Node;
 import javafx.scene.Parent;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Labeled;
+import javafx.scene.control.ListView;
+import javafx.scene.control.Spinner;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TextInputControl;
 import javafx.scene.control.TreeItem;
@@ -24,8 +28,11 @@ import pl.marcinchwedczuk.fx98.gui.samples.ComponentCatalog;
 import pl.marcinchwedczuk.fx98.gui.samples.ComponentGroup;
 import pl.marcinchwedczuk.fx98.gui.samples.ComponentSample;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.TimeoutException;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -33,14 +40,25 @@ import static org.assertj.core.api.Assertions.assertThat;
 public class MainWindowIT {
     private final FxRobot robot = new FxRobot();
 
+    /** Exceptions thrown on the FX thread, e.g. while a page is laid out or styled. */
+    private final List<Throwable> fxErrors = new CopyOnWriteArrayList<>();
+
+    private Thread.UncaughtExceptionHandler previousHandler;
+
     @BeforeEach
     public void setup() throws Exception {
+        // Installed before launch, so errors during start-up are caught too.
+        previousHandler = Thread.getDefaultUncaughtExceptionHandler();
+        Thread.setDefaultUncaughtExceptionHandler((thread, error) -> fxErrors.add(error));
         ApplicationTest.launch(App.class);
     }
 
     @AfterEach
     public void cleanup() throws TimeoutException {
+        WaitForAsyncUtils.waitForFxEvents();
         FxToolkit.cleanupStages();
+        Thread.setDefaultUncaughtExceptionHandler(previousHandler);
+        assertThat(fxErrors).as("exceptions on the FX thread").isEmpty();
     }
 
     @Test
@@ -87,6 +105,12 @@ public class MainWindowIT {
                 Labeled title = robot.lookup(".sampleTitle").queryLabeled();
                 assertThat(title.getText()).isEqualTo(sampleItem.getValue().toString());
                 assertThat(robot.lookup(".sampleTile").queryAll()).isNotEmpty();
+
+                // Inline popups must be laid out, not left at size 0.
+                Set<Node> popups = new HashSet<>(robot.lookup(".combo-box-popup > *").queryAll());
+                popups.addAll(robot.lookup(".context-menu").queryAll());
+                assertThat(popups).as("inline popups of " + sampleItem.getValue())
+                        .allSatisfy(popup -> assertThat(popup.getLayoutBounds().getWidth()).isPositive());
             }
         }
 
@@ -190,6 +214,49 @@ public class MainWindowIT {
         assertThat(name.getScene().getFocusOwner()).isSameAs(name);
     }
 
+    @Test
+    public void chooser_popups_are_shown_inline() {
+        select(tree(), sampleItem(ComponentGroup.CHOOSERS_AND_PICKERS, "ComboBox"));
+        ListView<?> list = (ListView<?>) robot.lookup(".combo-box-popup > .list-view").query();
+        assertThat(list.getSelectionModel().getSelectedItem()).isEqualTo("Tahoma");
+        assertThat(list.getParent().getParent().getStyleClass()).contains("combo-box", "combo-box-base");
+        assertThat(hasPseudoClass(list.getParent().getParent(), "showing")).isTrue();
+        assertThat(hasPseudoClass(list, "focused")).isTrue();
+        assertThat(list.getWidth()).isGreaterThanOrEqualTo(160);
+
+        select(tree(), sampleItem(ComponentGroup.CHOOSERS_AND_PICKERS, "ChoiceBox"));
+        // Same CSS chain as a real popup: choice box > context menu > content.
+        Node menuContent = robot.lookup(".context-menu").query();
+        assertThat(menuContent.getStyleableParent()).isInstanceOf(ContextMenu.class);
+        assertThat(menuContent.getStyleableParent().getStyleableParent().getStyleClass())
+                .contains("choice-box");
+        assertThat(menuContent.getId()).isEqualTo("choice-box-popup-menu");
+
+        select(tree(), sampleItem(ComponentGroup.CHOOSERS_AND_PICKERS, "ColorPicker"));
+        assertThat(robot.lookup(".combo-box-popup > .color-palette-region > .color-palette").tryQuery()).isPresent();
+
+        select(tree(), sampleItem(ComponentGroup.CHOOSERS_AND_PICKERS, "DatePicker"));
+        assertThat(robot.lookup(".combo-box-popup > .date-picker-popup").queryAll()).hasSize(3);
+        assertThat(robot.lookup(".today").tryQuery()).isPresent();
+    }
+
+    @Test
+    public void focused_chooser_tiles_pass_focus_to_their_editor() {
+        select(tree(), sampleItem(ComponentGroup.CHOOSERS_AND_PICKERS, "Spinner"));
+        Spinner<?> spinner = (Spinner<?>) tileContent("Editable, focused");
+        assertThat(spinner.isFocused()).isTrue();
+        assertThat(spinner.getEditor().isFocused()).isTrue();
+        assertThat(hasPseudoClass(part((Parent) tileContent("Up arrow pressed"), "increment-arrow-button"),
+                "pressed")).isTrue();
+
+        select(tree(), sampleItem(ComponentGroup.CHOOSERS_AND_PICKERS, "ComboBox"));
+        ComboBox<?> editable = (ComboBox<?>) robot.lookup(".sampleTile").queryAll().stream()
+                .map(tile -> ((VBox) tile).getChildren().get(1))
+                .filter(node -> node instanceof ComboBox<?> c && c.isEditable() && c.isFocused())
+                .findFirst().orElseThrow();
+        assertThat(editable.getEditor().isFocused()).isTrue();
+    }
+
     private TreeView<Object> tree() {
         @SuppressWarnings("unchecked")
         TreeView<Object> tree = robot.lookup(".tree-view").queryAs(TreeView.class);
@@ -197,7 +264,12 @@ public class MainWindowIT {
     }
 
     private void select(TreeView<Object> tree, TreeItem<Object> item) {
-        robot.interact(() -> tree.getSelectionModel().select(item));
+        robot.interact(() -> {
+            tree.getSelectionModel().select(item);
+            // Run CSS and layout now rather than waiting for a pulse.
+            tree.getScene().getRoot().applyCss();
+            tree.getScene().getRoot().layout();
+        });
         WaitForAsyncUtils.waitForFxEvents();
     }
 

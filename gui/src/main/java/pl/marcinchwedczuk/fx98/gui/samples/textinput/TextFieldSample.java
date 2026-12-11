@@ -7,9 +7,10 @@ import javafx.scene.control.TextField;
 import javafx.scene.control.TextFormatter;
 import javafx.scene.layout.GridPane;
 import pl.marcinchwedczuk.fx98.gui.samples.ComponentSample;
+import pl.marcinchwedczuk.fx98.gui.samples.FakeFocus;
 import pl.marcinchwedczuk.fx98.gui.samples.SamplePage;
 
-import static pl.marcinchwedczuk.fx98.gui.samples.textinput.TextInputStates.mnemonicLabel;
+import static pl.marcinchwedczuk.fx98.gui.samples.SampleControls.mnemonicLabel;
 
 public class TextFieldSample implements ComponentSample {
     @Override
@@ -23,7 +24,7 @@ public class TextFieldSample implements ComponentSample {
 
         new TextInputStates(
                 () -> sized(new TextField()),
-                () -> sized(new TextInputStates.FakeFocus.TextField()),
+                () -> sized(new FakeFocus.FocusedTextField()),
                 "C:\\WINNT\\system32").addTo(page.states());
 
         TextField rightAligned = field();

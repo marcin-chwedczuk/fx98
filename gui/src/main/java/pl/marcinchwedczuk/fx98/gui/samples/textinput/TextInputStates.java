@@ -1,8 +1,7 @@
 package pl.marcinchwedczuk.fx98.gui.samples.textinput;
 
-import javafx.scene.Node;
-import javafx.scene.control.Label;
 import javafx.scene.control.TextInputControl;
+import pl.marcinchwedczuk.fx98.gui.samples.FakeFocus;
 import pl.marcinchwedczuk.fx98.gui.samples.SamplePage;
 
 import java.util.function.Supplier;
@@ -15,9 +14,7 @@ import static pl.marcinchwedczuk.fx98.gui.samples.ForcedState.hovered;
  * States shared by all text input controls.
  *
  * <p>Text skins draw the caret and the selection based on the control's real
- * {@code focused} property, not on the {@code :focused} pseudo-class. So the
- * focused tiles use subclasses that mark themselves as focused (see
- * {@link FakeFocus}), the same trick JavaFX uses for the editor of a ComboBox.
+ * {@code focused} property, so the focused tiles use {@link FakeFocus} controls.
  */
 final class TextInputStates {
     private final Supplier<? extends TextInputControl> factory;
@@ -79,44 +76,5 @@ final class TextInputStates {
     static <T extends TextInputControl> T readOnly(T control) {
         control.setEditable(false);
         return control;
-    }
-
-    /**
-     * A label whose underlined letter moves focus to {@code target}.
-     * The shortcut is Alt+letter, or Cmd+letter on macOS, so avoid letters
-     * used by editing shortcuts (A, C, V, X, Z) as they would be taken over.
-     */
-    static Label mnemonicLabel(String text, Node target) {
-        Label label = new Label(text);
-        label.setMnemonicParsing(true);
-        label.setLabelFor(target);
-        return label;
-    }
-
-    /**
-     * Marks a text control as focused without taking keyboard focus from the
-     * rest of the window. {@link javafx.scene.Node#setFocused} is protected,
-     * hence one tiny subclass per control.
-     */
-    static final class FakeFocus {
-        private FakeFocus() { }
-
-        static final class TextField extends javafx.scene.control.TextField {
-            TextField() {
-                setFocused(true);
-            }
-        }
-
-        static final class PasswordField extends javafx.scene.control.PasswordField {
-            PasswordField() {
-                setFocused(true);
-            }
-        }
-
-        static final class TextArea extends javafx.scene.control.TextArea {
-            TextArea() {
-                setFocused(true);
-            }
-        }
     }
 }
