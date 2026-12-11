@@ -1,5 +1,6 @@
 package pl.marcinchwedczuk.fx98.gui.samples;
 
+import javafx.css.PseudoClass;
 import javafx.css.Styleable;
 import javafx.scene.Group;
 import javafx.scene.Node;
@@ -62,21 +63,61 @@ public final class PopupPreview {
      * @param customize called on the menu before its skin is created, e.g. to set an id
      */
     public static Node contextMenu(Control owner, List<? extends MenuItem> items, Consumer<ContextMenu> customize) {
-        Group ownerWrapper = ownerWrapper(owner, null);
-        ContextMenu menu = new ContextMenu(items.toArray(MenuItem[]::new)) {
-            @Override
-            public Styleable getStyleableParent() {
-                return ownerWrapper;
-            }
-        };
-        customize.accept(menu);
-        // Not installed with setSkin: that would put the node into the popup's own scene graph.
-        ownerWrapper.getChildren().add(new ContextMenuSkin(menu).getNode());
-        return ownerWrapper;
+        // An owner with an open popup is showing it and focused.
+        String[] ancestors = owner == null
+                ? new String[0]
+                : new String[] { String.join(" ", owner.getStyleClass()) + ":showing:focused" };
+        return contextMenu(ancestors, items, customize);
     }
 
     public static Node contextMenu(Control owner, List<? extends MenuItem> items) {
         return contextMenu(owner, items, menu -> { });
+    }
+
+    /**
+     * Like {@link #contextMenu(Control, List, Consumer)}, but the owner and its
+     * ancestors are described by strings, outermost first. Each entry holds
+     * space-separated style classes, optionally followed by pseudo-classes to
+     * force, e.g. {@code "menu-button menu:showing:hover"}.
+     */
+    public static Node contextMenu(String[] ancestors, List<? extends MenuItem> items,
+                                   Consumer<ContextMenu> customize) {
+        Group outer = null;
+        Group owner = null;
+        for (String ancestor : ancestors) {
+            Group group = styledGroup(ancestor);
+            if (owner != null) {
+                owner.getChildren().add(group);
+            } else {
+                outer = group;
+            }
+            owner = group;
+        }
+        if (owner == null) {
+            outer = owner = new Group();
+        }
+        Group styleableOwner = owner;
+        ContextMenu menu = new ContextMenu(items.toArray(MenuItem[]::new)) {
+            @Override
+            public Styleable getStyleableParent() {
+                return styleableOwner;
+            }
+        };
+        customize.accept(menu);
+        // Not installed with setSkin: that would put the node into the popup's own scene graph.
+        owner.getChildren().add(new ContextMenuSkin(menu).getNode());
+        return outer;
+    }
+
+    /** A Group from {@code "class1 class2:pseudo1:pseudo2"}. */
+    private static Group styledGroup(String spec) {
+        String[] parts = spec.trim().split(":");
+        Group group = new Group();
+        group.getStyleClass().setAll(parts[0].trim().split("\\s+"));
+        for (int i = 1; i < parts.length; i++) {
+            group.pseudoClassStateChanged(PseudoClass.getPseudoClass(parts[i]), true);
+        }
+        return group;
     }
 
     private static Group ownerWrapper(Control owner, Node child) {

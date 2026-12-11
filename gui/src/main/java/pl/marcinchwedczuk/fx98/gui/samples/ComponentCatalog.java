@@ -16,6 +16,14 @@ import pl.marcinchwedczuk.fx98.gui.samples.lists.ListViewSample;
 import pl.marcinchwedczuk.fx98.gui.samples.lists.TableViewSample;
 import pl.marcinchwedczuk.fx98.gui.samples.lists.TreeTableViewSample;
 import pl.marcinchwedczuk.fx98.gui.samples.lists.TreeViewSample;
+import pl.marcinchwedczuk.fx98.gui.samples.menus.CheckMenuItemSample;
+import pl.marcinchwedczuk.fx98.gui.samples.menus.ContextMenuSample;
+import pl.marcinchwedczuk.fx98.gui.samples.menus.CustomMenuItemSample;
+import pl.marcinchwedczuk.fx98.gui.samples.menus.MenuBarSample;
+import pl.marcinchwedczuk.fx98.gui.samples.menus.MenuItemSample;
+import pl.marcinchwedczuk.fx98.gui.samples.menus.MenuSample;
+import pl.marcinchwedczuk.fx98.gui.samples.menus.RadioMenuItemSample;
+import pl.marcinchwedczuk.fx98.gui.samples.menus.SeparatorMenuItemSample;
 import pl.marcinchwedczuk.fx98.gui.samples.textinput.PasswordFieldSample;
 import pl.marcinchwedczuk.fx98.gui.samples.textinput.TextAreaSample;
 import pl.marcinchwedczuk.fx98.gui.samples.textinput.TextFieldSample;
@@ -60,8 +68,17 @@ public final class ComponentCatalog {
                     new TreeViewSample(),
                     new TableViewSample(),
                     new TreeTableViewSample());
+            case MENUS -> List.of(
+                    new MenuBarSample(),
+                    new ContextMenuSample(),
+                    new MenuSample(),
+                    new MenuItemSample(),
+                    new CheckMenuItemSample(),
+                    new RadioMenuItemSample(),
+                    new CustomMenuItemSample(),
+                    new SeparatorMenuItemSample());
             // Not implemented yet. No default branch, so a new group must be listed here.
-            case MENUS, CONTAINERS_AND_SCROLLING, LABELS_AND_DECORATION, DIALOGS, CHARTS, WEB -> List.of();
+            case CONTAINERS_AND_SCROLLING, LABELS_AND_DECORATION, DIALOGS, CHARTS, WEB -> List.of();
         };
     }
 }

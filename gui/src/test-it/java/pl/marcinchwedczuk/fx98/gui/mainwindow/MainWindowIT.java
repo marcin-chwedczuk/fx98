@@ -1,6 +1,7 @@
 package pl.marcinchwedczuk.fx98.gui.mainwindow;
 
 import javafx.css.PseudoClass;
+import javafx.css.Styleable;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
@@ -9,6 +10,7 @@ import javafx.scene.control.IndexedCell;
 import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Labeled;
 import javafx.scene.control.ListView;
+import javafx.scene.control.MenuBar;
 import javafx.scene.control.ProgressBar;
 import javafx.scene.control.TableView;
 import javafx.scene.control.Spinner;
@@ -19,6 +21,7 @@ import javafx.scene.control.TreeView;
 import javafx.scene.control.skin.TableColumnHeader;
 import javafx.scene.input.KeyCode;
 import javafx.scene.shape.Path;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -345,6 +348,53 @@ public class MainWindowIT {
                         .as("%s: Tab #%d moved focus into a frozen tile: %s", name, i + 1, owner).isTrue();
             }
         }
+    }
+
+    @Test
+    public void menu_rows_get_highlight_and_submenu_states() throws TimeoutException {
+        select(tree(), sampleItem(ComponentGroup.MENUS, "MenuItem"));
+        Node highlighted = tileContent("Highlighted (hover)");
+        WaitForAsyncUtils.waitFor(5, TimeUnit.SECONDS,
+                () -> hasPseudoClass(highlighted.lookup("#copy"), "focused"));
+        assertThat(highlighted.lookup("#copy").getStyleClass()).contains("menu-item");
+        assertThat(highlighted.lookupAll(".menu-item").stream()
+                .filter(row -> hasPseudoClass(row, "focused"))).hasSize(1);
+
+        Node mnemonics = tileContent("Mnemonics shown (Alt held)");
+        WaitForAsyncUtils.waitFor(5, TimeUnit.SECONDS,
+                () -> hasPseudoClass(mnemonics.lookup("#paste > .label"), "show-mnemonics"));
+
+        select(tree(), sampleItem(ComponentGroup.MENUS, "Menu"));
+        Node open = tileContent("Submenu, open");
+        // An open submenu's row is selected (not :showing) and has the "showing" style class.
+        WaitForAsyncUtils.waitFor(5, TimeUnit.SECONDS,
+                () -> hasPseudoClass(open.lookup("#send-to"), "selected"));
+        assertThat(open.lookup("#send-to").getStyleClass()).contains("showing");
+        assertThat(open.lookupAll(".context-menu").stream().filter(n -> n instanceof Region)).hasSize(2);
+    }
+
+    @Test
+    public void menu_bar_dropdown_has_the_css_ancestors_of_a_real_one() throws TimeoutException {
+        select(tree(), sampleItem(ComponentGroup.MENUS, "MenuBar"));
+
+        // Only the live bar is a real MenuBar: real ones listen to keys on the whole window.
+        assertThat(robot.lookup(".menu-bar").queryAll().stream().filter(n -> n instanceof MenuBar)).hasSize(1);
+
+        List<Node> buttons = List.copyOf(
+                tileContent("\"File\" highlighted (hover, Alt or F10)").lookupAll(".menu-bar > .container > .menu-button"));
+        assertThat(buttons).hasSize(4);
+        assertThat(hasPseudoClass(buttons.get(0), "hover")).isTrue();
+        assertThat(hasPseudoClass(buttons.get(1), "hover")).isFalse();
+
+        Node fileOpen = tileContent("\"File\" menu open, \"Recent Files\" highlighted");
+        Node dropdown = fileOpen.lookupAll(".context-menu").stream()
+                .filter(node -> node instanceof Region).findFirst().orElseThrow();
+        Styleable owner = dropdown.getStyleableParent().getStyleableParent();
+        assertThat(owner.getStyleClass()).contains("menu-button", "menu");
+        assertThat(hasPseudoClass((Node) owner, "showing")).isTrue();
+        assertThat(hasPseudoClass((Node) owner, "focused")).isFalse();
+        assertThat(owner.getStyleableParent().getStyleClass()).contains("container");
+        assertThat(owner.getStyleableParent().getStyleableParent().getStyleClass()).contains("menu-bar");
     }
 
     private TreeView<Object> tree() {

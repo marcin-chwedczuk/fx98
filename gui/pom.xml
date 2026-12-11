@@ -28,6 +28,7 @@
             --add-opens pl.marcinchwedczuk.fx98.gui/pl.marcinchwedczuk.fx98.gui.samples.choosers=ALL-UNNAMED
             --add-opens pl.marcinchwedczuk.fx98.gui/pl.marcinchwedczuk.fx98.gui.samples.values=ALL-UNNAMED
             --add-opens pl.marcinchwedczuk.fx98.gui/pl.marcinchwedczuk.fx98.gui.samples.lists=ALL-UNNAMED
+            --add-opens pl.marcinchwedczuk.fx98.gui/pl.marcinchwedczuk.fx98.gui.samples.menus=ALL-UNNAMED
         </extra-jvm-options-when-running-tests>
     </properties>
 

@@ -33,6 +33,7 @@ public final class ForcedState {
     private static final PseudoClass FOCUS_VISIBLE = PseudoClass.getPseudoClass("focus-visible");
     private static final PseudoClass FOCUS_WITHIN = PseudoClass.getPseudoClass("focus-within");
     private static final PseudoClass SHOWING = PseudoClass.getPseudoClass("showing");
+    private static final PseudoClass SELECTED = PseudoClass.getPseudoClass("selected");
     private static final PseudoClass DEFAULT = PseudoClass.getPseudoClass("default");
     private static final PseudoClass SHOW_MNEMONICS = PseudoClass.getPseudoClass("show-mnemonics");
 
@@ -100,6 +101,12 @@ public final class ForcedState {
     public static <T extends ButtonBase> T pressedWithKeyboard(T button) {
         button.arm();
         return focused(button);
+    }
+
+    /** Selected, e.g. the row of an open submenu. */
+    public static <T extends Node> T selected(T node) {
+        node.pseudoClassStateChanged(SELECTED, true);
+        return node;
     }
 
     /** Popup (e.g. a menu) open. */
