@@ -1,0 +1,40 @@
+// Scroll panes: a sunken edge around the viewport (unless .edge-to-edge).
+.scroll-pane {
+    @include bevel-sunken(c(button-face));
+    -fx-padding: $edge;
+
+    > .viewport {
+        @include flat;
+    }
+
+    &.edge-to-edge {
+        @include flat;
+        -fx-padding: 0;
+    }
+}
+
+// Split panes: no frame; 4px plain dividers that show a dithered bar while
+// dragged.
+.split-pane {
+    @include flat;
+    -fx-padding: 0;
+
+    > .split-pane-divider {
+        @include flat(c(button-face));
+        -fx-padding: 0 2px;
+
+        &:pressed {
+            @include flat(dither(black, c(button-face)));
+        }
+    }
+
+    &:vertical > .split-pane-divider {
+        -fx-padding: 2px 0;
+    }
+
+    > .split-pane-divider > .horizontal-grabber,
+    > .split-pane-divider > .vertical-grabber {
+        @include flat;
+        -fx-padding: 0;
+    }
+}

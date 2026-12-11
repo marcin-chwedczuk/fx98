@@ -222,6 +222,38 @@ public class MainWindowIT {
     }
 
     @Test
+    public void fx98_theme_draws_lists_trees_and_tables_like_windows() {
+        robot.clickOn("Switch to fx98");
+
+        select(tree(), sampleItem(ComponentGroup.LISTS_TREES_AND_TABLES, "ListView"));
+        Region focusedRow = selectedCell(tileContent("Selection, list focused"), ".list-cell");
+        assertThat(fillColors(focusedRow)).as("highlighted with focus").containsExactly("0x0a246aff");
+        assertThat(((Labeled) focusedRow).getTextFill().toString()).isEqualTo("0xffffffff");
+        assertThat(focusedRow.getHeight()).as("row height").isEqualTo(15);
+        Region unfocusedRow = selectedCell(tileContent("Selection, list not focused"), ".list-cell");
+        assertThat(fillColors(unfocusedRow)).as("grey without focus").containsExactly("0xd4d0c8ff");
+
+        select(tree(), sampleItem(ComponentGroup.LISTS_TREES_AND_TABLES, "TreeView"));
+        Region box = (Region) robot.lookup(".tree-disclosure-node > .arrow").match(MainWindowIT::isInsidePreview).query();
+        assertThat(List.of(box.getWidth(), box.getHeight())).as("expand box").containsExactly(9.0, 9.0);
+
+        select(tree(), sampleItem(ComponentGroup.LISTS_TREES_AND_TABLES, "TableView"));
+        Region header = (Region) firstColumnHeader(tileContent("Selection, table focused"));
+        assertThat(header.getHeight()).as("header height").isEqualTo(17);
+        Region tableRow = selectedCell(tileContent("Selection, table focused"), ".table-row-cell");
+        assertThat(fillColors(tableRow)).containsExactly("0x0a246aff");
+        assertThat(tableRow.getHeight()).isEqualTo(16);
+
+        robot.clickOn("Switch to Modena");
+    }
+
+    private static Region selectedCell(Node control, String selector) {
+        return (Region) control.lookupAll(selector).stream()
+                .filter(cell -> hasPseudoClass(cell, "selected") && hasPseudoClass(cell, "filled"))
+                .findFirst().orElseThrow(() -> new AssertionError("No selected " + selector));
+    }
+
+    @Test
     public void every_page_styles_cleanly_with_the_fx98_theme() {
         java.util.logging.Logger cssLogger = java.util.logging.Logger.getLogger("javafx.css");
         List<String> warnings = new CopyOnWriteArrayList<>();

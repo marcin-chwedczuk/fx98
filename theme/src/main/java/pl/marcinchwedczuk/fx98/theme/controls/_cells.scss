@@ -1,0 +1,278 @@
+// Lists, trees, tables and tree tables share the Windows list look: a sunken
+// white well; rows with no grid lines and no alternating colours; the
+// selection in the highlight colour while the control has focus, grey
+// without focus (as Explorer shows it); a dotted focus rectangle around the
+// focused row.
+//
+// Rows inside a selected row redefine -fx-text-base-color, so labels and
+// other text inside them turn white too, and switch the emboss off.
+
+@mixin list-well {
+    @include bevel-sunken;
+    -fx-padding: $edge;
+
+    &:disabled {
+        @include bevel-sunken;
+    }
+
+    // Selected rows are grey while the control has no focus...
+    -fx98-row-selection: c(button-face);
+    -fx98-row-selection-text: c(button-text);
+    // ...and highlighted while it has.
+    &:focused {
+        -fx98-row-selection: c(highlight);
+        -fx98-row-selection-text: c(highlight-text);
+    }
+
+    > .virtual-flow > .clipped-container > .sheet {
+        @include flat;
+    }
+
+    > .placeholder > .label {
+        -fx-text-fill: c(gray-text);
+    }
+}
+
+// A row (or cell) of a list: transparent, with a transparent dotted focus
+// rectangle so focusing never changes its size.
+@mixin list-row {
+    @include flat;
+    @include focus-rect(0);
+    -fx-text-fill: c(window-text);
+    -fx-text-base-color: c(window-text);
+    -fx98-emboss: transparent;
+}
+
+@mixin list-row-selected {
+    @include flat(-fx98-row-selection);
+    -fx-text-fill: -fx98-row-selection-text;
+    -fx-text-base-color: -fx98-row-selection-text;
+}
+
+.list-view,
+.tree-view,
+.table-view,
+.tree-table-view {
+    @include list-well;
+}
+
+// List and tree rows: 15px (1px focus rectangle, 13px text, 1px).
+.list-cell,
+.tree-cell {
+    @include list-row;
+    -fx-padding: 0 1px $text-line-correction 1px;
+
+    &:filled:selected {
+        @include list-row-selected;
+    }
+}
+
+.list-view:focused > .virtual-flow > .clipped-container > .sheet > .list-cell:focused,
+.tree-view:focused > .virtual-flow > .clipped-container > .sheet > .tree-cell:focused {
+    @include focus-rect-shown;
+}
+
+.list-view:focused > .virtual-flow > .clipped-container > .sheet > .list-cell:focused:selected,
+.tree-view:focused > .virtual-flow > .clipped-container > .sheet > .tree-cell:focused:selected {
+    -fx-border-color: c(focus-on-highlight);
+}
+
+.list-view:disabled .list-cell,
+.tree-view:disabled .tree-cell {
+    -fx-text-fill: c(gray-text);
+    -fx-text-base-color: c(gray-text);
+}
+
+// Trees: 19px indent per level and 9px expand boxes (a grey frame around
+// a white box with a black + or -). Windows' dotted connecting lines can't
+// be drawn with CSS.
+.tree-cell {
+    -fx-indent: 19px;
+}
+
+.tree-cell > .tree-disclosure-node,
+.tree-table-row-cell > .tree-disclosure-node {
+    @include flat;
+    -fx-padding: 3px 5px 2px 2px;
+
+    > .arrow {
+        -fx-shape: null;
+        -fx-background-color: c(button-shadow), c(window);
+        -fx-background-insets: 0, 1px;
+        -fx-background-radius: 0;
+        -fx-background-image: url($image-tree-plus);
+        -fx-background-repeat: no-repeat;
+        -fx-background-position: center;
+        -fx-padding: 0;
+        -fx-min-width: 9px;
+        -fx-pref-width: 9px;
+        -fx-max-width: 9px;
+        -fx-min-height: 9px;
+        -fx-pref-height: 9px;
+        -fx-max-height: 9px;
+        -fx-rotate: 0;
+    }
+}
+
+.tree-cell:expanded > .tree-disclosure-node > .arrow,
+.tree-table-row-cell:expanded > .tree-disclosure-node > .arrow {
+    -fx-background-image: url($image-tree-minus);
+}
+
+.tree-cell .label {
+    -fx-padding: 0 0 0 2px;
+}
+
+// Tables: rows of plain cells, no grid lines (Windows' list views in report
+// view draw none).
+.table-view,
+.tree-table-view {
+    -fx-table-cell-border-color: transparent;
+    -fx-table-header-border-color: c(button-shadow);
+}
+
+.table-row-cell,
+.tree-table-row-cell {
+    @include list-row;
+    -fx-padding: 0;
+    -fx-cell-size: 14px;    // + its 1px focus rectangle = 16px
+    -fx-indent: 19px;
+
+    &:filled:selected {
+        @include list-row-selected;
+    }
+}
+
+.table-cell,
+.tree-table-cell {
+    @include flat;
+    -fx-border-color: null;
+    -fx-padding: 0 4px $text-line-correction;
+    -fx-cell-size: 14px;    // + the row's 1px focus rectangle = 16px rows
+    -fx-text-fill: -fx-text-base-color;
+}
+
+// Cell selection (selection mode per cell): the cell is highlighted.
+.table-row-cell > .table-cell:selected,
+.tree-table-row-cell > .tree-table-cell:selected {
+    @include flat(-fx98-row-selection);
+    -fx-text-fill: -fx98-row-selection-text;
+    -fx-text-base-color: -fx98-row-selection-text;
+}
+
+.table-view:focused:row-selection > .virtual-flow > .clipped-container > .sheet > .table-row-cell:focused,
+.tree-table-view:focused:row-selection > .virtual-flow > .clipped-container > .sheet > .tree-table-row-cell:focused {
+    @include focus-rect-shown;
+}
+
+.table-view:focused:row-selection > .virtual-flow > .clipped-container > .sheet > .table-row-cell:focused:selected,
+.tree-table-view:focused:row-selection > .virtual-flow > .clipped-container > .sheet > .tree-table-row-cell:focused:selected {
+    -fx-border-color: c(focus-on-highlight);
+}
+
+.table-view:focused:cell-selection > .virtual-flow > .clipped-container > .sheet > .table-row-cell > .table-cell:focused,
+.tree-table-view:focused:cell-selection > .virtual-flow > .clipped-container > .sheet > .tree-table-row-cell > .tree-table-cell:focused {
+    @include focus-rect(0);
+    @include focus-rect-shown;
+}
+
+.table-view:disabled .table-row-cell,
+.tree-table-view:disabled .tree-table-row-cell {
+    -fx-text-fill: c(gray-text);
+    -fx-text-base-color: c(gray-text);
+}
+
+// Column headers are drawn like push buttons (Windows header controls): a
+// raised edge, pushed in while pressed. No bold text.
+.table-view .column-header-background,
+.tree-table-view .column-header-background {
+    @include flat(c(button-face));
+}
+
+.table-view .column-header,
+.tree-table-view .column-header,
+.table-view .filler,
+.tree-table-view .filler,
+.table-view > .column-header-background > .show-hide-columns-button,
+.tree-table-view > .column-header-background > .show-hide-columns-button {
+    @include bevel-button;
+    -fx-padding: 1px 4px ($text-line-correction + 1px);
+    -fx-size: 17px;
+    -fx-font-weight: normal;
+    -fx-text-fill: c(button-text);
+    -fx-text-base-color: c(button-text);
+}
+
+.table-view .column-header:pressed,
+.tree-table-view .column-header:pressed {
+    @include frames((c(button-shadow)), c(button-face));
+    -fx-padding: 2px 3px $text-line-correction 5px;
+}
+
+.table-view .column-header .label,
+.tree-table-view .column-header .label {
+    -fx-alignment: center-left;
+    -fx-text-fill: c(button-text);
+}
+
+// The sort arrow (rotated by the skin for the other direction).
+.table-view .column-header .arrow,
+.tree-table-view .column-header .arrow {
+    @include glyph(arrow-down-small, c(button-shadow));
+}
+
+.table-view .column-header .sort-order-dot,
+.tree-table-view .column-header .sort-order-dot {
+    -fx-background-color: c(button-shadow);
+    -fx-padding: 1px;
+    -fx-background-radius: 0;
+}
+
+.table-view .column-header .sort-order,
+.tree-table-view .column-header .sort-order {
+    -fx-font-size: $font-size;
+}
+
+.table-view .show-hide-column-image,
+.tree-table-view .show-hide-column-image {
+    @include glyph(plus);
+}
+
+// While a column is dragged and resized.
+.table-view .column-drag-header,
+.tree-table-view .column-drag-header {
+    @include flat(c(button-shadow));
+    -fx-opacity: 0.5;
+}
+
+.table-view .column-overlay,
+.tree-table-view .column-overlay {
+    @include flat(c(button-shadow));
+    -fx-opacity: 0.3;
+}
+
+.table-view .column-resize-line,
+.tree-table-view .column-resize-line {
+    @include flat(c(window-frame));
+    -fx-padding: 0 0.5px;
+}
+
+// Cells being edited: a text box with a thin black frame, like renaming in
+// Explorer.
+.list-cell > .text-field,
+.tree-cell .text-field,
+.table-cell > .text-field,
+.tree-table-cell > .text-field {
+    -fx-background-color: c(window-frame), c(window);
+    -fx-background-insets: 0, 1px;
+    -fx-padding: 1px 2px 0;
+    -fx-text-fill: c(window-text);
+    -fx-highlight-fill: c(highlight);
+    -fx-highlight-text-fill: c(highlight-text);
+}
+
+// Check box cells: centred, no label.
+.check-box-table-cell {
+    -fx-alignment: center;
+    -fx-padding: 0;
+}
