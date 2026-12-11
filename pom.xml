@@ -24,6 +24,7 @@
 
         <!-- Versions of dependencies -->
         <javafx.version>25.0.5.1</javafx.version>
+        <ikonli.version>12.4.0</ikonli.version>
 
         <!-- Versions of test dependencies -->
         <junit.version>5.14.5</junit.version>
@@ -83,6 +84,17 @@
                 <groupId>org.openjfx</groupId>
                 <artifactId>javafx-base</artifactId>
                 <version>${javafx.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>org.kordamp.ikonli</groupId>
+                <artifactId>ikonli-javafx</artifactId>
+                <version>${ikonli.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.kordamp.ikonli</groupId>
+                <artifactId>ikonli-fontawesome6-pack</artifactId>
+                <version>${ikonli.version}</version>
             </dependency>
 
             <!-- Test dependencies -->

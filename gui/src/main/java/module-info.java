@@ -3,6 +3,8 @@ module pl.marcinchwedczuk.fx98.gui {
 
     requires javafx.controls;
     requires javafx.fxml;
+    requires org.kordamp.ikonli.javafx;
+    requires org.kordamp.ikonli.fontawesome6;
 
     exports pl.marcinchwedczuk.fx98.gui;
     exports pl.marcinchwedczuk.fx98.gui.mainwindow;

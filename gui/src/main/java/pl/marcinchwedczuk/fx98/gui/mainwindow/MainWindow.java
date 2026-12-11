@@ -1,31 +1,28 @@
 package pl.marcinchwedczuk.fx98.gui.mainwindow;
 
-import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
-import javafx.fxml.Initializable;
 import javafx.scene.Scene;
 import javafx.scene.control.Label;
-import javafx.scene.control.TitledPane;
+import javafx.scene.control.SplitPane;
+import javafx.scene.control.TreeItem;
+import javafx.scene.control.TreeView;
+import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
-import pl.marcinchwedczuk.fx98.domain.Util;
+import org.kordamp.ikonli.javafx.FontIcon;
 
 import java.io.IOException;
-import java.net.URL;
-import java.util.ResourceBundle;
 
-public class MainWindow implements Initializable {
+public class MainWindow {
     public static MainWindow showOn(Stage window) {
         try {
             FXMLLoader loader = new FXMLLoader(MainWindow.class.getResource("MainWindow.fxml"));
 
             Scene scene = new Scene(loader.load());
-            MainWindow controller = (MainWindow) loader.getController();
+            MainWindow controller = loader.getController();
 
-            window.setTitle("Main Window");
+            window.setTitle("fx98 Component Browser");
             window.setScene(scene);
-            window.setResizable(false);
-
             window.show();
 
             return controller;
@@ -35,15 +32,29 @@ public class MainWindow implements Initializable {
     }
 
     @FXML
-    private Label label;
-
-    @Override
-    public void initialize(URL url, ResourceBundle resourceBundle) {
-        label.setText(Util.quote("Hello, world!"));
-    }
+    private TreeView<Object> componentTree;
 
     @FXML
-    private void clicked() {
-        label.setText("Clicked!!!");
+    private StackPane previewPane;
+
+    @FXML
+    private Label previewPlaceholder;
+
+    @FXML
+    private void initialize() {
+        TreeItem<Object> root = new TreeItem<>("Components");
+        for (ComponentGroup group : ComponentGroup.values()) {
+            root.getChildren().add(new TreeItem<>(group, groupIcon(group)));
+        }
+        componentTree.setRoot(root);
+
+        // Keep the tree width fixed when the window is resized.
+        SplitPane.setResizableWithParent(componentTree, false);
+    }
+
+    private static FontIcon groupIcon(ComponentGroup group) {
+        FontIcon icon = new FontIcon(group.icon());
+        icon.getStyleClass().add("groupIcon");
+        return icon;
     }
 }
