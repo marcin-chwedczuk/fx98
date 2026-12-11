@@ -1,4 +1,4 @@
-package pl.marcinchwedczuk.fx98.gui.mainwindow;
+package pl.marcinchwedczuk.fx98.gui.samples;
 
 import org.kordamp.ikonli.Ikon;
 import org.kordamp.ikonli.fontawesome6.FontAwesomeSolid;

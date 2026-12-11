@@ -22,6 +22,8 @@
             <!-- Needed to make module code accessible outside module e.g. in unit tests. -->
             --add-opens pl.marcinchwedczuk.fx98.gui/pl.marcinchwedczuk.fx98.gui=ALL-UNNAMED
             --add-opens pl.marcinchwedczuk.fx98.gui/pl.marcinchwedczuk.fx98.gui.mainwindow=ALL-UNNAMED
+            --add-opens pl.marcinchwedczuk.fx98.gui/pl.marcinchwedczuk.fx98.gui.samples=ALL-UNNAMED
+            --add-opens pl.marcinchwedczuk.fx98.gui/pl.marcinchwedczuk.fx98.gui.samples.buttons=ALL-UNNAMED
         </extra-jvm-options-when-running-tests>
     </properties>
 

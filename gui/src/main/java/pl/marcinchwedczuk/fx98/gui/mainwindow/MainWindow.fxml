@@ -12,8 +12,8 @@
         <TreeView fx:id="componentTree" showRoot="false" minWidth="180" />
         <StackPane fx:id="previewPane" styleClass="previewPane">
             <children>
-                <Label fx:id="previewPlaceholder" styleClass="previewPlaceholder"
-                       text="Select a component to preview it." />
+                <Label fx:id="previewPlaceholder" styleClass="previewPlaceholder" wrapText="true"
+                       text="Select a component in the tree to preview it." />
             </children>
         </StackPane>
     </items>
