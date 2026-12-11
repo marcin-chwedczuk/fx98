@@ -339,14 +339,32 @@ public class MainWindowIT {
 
     @Test
     public void tab_never_moves_focus_into_frozen_tiles() {
-        for (String name : List.of("ListView", "TreeView", "TableView")) {
-            select(tree(), sampleItem(ComponentGroup.LISTS_TREES_AND_TABLES, name));
+        for (TreeItem<Object> item : List.of(
+                sampleItem(ComponentGroup.LISTS_TREES_AND_TABLES, "ListView"),
+                sampleItem(ComponentGroup.LISTS_TREES_AND_TABLES, "TreeView"),
+                sampleItem(ComponentGroup.LISTS_TREES_AND_TABLES, "TableView"),
+                sampleItem(ComponentGroup.CHOOSERS_AND_PICKERS, "Spinner"))) {
+            String name = String.valueOf(item.getValue());
+            select(tree(), item);
             robot.interact(() -> tree().requestFocus());
             for (int i = 0; i < 40; i++) {
                 robot.type(KeyCode.TAB);
                 Node owner = tree().getScene().getFocusOwner();
                 assertThat(owner == null || !isInsideFrozenTile(owner))
                         .as("%s: Tab #%d moved focus into a frozen tile: %s", name, i + 1, owner).isTrue();
+            }
+        }
+    }
+
+    @Test
+    public void nothing_in_a_frozen_tile_is_focus_traversable_on_any_page() {
+        for (ComponentGroup group : ComponentGroup.values()) {
+            for (var sample : ComponentCatalog.samplesOf(group)) {
+                select(tree(), sampleItem(group, sample.name()));
+                WaitForAsyncUtils.waitForFxEvents();
+                List<Node> traversable = robot.lookup(node -> node.isFocusTraversable()
+                        && isInsidePreview(node) && isInsideFrozenTile(node)).queryAll().stream().toList();
+                assertThat(traversable).as("traversable nodes in frozen tiles of " + sample.name()).isEmpty();
             }
         }
     }

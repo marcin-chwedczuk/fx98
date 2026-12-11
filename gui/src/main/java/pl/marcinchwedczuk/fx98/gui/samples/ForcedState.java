@@ -51,10 +51,18 @@ public final class ForcedState {
     }
 
     private static void blockFocusTraversal(Node node) {
-        // Some inner nodes (e.g. a Spinner's editor) are bound to their control, which is frozen too.
-        if (!node.focusTraversableProperty().isBound()) {
-            node.setFocusTraversable(false);
-        }
+        // Skins may bind it (SpinnerSkin binds its editor's to the Spinner's editable property)
+        // or turn it back on later, so frozen nodes drop the binding and refuse it.
+        node.focusTraversableProperty().unbind();
+        node.setFocusTraversable(false);
+        node.focusTraversableProperty().addListener((obs, was, traversable) -> {
+            if (traversable) {
+                if (node.focusTraversableProperty().isBound()) {
+                    node.focusTraversableProperty().unbind();
+                }
+                node.setFocusTraversable(false);
+            }
+        });
         if (node instanceof Parent parent) {
             parent.getChildrenUnmodifiable().forEach(ForcedState::blockFocusTraversal);
             parent.getChildrenUnmodifiable().addListener((ListChangeListener<Node>) change -> {
