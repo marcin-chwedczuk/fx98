@@ -3,10 +3,12 @@ package pl.marcinchwedczuk.fx98.gui.mainwindow;
 import javafx.css.PseudoClass;
 import javafx.scene.Node;
 import javafx.scene.Parent;
+import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Labeled;
 import javafx.scene.control.ListView;
+import javafx.scene.control.ProgressBar;
 import javafx.scene.control.Spinner;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TextInputControl;
@@ -33,6 +35,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -255,6 +258,42 @@ public class MainWindowIT {
                 .filter(node -> node instanceof ComboBox<?> c && c.isEditable() && c.isFocused())
                 .findFirst().orElseThrow();
         assertThat(editable.getEditor().isFocused()).isTrue();
+    }
+
+    @Test
+    public void slider_thumb_gets_forced_states() {
+        select(tree(), sampleItem(ComponentGroup.VALUE_AND_PROGRESS, "Slider"));
+
+        Node thumb = part((Parent) tileContent("Thumb pressed (dragging)"), "thumb");
+        assertThat(hasPseudoClass(thumb, "pressed")).isTrue();
+        // Dragging focuses the slider (with the mouse, so no focus cue).
+        assertThat(hasPseudoClass(tileContent("Thumb pressed (dragging)"), "focused")).isTrue();
+        assertThat(hasPseudoClass(tileContent("Thumb pressed (dragging)"), "focus-visible")).isFalse();
+        assertThat(hasPseudoClass(part((Parent) tileContent("Thumb hover"), "thumb"), "hover")).isTrue();
+        assertThat(hasPseudoClass(tileContent("Thumb hover"), "hover")).isTrue();
+    }
+
+    @Test
+    public void simulated_progress_runs_and_stops_with_the_page() throws TimeoutException {
+        select(tree(), sampleItem(ComponentGroup.VALUE_AND_PROGRESS, "ProgressBar"));
+
+        ProgressBar bar = robot.lookup(".progress-bar").queryAll().stream()
+                .map(ProgressBar.class::cast)
+                .filter(b -> b.progressProperty().isBound())
+                .findFirst().orElseThrow();
+        Button start = robot.lookup(".button").queryAll().stream()
+                .map(Button.class::cast)
+                .filter(b -> "_Start".equals(b.getText()))
+                .findFirst().orElseThrow();
+
+        robot.interact(start::fire);
+        WaitForAsyncUtils.waitFor(5, TimeUnit.SECONDS, () -> bar.getProgress() > 0);
+
+        // Leaving the page stops the animation.
+        select(tree(), sampleItem(ComponentGroup.VALUE_AND_PROGRESS, "Slider"));
+        double afterLeaving = bar.getProgress();
+        WaitForAsyncUtils.sleep(300, TimeUnit.MILLISECONDS);
+        assertThat(bar.getProgress()).isEqualTo(afterLeaving);
     }
 
     private TreeView<Object> tree() {

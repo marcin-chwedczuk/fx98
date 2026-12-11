@@ -15,6 +15,9 @@ import pl.marcinchwedczuk.fx98.gui.samples.choosers.SpinnerSample;
 import pl.marcinchwedczuk.fx98.gui.samples.textinput.PasswordFieldSample;
 import pl.marcinchwedczuk.fx98.gui.samples.textinput.TextAreaSample;
 import pl.marcinchwedczuk.fx98.gui.samples.textinput.TextFieldSample;
+import pl.marcinchwedczuk.fx98.gui.samples.values.ProgressBarSample;
+import pl.marcinchwedczuk.fx98.gui.samples.values.ProgressIndicatorSample;
+import pl.marcinchwedczuk.fx98.gui.samples.values.SliderSample;
 
 import java.util.List;
 
@@ -44,8 +47,12 @@ public final class ComponentCatalog {
                     new SpinnerSample(),
                     new ColorPickerSample(),
                     new DatePickerSample());
+            case VALUE_AND_PROGRESS -> List.of(
+                    new SliderSample(),
+                    new ProgressBarSample(),
+                    new ProgressIndicatorSample());
             // Not implemented yet. No default branch, so a new group must be listed here.
-            case VALUE_AND_PROGRESS, LISTS_TREES_AND_TABLES,
+            case LISTS_TREES_AND_TABLES,
                  MENUS, CONTAINERS_AND_SCROLLING, LABELS_AND_DECORATION, DIALOGS, CHARTS, WEB -> List.of();
         };
     }
