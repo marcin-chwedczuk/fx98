@@ -1,0 +1,78 @@
+// Color pickers have no Windows 2000 counterpart; they look like the colour
+// buttons of Office 97: a push button showing a swatch, with a drop-down
+// arrow. The palette is a raised panel of swatches.
+
+.color-picker {
+    @include push-button;
+    -fx-padding: 0 4px $text-line-correction 6px;
+
+    > .color-picker-label {
+        -fx-padding: 0;
+        -fx-text-fill: c(button-text);
+
+        > .picker-color > .picker-color-rect {
+            -fx-stroke: c(window-frame);
+        }
+    }
+
+    > .arrow-button {
+        -fx-padding: 0 0 0 6px;
+
+        > .arrow {
+            @include glyph(arrow-down);
+        }
+    }
+
+    &:showing {
+        @include bevel-button-pushed;
+        -fx-padding: 1px 3px ($text-line-correction - 1px) 7px;
+    }
+
+    &:disabled > .arrow-button > .arrow {
+        -fx-background-color: c(gray-text);
+        @include embossed;
+    }
+
+    // Split style: the swatch part and the arrow part are separate buttons.
+    &.split-button {
+        @include flat;
+        -fx-padding: 0;
+
+        > .color-picker-label {
+            @include bevel-button;
+            -fx-padding: 0 5px $text-line-correction;
+        }
+
+        > .arrow-button {
+            @include bevel-button;
+            -fx-padding: 0 4px 0 5px;
+        }
+    }
+}
+
+.color-palette {
+    @include bevel-raised;
+    -fx-spacing: 6px;
+    -fx-padding: 6px;
+    -fx-effect: null;
+
+    > .color-picker-grid {
+        -fx-padding: 0;
+        -fx-snap-to-pixel: true;
+    }
+
+    > .color-picker-grid > .color-square {
+        @include bevel-sunken(transparent);
+        -fx-padding: 2px;
+    }
+}
+
+// The swatch under the mouse: framed in black and white, not enlarged.
+.color-palette-region > .color-square.hover-square {
+    -fx-background-color: c(window-frame), c(window);
+    -fx-background-insets: -2px, -1px;
+    -fx-background-radius: 0;
+    -fx-scale-x: 1;
+    -fx-scale-y: 1;
+    -fx-border-color: transparent;
+}

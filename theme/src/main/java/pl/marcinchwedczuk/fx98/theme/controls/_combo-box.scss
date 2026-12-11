@@ -1,0 +1,181 @@
+// Combo boxes, choice boxes and date pickers: a sunken white field with a
+// 16px raised arrow button inside its right edge. The button goes flat (and
+// its arrow moves 1px) while pressed or while the list is open.
+//
+// A focused drop-down list (not editable) shows its text highlighted, with
+// a dotted focus rectangle over the highlight.
+
+@mixin drop-down-field {
+    @include bevel-sunken;
+    -fx-padding: $edge;
+
+    &:disabled {
+        @include bevel-sunken(c(button-face));
+    }
+}
+
+@mixin drop-down-arrow-button {
+    @include bevel-button;
+    -fx-padding: 0 4px 0 5px;     // 4 + 7 + 5 = 16px
+    -fx-min-width: $combo-button-width;
+
+    > .arrow {
+        @include glyph(arrow-down);
+    }
+}
+
+@mixin drop-down-arrow-button-pushed {
+    @include frames((c(button-shadow)), c(button-face));
+    -fx-padding: 1px 3px 0 6px;
+}
+
+@mixin drop-down-disabled-arrow {
+    -fx-background-color: c(gray-text);
+    @include embossed;
+}
+
+// The value shown in a drop-down list's field. The highlight and the focus
+// rectangle leave a 1px white margin; 2 (rectangle) + 14 + 1 = 17px inside
+// the 2px edges gives the 21px field.
+@mixin drop-down-value {
+    @include flat;
+    @include focus-rect(1px);
+    -fx-padding: 0 ($field-padding-x - 1px) $text-line-correction ($field-padding-x - 1px);
+    -fx-text-fill: c(window-text);
+}
+
+@mixin drop-down-value-focused {
+    -fx-background-color: c(highlight);
+    -fx-background-insets: 1px;
+    -fx-text-fill: c(highlight-text);
+    -fx-border-color: c(focus-on-highlight);
+}
+
+.combo-box-base {
+    @include drop-down-field;
+
+    > .arrow-button {
+        @include drop-down-arrow-button;
+    }
+
+    &:showing > .arrow-button,
+    > .arrow-button:pressed {
+        @include drop-down-arrow-button-pushed;
+    }
+
+    &:disabled > .arrow-button > .arrow {
+        @include drop-down-disabled-arrow;
+    }
+
+    // Editable: the text field sits in the well without an edge of its own.
+    > .text-field {
+        @include flat;
+        -fx-padding: $field-padding-y $field-padding-x ($field-padding-y + $text-line-correction);
+    }
+
+    &:disabled > .text-field {
+        -fx-text-fill: c(gray-text);
+    }
+}
+
+.combo-box {
+    > .list-cell {
+        @include drop-down-value;
+    }
+
+    &:focused > .list-cell {
+        @include drop-down-value-focused;
+    }
+
+    &:showing > .list-cell {
+        @include flat;
+        -fx-text-fill: c(window-text);
+        -fx-border-color: transparent;
+    }
+
+    &:disabled > .list-cell {
+        -fx-text-fill: c(gray-text);
+    }
+}
+
+// The drop-down list: a 1px black frame around a white list whose selection
+// follows the mouse.
+.combo-box-popup > .list-view {
+    -fx-background-color: c(window-frame), c(window);
+    -fx-background-insets: 0, 1px;
+    -fx-background-radius: 0;
+    -fx-padding: 1px;
+    -fx-effect: null;
+
+    .list-cell {
+        @include flat(c(window));
+        -fx-padding: 1px $field-padding-x 0;
+        -fx-text-fill: c(window-text);
+
+        &:filled:hover,
+        &:filled:selected {
+            @include flat(c(highlight));
+            -fx-text-fill: c(highlight-text);
+        }
+    }
+}
+
+// Choice boxes look like drop-down lists.
+.choice-box {
+    @include drop-down-field;
+
+    > .label {
+        @include drop-down-value;
+    }
+
+    &:focused > .label {
+        @include drop-down-value-focused;
+    }
+
+    &:disabled > .label {
+        -fx-text-fill: c(gray-text);
+    }
+
+    > .open-button {
+        @include drop-down-arrow-button;
+    }
+
+    &:showing > .open-button {
+        @include drop-down-arrow-button-pushed;
+    }
+
+    &:disabled > .open-button > .arrow {
+        @include drop-down-disabled-arrow;
+    }
+}
+
+// A choice box's list is a context menu: drawn like a drop-down list.
+.choice-box > .context-menu {
+    -fx-background-color: c(window-frame), c(window);
+    -fx-background-insets: 0, 1px;
+    -fx-padding: 1px;
+
+    .menu-item {
+        -fx-padding: 1px $field-padding-x 0;
+        @include flat(c(window));
+
+        > .label {
+            -fx-text-fill: c(window-text);
+        }
+
+        &:focused {
+            @include flat(c(highlight));
+
+            > .label {
+                -fx-text-fill: c(highlight-text);
+            }
+        }
+
+        // No check marks: the selection is the highlighted row.
+        > .left-container {
+            -fx-padding: 0;
+            -fx-max-width: 0;
+            -fx-opacity: 0;
+        }
+    }
+}

@@ -1,0 +1,102 @@
+// Date pickers: an editable drop-down (see combo boxes). The popup is the
+// Windows month calendar: a title bar in the caption colour with arrow
+// buttons, day names over a line, other months' days in grey, today in a
+// red frame and the selected day highlighted.
+
+.date-picker-popup {
+    -fx-background-color: c(window-frame), c(window);
+    -fx-background-insets: 0, 1px;
+    -fx-background-radius: 0;
+    -fx-padding: 1px;
+    -fx-spacing: 0;
+    -fx-alignment: center;
+    -fx-effect: null;
+
+    > .month-year-pane {
+        @include flat(c(active-caption));
+        -fx-padding: 3px 4px;
+    }
+
+    > * > .spinner {
+        @include flat;
+        -fx-spacing: 4px;
+        -fx-alignment: center;
+        -fx-fill-height: false;
+
+        > .button {
+            @include bevel-button;
+            @include focus-rect(0);
+            -fx-min-height: 0;
+            -fx-padding: 3px 5px 3px 6px;
+
+            &:armed {
+                @include frames((c(button-shadow)), c(button-face));
+                -fx-padding: 4px 4px 2px 7px;
+            }
+
+            > .left-arrow {
+                @include glyph(arrow-left);
+            }
+
+            > .right-arrow {
+                @include glyph(arrow-right);
+            }
+        }
+
+        > .label {
+            -fx-text-fill: c(caption-text);
+            -fx-font-weight: bold;
+            -fx-alignment: center;
+        }
+    }
+
+    > .month-year-pane > .secondary-label {
+        -fx-text-fill: c(caption-text);
+        -fx-alignment: baseline-center;
+    }
+
+    > .calendar-grid {
+        @include flat(c(window));
+        -fx-padding: 2px 4px;
+    }
+
+    > * > .date-cell {
+        @include flat;
+        -fx-padding: 1px 4px;
+        -fx-alignment: baseline-center;
+        -fx-text-fill: c(window-text);
+        -fx-opacity: 1;
+    }
+
+    > * > .day-name-cell {
+        -fx-border-color: transparent transparent c(button-shadow) transparent;
+        -fx-border-width: 0 0 1px 0;
+    }
+
+    > * > .week-number-cell {
+        -fx-text-fill: c(gray-text);
+    }
+
+    > * > .day-cell {
+        -fx-border-color: transparent;
+        -fx-border-width: 1px;
+    }
+
+    > * > .previous-month,
+    > * > .next-month {
+        -fx-text-fill: c(gray-text);
+    }
+
+    > * > .today {
+        -fx-border-color: c(today-marker);
+    }
+
+    > * > .selected {
+        @include flat(c(highlight));
+        -fx-text-fill: c(highlight-text);
+    }
+
+    > * > .day-cell > .secondary-text {
+        -fx-fill: c(gray-text);
+    }
+}

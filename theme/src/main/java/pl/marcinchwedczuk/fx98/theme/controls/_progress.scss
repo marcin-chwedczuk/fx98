@@ -1,0 +1,95 @@
+// Progress bars: a thin sunken frame with blocks of the highlight colour
+// (8px blocks, 2px gaps), drawn with a repeating gradient. Windows 2000 had
+// no indeterminate progress bar; JavaFX's moving bar keeps the blocks.
+
+$progress-height: 16px;
+
+// Blocks repeating every 10px: a 2px gap, then an 8px block. JavaFX's repeat
+// mode misplaces hard stops at the ends of the cycle, so the cycle is
+// shifted to keep its stops inside (15% and 95%); x = 2..9 is the first block.
+@function progress-blocks($color) {
+    @return unquote("linear-gradient(from 0px 0px to 10px 0px, repeat, transparent 0%, transparent 15%, #{$color} 15%, #{$color} 95%, transparent 95%)");
+}
+
+.progress-bar {
+    -fx-padding: 0;
+    -fx-indeterminate-bar-length: 60;
+    -fx-indeterminate-bar-escape: true;
+    -fx-indeterminate-bar-flip: true;
+    -fx-indeterminate-bar-animation-time: 2;
+
+    > .track {
+        @include bevel-thin-sunken;
+        -fx-padding: ($progress-height / 2) 0;
+    }
+
+    > .bar {
+        -fx-background-color: progress-blocks(c(highlight));
+        -fx-background-insets: 2px;
+        -fx-background-radius: 0;
+        -fx-padding: ($progress-height / 2) 0;
+    }
+
+    &:disabled > .bar {
+        -fx-background-color: progress-blocks(c(gray-text));
+    }
+}
+
+// Progress indicators have no Windows counterpart: a white pie in a thin
+// grey ring, filled with the highlight colour; the spinning version uses
+// highlight-coloured dots (shapes as in Modena).
+.progress-indicator {
+    -fx-indeterminate-segment-count: 12;
+    -fx-spin-enabled: true;
+
+    > .determinate-indicator > .indicator {
+        -fx-background-color: c(button-shadow), c(window);
+        -fx-background-insets: 0, 1px;
+        -fx-padding: 2px;
+    }
+
+    > .determinate-indicator > .progress {
+        -fx-background-color: c(highlight);
+        -fx-padding: 1px;
+    }
+
+    > .determinate-indicator > .tick {
+        -fx-background-color: c(highlight-text);
+        -fx-background-insets: 0;
+        -fx-padding: 8px;
+        -fx-shape: "M-0.25,6.083c0.843-0.758,4.583,4.833,5.75,4.833S14.5-1.5,15.917-0.917c1.292,0.532-8.75,17.083-10.5,17.083C3,16.167-1.083,6.833-0.25,6.083z";
+    }
+
+    > .determinate-indicator > .percentage {
+        -fx-fill: c(window-text);
+    }
+
+    &:indeterminate > .spinner {
+        @include flat;
+    }
+
+    &:indeterminate .segment {
+        -fx-background-color: c(highlight);
+    }
+
+    $segments: (
+        "M41.98 14.74 a3.5,3.5 0 1,1 0,1 Z", "M33.75 6.51 a3.5,3.5 0 1,1 0,1 Z",
+        "M22.49 3.5 a3.5,3.5 0 1,1 0,1 Z", "M11.24 6.51 a3.5,3.5 0 1,1 0,1 Z",
+        "M3.01 14.74 a3.5,3.5 0 1,1 0,1 Z", "M0.0 26.0 a3.5,3.5 0 1,1 0,1 Z",
+        "M3.01 37.25 a3.5,3.5 0 1,1 0,1 Z", "M11.25 45.48 a3.5,3.5 0 1,1 0,1 Z",
+        "M22.5 48.5 a3.5,3.5 0 1,1 0,1 Z", "M33.75 45.48 a3.5,3.5 0 1,1 0,1 Z",
+        "M41.98 37.25 a3.5,3.5 0 1,1 0,1 Z", "M45.0 26.0 a3.5,3.5 0 1,1 0,1 Z"
+    );
+    @for $i from 1 through length($segments) {
+        &:indeterminate .segment#{$i - 1} {
+            -fx-shape: nth($segments, $i);
+        }
+    }
+
+    &:disabled {
+        > .determinate-indicator > .progress,
+        &:indeterminate .segment {
+            -fx-background-color: c(gray-text);
+        }
+    }
+}

@@ -43,6 +43,10 @@ $palette: (
     caption-text:        #ffffff,   // COLOR_CAPTIONTEXT
     inactive-caption-text: #d4d0c8, // COLOR_INACTIVECAPTIONTEXT
 
+    // Not system colours, but fixed parts of the classic look.
+    focus-on-highlight:  #f5db95,   // the dotted focus rectangle drawn (XOR) over the highlight
+    today-marker:        #ff0000,   // the frame around today in the month calendar
+
     // Tooltips.
     info-background:     #ffffe1,   // COLOR_INFOBK
     info-text:           #000000    // COLOR_INFOTEXT

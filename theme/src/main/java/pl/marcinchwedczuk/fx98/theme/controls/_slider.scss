@@ -1,0 +1,66 @@
+// Sliders, like Windows trackbars: a 4px sunken channel and a raised
+// 11x21 thumb (rectangular: Windows' pointed thumbs can't be drawn with
+// bevel layers), black ticks, a dotted focus rectangle around the control.
+
+.slider {
+    @include focus-rect(0);
+    -fx-padding: 2px;
+
+    &:focus-visible {
+        @include focus-rect-shown;
+    }
+
+    .track {
+        @include bevel-sunken(c(button-face));
+        -fx-padding: 2px;
+    }
+
+    .thumb {
+        @include bevel-raised;
+        -fx-padding: 0;
+        -fx-min-width: 11px;
+        -fx-pref-width: 11px;
+        -fx-max-width: 11px;
+        -fx-min-height: 21px;
+        -fx-pref-height: 21px;
+        -fx-max-height: 21px;
+        -fx-effect: null;
+    }
+
+    &:vertical .thumb {
+        -fx-min-width: 21px;
+        -fx-pref-width: 21px;
+        -fx-max-width: 21px;
+        -fx-min-height: 11px;
+        -fx-pref-height: 11px;
+        -fx-max-height: 11px;
+    }
+
+    .axis {
+        -fx-tick-label-fill: c(window-text);
+        -fx-tick-length: 4px;
+        -fx-minor-tick-length: 2px;
+        -fx-border-color: null;
+
+        > .axis-tick-mark,
+        > .axis-minor-tick-mark {
+            -fx-stroke: c(window-text);
+        }
+    }
+
+    // A disabled thumb has a dithered face.
+    &:disabled {
+        .thumb {
+            @include bevel-raised(dither(c(button-highlight), c(button-face)));
+        }
+
+        .axis {
+            -fx-tick-label-fill: c(gray-text);
+
+            > .axis-tick-mark,
+            > .axis-minor-tick-mark {
+                -fx-stroke: c(gray-text);
+            }
+        }
+    }
+}

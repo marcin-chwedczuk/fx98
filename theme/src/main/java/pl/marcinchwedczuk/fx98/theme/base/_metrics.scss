@@ -17,6 +17,13 @@ $button-height: 23px;
 $button-focus-inset: 4px;
 $button-padding-x: 6px;
 
+// Text fields and combo boxes: 21px high (12 dialog units).
+$field-padding-y: 2px;
+$field-padding-x: 2px;
+
+// The drop-down arrow button inside combo boxes, as wide as a scroll bar.
+$combo-button-width: 16px;
+
 // JavaFX lays out an 11px Tahoma line as 14px high; Windows uses 13px. Text
 // boxes give the pixel back at the bottom (it is empty descent space), so a
 // one-line push button is 23px high: 5px insets above, 4px below.

@@ -1,0 +1,58 @@
+// Spinners: a sunken field with an up-down control inside its right edge:
+// two small raised buttons stacked, each with a 5x3 arrow.
+
+.spinner {
+    @include bevel-sunken;
+    -fx-padding: $edge;
+
+    > .text-field {
+        @include flat;
+        -fx-padding: $field-padding-y $field-padding-x ($field-padding-y + $text-line-correction);
+    }
+
+    > .increment-arrow-button,
+    > .decrement-arrow-button {
+        @include bevel-button;
+        -fx-padding: 2px 5px 1px 6px;   // 6 + 5 + 5 = 16px wide
+
+        &:pressed {
+            @include frames((c(button-shadow)), c(button-face));
+            -fx-padding: 3px 4px 0 7px;
+        }
+    }
+
+    > .increment-arrow-button > .increment-arrow {
+        @include glyph(arrow-up-small);
+    }
+
+    > .decrement-arrow-button > .decrement-arrow {
+        @include glyph(arrow-down-small);
+    }
+
+    // Arrows beside the field (left/right layouts) point sideways.
+    &.split-arrows-horizontal,
+    &.arrows-on-right-horizontal,
+    &.arrows-on-left-horizontal {
+        > .increment-arrow-button > .increment-arrow {
+            @include glyph(arrow-right-small);
+        }
+
+        > .decrement-arrow-button > .decrement-arrow {
+            @include glyph(arrow-left-small);
+        }
+    }
+
+    &:disabled {
+        @include bevel-sunken(c(button-face));
+
+        > .text-field {
+            -fx-text-fill: c(gray-text);
+        }
+
+        > .increment-arrow-button > .increment-arrow,
+        > .decrement-arrow-button > .decrement-arrow {
+            -fx-background-color: c(gray-text);
+            @include embossed;
+        }
+    }
+}

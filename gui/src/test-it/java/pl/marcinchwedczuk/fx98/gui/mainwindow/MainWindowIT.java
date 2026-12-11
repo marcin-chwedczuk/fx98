@@ -170,6 +170,47 @@ public class MainWindowIT {
     }
 
     @Test
+    public void fx98_theme_sizes_fields_choosers_sliders_and_progress_bars_like_windows() {
+        robot.clickOn("Switch to fx98");
+
+        select(tree(), sampleItem(ComponentGroup.TEXT_INPUT, "TextField"));
+        Region field = (Region) tileContent("With text");
+        assertThat(field.getHeight()).as("edit control height").isEqualTo(21);
+        assertThat(countPixels(snapshot(tileContent("Selected text")), "0x0a246aff"))
+                .as("selection hidden without focus").isZero();
+        assertThat(countPixels(snapshot(tileContent("Selected text, focused")), "0x0a246aff"))
+                .as("selection shown with focus").isGreaterThan(20);
+
+        select(tree(), sampleItem(ComponentGroup.CHOOSERS_AND_PICKERS, "ComboBox"));
+        Region combo = (Region) tileContent("Normal");
+        assertThat(combo.getHeight()).isEqualTo(21);
+        assertThat(((Region) combo.lookup(".arrow-button")).getWidth()).isEqualTo(16);
+        Region focusedCombo = (Region) tileContent("Focused");
+        Region valueCell = (Region) ((Parent) focusedCombo).getChildrenUnmodifiable().stream()
+                .filter(child -> child.getStyleClass().contains("list-cell")).findFirst().orElseThrow();
+        assertThat(fillColors(valueCell)).containsExactly("0x0a246aff");
+
+        select(tree(), sampleItem(ComponentGroup.VALUE_AND_PROGRESS, "Slider"));
+        Region thumb = (Region) robot.lookup(".slider .thumb").match(MainWindowIT::isInsidePreview).query();
+        assertThat(List.of(thumb.getWidth(), thumb.getHeight())).containsAnyOf(11.0, 21.0);
+
+        select(tree(), sampleItem(ComponentGroup.VALUE_AND_PROGRESS, "ProgressBar"));
+        Region bar = (Region) tileContent("50 %");
+        assertThat(bar.getHeight()).isEqualTo(16);
+        WritableImage image = snapshot(bar);
+        // Blocks: 8px of highlight, then a 2px gap of face, starting 2px in.
+        List<String> row = new ArrayList<>();
+        for (int x = 2; x < 14; x++) {
+            row.add(image.getPixelReader().getColor(x, 8).toString());
+        }
+        assertThat(row).containsExactly(
+                "0x0a246aff", "0x0a246aff", "0x0a246aff", "0x0a246aff", "0x0a246aff", "0x0a246aff",
+                "0x0a246aff", "0x0a246aff", "0xd4d0c8ff", "0xd4d0c8ff", "0x0a246aff", "0x0a246aff");
+
+        robot.clickOn("Switch to Modena");
+    }
+
+    @Test
     public void every_page_styles_cleanly_with_the_fx98_theme() {
         java.util.logging.Logger cssLogger = java.util.logging.Logger.getLogger("javafx.css");
         List<String> warnings = new CopyOnWriteArrayList<>();
@@ -194,6 +235,18 @@ public class MainWindowIT {
             cssLogger.removeHandler(handler);
         }
         assertThat(warnings).as("CSS warnings").isEmpty();
+    }
+
+    private static int countPixels(WritableImage image, String color) {
+        int count = 0;
+        for (int y = 0; y < image.getHeight(); y++) {
+            for (int x = 0; x < image.getWidth(); x++) {
+                if (image.getPixelReader().getColor(x, y).toString().equals(color)) {
+                    count++;
+                }
+            }
+        }
+        return count;
     }
 
     private WritableImage snapshot(Node node) {

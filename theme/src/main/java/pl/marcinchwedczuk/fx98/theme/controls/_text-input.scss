@@ -1,0 +1,78 @@
+// Text fields, password fields and text areas: a sunken white well, black
+// text, the selection in the highlight colour. Like Windows edit controls,
+// the selection is hidden while the field has no focus, read-only and
+// disabled fields are grey, and there is no focus ring (only the caret).
+
+@mixin field-text {
+    -fx-text-fill: c(window-text);
+    -fx-prompt-text-fill: c(gray-text);
+    -fx-highlight-fill: transparent;
+    -fx-highlight-text-fill: c(window-text);
+    -fx-cursor: text;
+}
+
+@mixin field-text-focused {
+    -fx-highlight-fill: c(highlight);
+    -fx-highlight-text-fill: c(highlight-text);
+}
+
+.text-field {
+    @include bevel-sunken;
+    @include field-text;
+    // 2 edge + 2 + 14 text + 1 + 2 edge = 21px.
+    -fx-padding: ($edge + $field-padding-y) ($edge + $field-padding-x)
+                 ($edge + $field-padding-y + $text-line-correction) ($edge + $field-padding-x);
+
+    &:focused {
+        @include field-text-focused;
+    }
+
+    &:readonly,
+    &:disabled {
+        @include bevel-sunken(c(button-face));
+    }
+
+    &:disabled {
+        -fx-text-fill: c(gray-text);
+        -fx-prompt-text-fill: c(gray-text);
+    }
+}
+
+.text-area {
+    @include bevel-sunken;
+    @include field-text;
+    -fx-padding: $edge;
+    -fx-cursor: default;
+
+    > .scroll-pane {
+        @include flat;
+        -fx-padding: 0;
+
+        > .viewport {
+            @include flat;
+        }
+    }
+
+    .content {
+        @include flat(c(window));
+        -fx-padding: 1px $field-padding-x;
+        -fx-cursor: text;
+    }
+
+    &:focused {
+        @include field-text-focused;
+    }
+
+    &:readonly,
+    &:disabled {
+        @include bevel-sunken(c(button-face));
+
+        .content {
+            @include flat(c(button-face));
+        }
+    }
+
+    &:disabled {
+        -fx-text-fill: c(gray-text);
+    }
+}
