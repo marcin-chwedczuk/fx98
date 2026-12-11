@@ -1,0 +1,16 @@
+// Small images, embedded as data URIs (JavaFX 17+), drawn at twice the
+// pixel density: at 2x scale each texel is one device pixel, at 1x each 2x2
+// block averages to one exact colour. Shapes JavaFX can't draw crisply
+// (pixel circles, checkerboards) come from here. Regenerate them with the
+// pixel maps in the commit that added this file if they need changing.
+
+// A 1px checkerboard: white (or black) pixels, the others transparent.
+$image-dither-white: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAYAAACp8Z5+AAAAFElEQVR42mP4DwUMMIAhgFMCJgAAPEAf4Vmd+DEAAAAASUVORK5CYII=";
+$image-dither-black: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAYAAACp8Z5+AAAAFklEQVR42mNgYGD4D8VwgCGAUwIsAAADTwf5IZwjeQAAAABJRU5ErkJggg==";
+
+// The 12px radio button ring (Windows' two-tone sunken circle).
+$image-radio-ring: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAAaElEQVR42mNgIAAaGhr+48MMlAKqW4BugIODA15MsoU0swCXgYQcBFN35cIJMIaBgbeA1LgbOAsoNZigRaMWjFowBCwY+jkZ3QKYQhgm1uCBtwAG/qMBdANwGUjQYLpZQMhCig2ktgUAEOvGv1p3W6AAAAAASUVORK5CYII=";
+
+// The +/- signs of the tree's 9px expand boxes.
+$image-tree-plus: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAkAAAAJCAYAAADgkQYQAAAAF0lEQVR42mNgoCX4T7Gi/1gwDa2jDAAAyMsI+C4RbRkAAAAASUVORK5CYII=";
+$image-tree-minus: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAkAAAAJCAYAAADgkQYQAAAAEUlEQVR42mNgGNzgPxY8aAEAN0EE/PeY58sAAAAASUVORK5CYII=";

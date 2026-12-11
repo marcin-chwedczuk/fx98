@@ -51,7 +51,7 @@
     // A disabled thumb has a dithered face.
     &:disabled {
         .thumb {
-            @include bevel-raised(dither(c(button-highlight), c(button-face)));
+            @include bevel-raised(dither(white, c(button-face)));
         }
 
         .axis {

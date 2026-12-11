@@ -5,7 +5,9 @@ import javafx.application.Application;
 import javafx.css.Styleable;
 import javafx.scene.control.Labeled;
 import javafx.scene.effect.DropShadow;
+import javafx.scene.SnapshotParameters;
 import javafx.scene.image.WritableImage;
+import javafx.scene.transform.Transform;
 import javafx.scene.text.Font;
 import java.util.ArrayList;
 import java.util.logging.Handler;
@@ -149,7 +151,7 @@ public class MainWindowIT {
 
         select(tree(), sampleItem(ComponentGroup.BUTTONS, "ToggleButton"));
         Region toggled = (Region) tileContent("Selected");
-        assertThat(fillColors(toggled).get(0)).as("sunken: dark outer shadow first").isEqualTo("0xffffffff");
+        assertThat(fillColors(toggled).get(0)).as("sunken: the lit outer edge is drawn first (bottom-right)").isEqualTo("0xffffffff");
 
         select(tree(), sampleItem(ComponentGroup.CONTAINERS_AND_SCROLLING, "ScrollBar"));
         Region bar = (Region) tileContent("Normal");
@@ -165,6 +167,15 @@ public class MainWindowIT {
         assertThat(List.of(a, b)).containsExactlyInAnyOrder("0xffffffff", "0xd4d0c8ff");
         assertThat(c).isEqualTo(a);
         assertThat(track.getWidth()).isGreaterThan(0);
+
+        // On a 2x (Retina) screen each dither square is a clean 2x2 block.
+        WritableImage image2x = snapshot(bar, 2);
+        int x2 = (int) x * 2;
+        String p00 = image2x.getPixelReader().getColor(x2, 12).toString();
+        assertThat(image2x.getPixelReader().getColor(x2 + 1, 12).toString()).isEqualTo(p00);
+        assertThat(image2x.getPixelReader().getColor(x2, 13).toString()).isEqualTo(p00);
+        assertThat(image2x.getPixelReader().getColor(x2 + 2, 12).toString()).isNotEqualTo(p00);
+        assertThat(List.of(p00)).containsAnyOf("0xffffffff", "0xd4d0c8ff");
 
         robot.clickOn("Switch to Modena");
     }
@@ -250,8 +261,14 @@ public class MainWindowIT {
     }
 
     private WritableImage snapshot(Node node) {
+        return snapshot(node, 1);
+    }
+
+    private WritableImage snapshot(Node node, double scale) {
         WritableImage[] image = new WritableImage[1];
-        robot.interact(() -> image[0] = node.snapshot(null, null));
+        SnapshotParameters parameters = new SnapshotParameters();
+        parameters.setTransform(Transform.scale(scale, scale));
+        robot.interact(() -> image[0] = node.snapshot(parameters, null));
         return image[0];
     }
 

@@ -4,6 +4,16 @@
 // border adds to a Region's insets, a background doesn't, so a control keeps
 // its layout when its bevel changes (raised, pushed, framed).
 
+// A face is one paint, or several stacked (e.g. a dither: a colour and a
+// pattern over it). The same inset for each of a face's layers.
+@function repeat-inset($face, $inset) {
+    $insets: ();
+    @for $i from 1 through length($face) {
+        $insets: append($insets, $inset, comma);
+    }
+    @return $insets;
+}
+
 // Layers of a 3D edge, like Windows' DrawEdge: an outer and an inner 1px
 // line, each lit on the top and left and shadowed on the bottom and right.
 // The shadow lines run the full length (they own the bottom-left and
@@ -19,14 +29,15 @@
         $insets: append($insets, 0, comma);
         $o: 1px;
     }
-    $colors: join($colors, ($outer-br, $outer-tl, $inner-br, $inner-tl, $face), comma);
+    $colors: join($colors, ($outer-br, $outer-tl, $inner-br, $inner-tl), comma);
+    $colors: join($colors, $face, comma);
     $insets: join($insets, (
         $o,
         unquote("#{$o} #{$o + 1px} #{$o + 1px} #{$o}"),
         $o + 1px,
-        unquote("#{$o + 1px} #{$o + 2px} #{$o + 2px} #{$o + 1px}"),
-        $o + 2px
+        unquote("#{$o + 1px} #{$o + 2px} #{$o + 2px} #{$o + 1px}")
     ), comma);
+    $insets: join($insets, repeat-inset($face, $o + 2px), comma);
     -fx-background-color: $colors;
     -fx-background-insets: $insets;
     -fx-background-radius: 0;
@@ -34,18 +45,19 @@
 
 // A single 1px line: lit top and left, shadowed bottom and right.
 @mixin edge-thin($tl, $br, $face) {
-    -fx-background-color: $br, $tl, $face;
-    -fx-background-insets: 0, 0 1px 1px 0, 1px;
+    -fx-background-color: join(($br, $tl), $face, comma);
+    -fx-background-insets: join((0, unquote("0 1px 1px 0")), repeat-inset($face, 1px), comma);
     -fx-background-radius: 0;
 }
 
 // Concentric 1px lines, outermost first, around a face.
 @mixin frames($lines, $face) {
     $insets: ();
-    @for $i from 0 through length($lines) {
+    @for $i from 0 through length($lines) - 1 {
         $insets: append($insets, $i * 1px, comma);
     }
-    -fx-background-color: join($lines, ($face), comma);
+    $insets: join($insets, repeat-inset($face, length($lines) * 1px), comma);
+    -fx-background-color: join($lines, $face, comma);
     -fx-background-insets: $insets;
     -fx-background-radius: 0;
 }
@@ -66,7 +78,7 @@
 // over a dithered face.
 @mixin bevel-button-checked {
     @include edge(c(button-dark-shadow), c(button-highlight), c(button-shadow), c(button-light),
-                  dither(c(button-highlight), c(button-face)));
+                  dither(white, c(button-face)));
 }
 
 // EDGE_RAISED: windows, menus, scroll bar thumbs. Unlike a push button the
@@ -98,16 +110,18 @@
 // A flat face with no edge (keeps the layer structure simple to override).
 @mixin flat($face: transparent) {
     -fx-background-color: $face;
-    -fx-background-insets: 0;
+    -fx-background-insets: repeat-inset($face, 0);
     -fx-background-radius: 0;
 }
 
-// Windows' 50% dither: a checkerboard of two colours, 1px squares. Used for
-// scroll bar tracks and buttons that stay pushed in. A repeating gradient
-// along x + y gives the checkerboard as a paint, so it can be one layer of a
-// bevel (background images can't have insets).
-@function dither($a, $b) {
-    @return unquote("linear-gradient(from 0px 0px to 1px 1px, repeat, #{$b} 25%, #{$a} 25%, #{$a} 75%, #{$b} 75%)");
+// Windows' 50% dither: a checkerboard of 1px squares, used for scroll bar
+// tracks and buttons that stay pushed in. Two face layers: the base colour
+// (a looked-up colour) and an image pattern of white or black squares over
+// it (image patterns are paints, so they can sit in a bevel's layers; a
+// gradient checkerboard blurs on HiDPI screens).
+@function dither($squares, $base) {
+    $image: if($squares == white, $image-dither-white, $image-dither-black);
+    @return ($base, unquote("image-pattern(\"#{$image}\", 0, 0, 2, 2, false)"));
 }
 
 // The dotted focus rectangle. Every state of a control gets the same
@@ -129,6 +143,8 @@
 
 // Disabled text, embossed: grey text with a white copy 1px down and right.
 // Goes on the Text node (e.g. .button > .text), the colour on the control.
+// The shadow colour is the looked-up -fx98-emboss: places where an emboss
+// looks wrong (highlighted rows, white lists) set it to transparent.
 @mixin embossed {
-    -fx-effect: dropshadow(one-pass-box, c(button-highlight), 0, 0, 1, 1);
+    -fx-effect: dropshadow(one-pass-box, -fx98-emboss, 0, 0, 1, 1);
 }

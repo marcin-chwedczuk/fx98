@@ -1,6 +1,8 @@
-// Labels: black text; disabled text is embossed grey.
+// Labels: black text; disabled text is embossed grey. The colour is the
+// looked-up -fx-text-base-color, so a highlighted row or menu item can turn
+// the labels inside it white by redefining it.
 .label {
-    -fx-text-fill: c(button-text);
+    -fx-text-fill: -fx-text-base-color;
 
     &:disabled {
         -fx-text-fill: c(gray-text);

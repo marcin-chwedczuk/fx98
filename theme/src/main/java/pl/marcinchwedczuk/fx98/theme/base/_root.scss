@@ -25,6 +25,9 @@
     -fx-mark-color: c(window-text);
     -fx-box-border: c(button-shadow);
     -fx-text-box-border: c(button-shadow);
+
+    // The white copy under embossed (disabled) text.
+    -fx98-emboss: c(button-highlight);
 }
 
 // Text is centred on its line box (as in Modena), not on its glyphs.

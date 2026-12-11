@@ -16,7 +16,7 @@
 
 @mixin drop-down-arrow-button {
     @include bevel-button;
-    -fx-padding: 0 4px 0 5px;     // 4 + 7 + 5 = 16px
+    -fx-padding: 0 5px 0 4px;     // 4 + 7 + 5 = 16px
     -fx-min-width: $combo-button-width;
 
     > .arrow {
@@ -26,7 +26,7 @@
 
 @mixin drop-down-arrow-button-pushed {
     @include frames((c(button-shadow)), c(button-face));
-    -fx-padding: 1px 3px 0 6px;
+    -fx-padding: 1px 4px -1px 5px;
 }
 
 @mixin drop-down-disabled-arrow {

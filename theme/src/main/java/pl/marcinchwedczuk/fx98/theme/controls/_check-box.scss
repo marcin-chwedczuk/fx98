@@ -8,10 +8,13 @@
 $check-box-size: 13px;
 $check-box-gap: 5px;
 
+// Check boxes and radio buttons reserve 13px for their box, so their labels
+// line up (at x = 18) in a column of both.
 @mixin label-focus-rect($box-size) {
-    @include focus-rect(0 0 0 ($box-size + $check-box-gap - 2px));
-    -fx-padding: 0 1px 0 (-($box-size + $check-box-gap - 1px));
-    -fx-label-padding: 0 0 0 $check-box-gap;
+    $text-x: $check-box-size + $check-box-gap;
+    @include focus-rect(0 0 0 ($text-x - 2px));
+    -fx-padding: 0 1px 0 (-($text-x - 1px));
+    -fx-label-padding: 0 0 0 ($text-x - $box-size);
     -fx-text-fill: c(button-text);
 
     &:focus-visible {
@@ -46,7 +49,7 @@ $check-box-gap: 5px;
     // Third state: a grey check mark on a dithered box.
     &:indeterminate {
         > .box {
-            @include bevel-sunken(dither(c(button-highlight), c(button-face)));
+            @include bevel-sunken(dither(white, c(button-face)));
         }
 
         > .box > .mark {

@@ -14,8 +14,13 @@
         -fx-padding: 0 0 0 6px;
 
         > .arrow {
-            @include glyph(arrow-down);
+            @include glyph(arrow-right);
         }
+    }
+
+    // A menu that opens above or below gets a down arrow.
+    &:openvertically > .arrow-button > .arrow {
+        @include glyph(arrow-down);
     }
 
     &:showing {
@@ -51,29 +56,31 @@
         -fx-text-fill: c(button-text);
         -fx-alignment: center;
 
-        &:pressed {
-            @include frames((c(button-shadow)), c(button-face));
-            -fx-padding: 1px ($button-padding-x - 2px) ($text-line-correction - 1px) $button-padding-x;
-        }
+    }
+
+    // The action part is pushed while the control is armed (mouse or Space).
+    &:armed > .label {
+        @include bevel-button-pushed;
+        -fx-padding: 1px ($button-padding-x - 2px) ($text-line-correction - 1px) $button-padding-x;
     }
 
     > .arrow-button {
         @include bevel-button;
-        -fx-padding: 0 4px 0 5px;
+        -fx-padding: 0 5px 0 4px;
 
         > .arrow {
             @include glyph(arrow-down);
         }
 
         &:pressed {
-            @include frames((c(button-shadow)), c(button-face));
-            -fx-padding: 1px 3px 0 6px;
+            @include bevel-button-pushed;
+            -fx-padding: 1px 4px -1px 5px;
         }
     }
 
     &:showing > .arrow-button {
-        @include frames((c(button-shadow)), c(button-face));
-        -fx-padding: 1px 3px 0 6px;
+        @include bevel-button-pushed;
+        -fx-padding: 1px 4px -1px 5px;
     }
 
     &:focus-visible > .label {

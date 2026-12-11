@@ -1,23 +1,23 @@
-// Radio buttons: a 12px sunken white circle with a 4px dot. Windows draws
-// the circle's edge in two tones (dark top-left, light bottom-right); here
-// the two halves are split along the diagonal with hard gradient stops.
+// Radio buttons: a 12px sunken white circle with a 4px dot. The two-tone
+// ring is a pixel image (a CSS circle would be blurry); the face under it is
+// a colour, so it can turn grey when pressed or disabled.
 
 $radio-size: 12px;
 
-@mixin radio-circle($face) {
-    -fx-background-color:
-        linear-gradient(from 0% 0% to 100% 100%, c(button-shadow) 50%, c(button-highlight) 50%),
-        linear-gradient(from 0% 0% to 100% 100%, c(button-dark-shadow) 50%, c(button-light) 50%),
-        $face;
-    -fx-background-insets: 0, 1px, 2px;
-    -fx-background-radius: 6px, 5px, 4px;
+@mixin radio-face($face) {
+    -fx-background-color: $face;
+    -fx-background-insets: 2px;
+    -fx-background-radius: 0;
 }
 
 .radio-button {
     @include label-focus-rect($radio-size);
 
     > .radio {
-        @include radio-circle(c(window));
+        @include radio-face(c(window));
+        -fx-background-image: url($image-radio-ring);
+        -fx-background-size: $radio-size $radio-size;
+        -fx-background-repeat: no-repeat;
         -fx-padding: 4px;   // 4 + 4 + 4 = 12px
 
         > .dot {
@@ -31,7 +31,7 @@ $radio-size: 12px;
 
     &:armed > .radio,
     &:disabled > .radio {
-        @include radio-circle(c(button-face));
+        @include radio-face(c(button-face));
     }
 
     &:disabled:selected > .radio > .dot {

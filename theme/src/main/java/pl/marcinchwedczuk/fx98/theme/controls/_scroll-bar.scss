@@ -5,12 +5,13 @@
 $scroll-bar-size: 16px;
 
 .scroll-bar {
-    @include flat(dither(c(button-highlight), c(scrollbar)));
+    @include flat(dither(white, c(scrollbar)));
     -fx-padding: 0;
 
+    // Arrow buttons are drawn like the thumb (EDGE_RAISED), not like push buttons.
     > .increment-button,
     > .decrement-button {
-        @include bevel-button;
+        @include bevel-raised;
 
         &:pressed {
             @include frames((c(button-shadow)), c(button-face));
@@ -21,10 +22,10 @@ $scroll-bar-size: 16px;
     &:vertical {
         > .increment-button,
         > .decrement-button {
-            -fx-padding: 6px 4px 6px 5px;
+            -fx-padding: 6px 5px 6px 4px;
 
             &:pressed {
-                -fx-padding: 7px 3px 5px 6px;
+                -fx-padding: 7px 4px 5px 5px;
             }
         }
 
@@ -64,27 +65,31 @@ $scroll-bar-size: 16px;
     // Windows darkens only the track between the thumb and the pointer;
     // CSS can only darken all of it.
     > .track:pressed {
-        @include flat(dither(c(button-shadow), c(window-frame)));
+        @include flat(dither(black, c(button-shadow)));
     }
 
     > .thumb {
         @include bevel-raised;
     }
 
-    &:disabled {
-        > .increment-button > *,
-        > .decrement-button > * {
+    &:vertical:disabled,
+    &:horizontal:disabled {
+        > .increment-button > .increment-arrow,
+        > .decrement-button > .decrement-arrow {
             -fx-background-color: c(gray-text);
             @include embossed;
         }
+    }
 
+    &:disabled {
         > .thumb {
             -fx-opacity: 0;
         }
     }
 }
 
-// Where a scroll pane's two scroll bars meet.
-.scroll-pane > .corner {
+// Where two scroll bars meet.
+.scroll-pane > .corner,
+.virtual-flow > .corner {
     @include flat(c(button-face));
 }
