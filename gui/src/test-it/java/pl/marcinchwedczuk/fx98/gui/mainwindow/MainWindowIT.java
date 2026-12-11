@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.logging.Handler;
 import java.util.logging.LogRecord;
 import javafx.scene.Node;
+import javafx.scene.input.MouseButton;
 import javafx.geometry.Bounds;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
@@ -325,6 +326,49 @@ public class MainWindowIT {
             assertThat(dropDown.getWidth()).as("at least as wide as the field").isGreaterThanOrEqualTo(field.getWidth());
         } finally {
             robot.interact(choiceBox::hide);
+        }
+
+        robot.clickOn("Switch to Modena");
+    }
+
+    @Test
+    public void fx98_theme_pushes_drop_down_arrows_only_while_pressed() {
+        robot.clickOn("Switch to fx98");
+
+        select(tree(), sampleItem(ComponentGroup.CHOOSERS_AND_PICKERS, "ChoiceBox"));
+        Node tile = tileContent("View");
+        ChoiceBox<?> choiceBox = (ChoiceBox<?>) (tile instanceof ChoiceBox ? tile : tile.lookup(".choice-box"));
+        Region arrowButton = (Region) choiceBox.lookup(".open-button");
+        double upTop = arrowButton.getPadding().getTop();
+        try {
+            robot.moveTo(choiceBox).press(MouseButton.PRIMARY);
+            WaitForAsyncUtils.waitForFxEvents();
+            assertThat(arrowButton.getPadding().getTop()).as("pushed while held").isEqualTo(upTop + 1);
+
+            robot.release(MouseButton.PRIMARY);
+            WaitForAsyncUtils.waitForFxEvents();
+            assertThat(choiceBox.isShowing()).as("list open after the click").isTrue();
+            assertThat(arrowButton.getPadding().getTop()).as("up again while the list is open").isEqualTo(upTop);
+        } finally {
+            robot.interact(choiceBox::hide);
+        }
+
+        // Combo boxes: the same, armed by the press.
+        select(tree(), sampleItem(ComponentGroup.CHOOSERS_AND_PICKERS, "ComboBox"));
+        ComboBox<?> combo = (ComboBox<?>) tileContent("Non-editable and editable").lookup(".combo-box");
+        Region comboArrow = (Region) combo.lookup(".arrow-button");
+        double comboUpTop = comboArrow.getPadding().getTop();
+        try {
+            robot.moveTo(combo).press(MouseButton.PRIMARY);
+            WaitForAsyncUtils.waitForFxEvents();
+            assertThat(comboArrow.getPadding().getTop()).as("combo pushed while held").isEqualTo(comboUpTop + 1);
+
+            robot.release(MouseButton.PRIMARY);
+            WaitForAsyncUtils.waitForFxEvents();
+            assertThat(combo.isShowing()).as("combo list open after the click").isTrue();
+            assertThat(comboArrow.getPadding().getTop()).as("combo up again while open").isEqualTo(comboUpTop);
+        } finally {
+            robot.interact(combo::hide);
         }
 
         robot.clickOn("Switch to Modena");

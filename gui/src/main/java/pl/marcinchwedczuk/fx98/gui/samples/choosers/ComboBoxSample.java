@@ -46,8 +46,8 @@ public class ComboBoxSample implements ComponentSample {
                 .tile("Prompt text", withPrompt(editable(new ComboBox<>(ChoosersData.list(FONTS)))))
                 .tile("Hover", hovered(combo(true)))
                 .tile("Arrow hover", onPart(hovered(combo(true)), ".arrow-button", ForcedState::hovered))
-                .tile("Arrow pressed", onPart(opened(hovered(combo(true))), ".arrow-button",
-                        arrow -> ForcedState.pressedPart(ForcedState.hovered(arrow))))
+                .tile("Arrow pressed (mouse held)", armed(onPart(hovered(combo(true)), ".arrow-button",
+                        arrow -> ForcedState.pressedPart(ForcedState.hovered(arrow)))))
                 .tile("Showing (popup open)", opened(combo(true)))
                 .tile("Focused", focused(editable(selectTahoma(new FakeFocus.FocusedComboBox<>(FONTS)))))
                 .tile("Disabled", disabled(combo(true)));
@@ -113,5 +113,11 @@ public class ComboBoxSample implements ComponentSample {
                 () -> "Font: " + fonts.getValue() + ", " + size.getValue() + " pt",
                 fonts.valueProperty(), size.valueProperty()));
         return new VBox(8, new HBox(6, fonts, size), status);
+    }
+
+    /** Arms the combo, as a mouse press on its arrow does: the arrow is drawn pushed. */
+    private static <T extends ComboBox<?>> T armed(T combo) {
+        combo.arm();
+        return combo;
     }
 }

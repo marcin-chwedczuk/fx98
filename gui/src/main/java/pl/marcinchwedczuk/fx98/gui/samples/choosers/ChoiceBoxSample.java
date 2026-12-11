@@ -9,6 +9,7 @@ import javafx.scene.control.SeparatorMenuItem;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.layout.VBox;
 import pl.marcinchwedczuk.fx98.gui.samples.ComponentSample;
+import pl.marcinchwedczuk.fx98.gui.samples.ForcedState;
 import pl.marcinchwedczuk.fx98.gui.samples.PopupPreview;
 import pl.marcinchwedczuk.fx98.gui.samples.SamplePage;
 
@@ -37,6 +38,7 @@ public class ChoiceBoxSample implements ComponentSample {
                 .tile("Normal", choiceBox())
                 .tile("No selection", new ChoiceBox<>(ChoosersData.list(ITEMS)))
                 .tile("Hover", hovered(choiceBox()))
+                .tile("Pressed (mouse held)", ForcedState.pressedPart(hovered(choiceBox())))
                 .tile("Showing (popup open)", focusedByMouse(showing(choiceBox())))
                 .tile("Focused", focused(choiceBox()))
                 .tile("Disabled", disabled(choiceBox()));
