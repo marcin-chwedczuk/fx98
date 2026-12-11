@@ -12,6 +12,7 @@
 }
 
 @mixin field-text-focused {
+    -fx-prompt-text-fill: transparent;
     -fx-highlight-fill: c(highlight);
     -fx-highlight-text-fill: c(highlight-text);
 }

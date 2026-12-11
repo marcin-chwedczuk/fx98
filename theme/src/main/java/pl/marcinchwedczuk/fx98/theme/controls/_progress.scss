@@ -66,6 +66,7 @@ $progress-height: 16px;
 
     &:indeterminate > .spinner {
         @include flat;
+        -fx-padding: 0;
     }
 
     &:indeterminate .segment {

@@ -51,7 +51,10 @@
     -fx-border-color: c(focus-on-highlight);
 }
 
-.combo-box-base {
+// (Not .combo-box-base: color pickers are combo box bases too, but look
+// like push buttons.)
+.combo-box,
+.date-picker {
     @include drop-down-field;
 
     > .arrow-button {
@@ -107,16 +110,27 @@
     -fx-padding: 1px;
     -fx-effect: null;
 
+    // 13px rows.
     .list-cell {
         @include flat(c(window));
-        -fx-padding: 1px $field-padding-x 0;
+        -fx-padding: 0 $field-padding-x $text-line-correction;
         -fx-text-fill: c(window-text);
 
-        &:filled:hover,
         &:filled:selected {
             @include flat(c(highlight));
             -fx-text-fill: c(highlight-text);
         }
+    }
+
+    // While the mouse is over the list, only the row under it is lit.
+    &:hover .list-cell:filled:selected {
+        @include flat(c(window));
+        -fx-text-fill: c(window-text);
+    }
+
+    &:hover .list-cell:filled:hover {
+        @include flat(c(highlight));
+        -fx-text-fill: c(highlight-text);
     }
 }
 
@@ -124,24 +138,34 @@
 .choice-box {
     @include drop-down-field;
 
+    // The label spans the whole field (under the button too), so its
+    // padding, highlight and focus rectangle stop short of the button.
+    $under-button: $combo-button-width;
+
     > .label {
         @include drop-down-value;
+        -fx-padding: 0 ($field-padding-x - 1px + $under-button) $text-line-correction ($field-padding-x - 1px);
+        -fx-border-insets: 1px (1px + $under-button) 1px 1px;
     }
 
     &:focused > .label {
         @include drop-down-value-focused;
+        -fx-background-insets: 1px (1px + $under-button) 1px 1px;
     }
 
     &:disabled > .label {
         -fx-text-fill: c(gray-text);
     }
 
+    // The skin centres the button at its preferred height: 6 + 4 + 7 = 17px.
     > .open-button {
         @include drop-down-arrow-button;
+        -fx-padding: 6px 5px 7px 4px;
     }
 
     &:showing > .open-button {
         @include drop-down-arrow-button-pushed;
+        -fx-padding: 7px 4px 6px 5px;
     }
 
     &:disabled > .open-button > .arrow {
@@ -149,33 +173,35 @@
     }
 }
 
-// A choice box's list is a context menu: drawn like a drop-down list.
-.choice-box > .context-menu {
+// A choice box's list is a context menu (the popup window, then the node
+// that draws it): drawn like a drop-down list.
+.choice-box > .context-menu > .context-menu {
     -fx-background-color: c(window-frame), c(window);
     -fx-background-insets: 0, 1px;
     -fx-padding: 1px;
+}
 
-    .menu-item {
-        -fx-padding: 1px $field-padding-x 0;
-        @include flat(c(window));
+.choice-box .menu-item {
+    @include flat(c(window));
+    -fx-padding: 0 $field-padding-x $text-line-correction;
+    -fx-text-base-color: c(window-text);
 
-        > .label {
-            -fx-text-fill: c(window-text);
-        }
+    &:focused {
+        @include flat(c(highlight));
+        -fx-text-base-color: c(highlight-text);
+    }
 
-        &:focused {
-            @include flat(c(highlight));
+    // No radio marks: the selection is the highlighted row.
+    > .left-container {
+        -fx-padding: 0;
 
-            > .label {
-                -fx-text-fill: c(highlight-text);
-            }
-        }
-
-        // No check marks: the selection is the highlighted row.
-        > .left-container {
+        > .radio {
+            -fx-shape: null;
+            -fx-background-color: transparent;
             -fx-padding: 0;
+            -fx-min-width: 0;
+            -fx-pref-width: 0;
             -fx-max-width: 0;
-            -fx-opacity: 0;
         }
     }
 }

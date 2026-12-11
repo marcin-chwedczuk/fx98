@@ -33,19 +33,51 @@
         @include embossed;
     }
 
+    &:disabled > .color-picker-label {
+        -fx-text-fill: c(gray-text);
+
+        > .text {
+            @include embossed;
+        }
+    }
+
     // Split style: the swatch part and the arrow part are separate buttons.
+    // (The skin gives both parts the control's inner height, so the focus
+    // rectangle moves from the control to the swatch part.)
     &.split-button {
         @include flat;
         -fx-padding: 0;
+        -fx-border-width: 0;
+        -fx-border-insets: 0;
 
         > .color-picker-label {
             @include bevel-button;
-            -fx-padding: 0 5px $text-line-correction;
+            @include focus-rect(3px);
+            -fx-padding: 0 1px $text-line-correction;
+        }
+
+        &:focus-visible > .color-picker-label {
+            @include focus-rect-shown;
         }
 
         > .arrow-button {
             @include bevel-button;
-            -fx-padding: 0 4px 0 5px;
+            -fx-padding: 0 5px 0 4px;
+        }
+
+        &:armed > .color-picker-label {
+            @include bevel-button-pushed;
+            -fx-padding: 1px 0 ($text-line-correction - 1px) 2px;
+        }
+
+        &:showing {
+            @include flat;
+            -fx-padding: 0;
+        }
+
+        &:showing > .arrow-button {
+            @include bevel-button-pushed;
+            -fx-padding: 1px 4px -1px 5px;
         }
     }
 }

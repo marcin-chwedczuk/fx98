@@ -19,6 +19,7 @@
 
     > * > .spinner {
         @include flat;
+        -fx-padding: 0;
         -fx-spacing: 4px;
         -fx-alignment: center;
         -fx-fill-height: false;
@@ -80,6 +81,16 @@
     > * > .day-cell {
         -fx-border-color: transparent;
         -fx-border-width: 1px;
+    }
+
+    // The day keyboard focus is on (arrow keys move it, Enter picks it).
+    > * > .day-cell:focused {
+        -fx-border-color: c(window-frame);
+        -fx-border-style: segments(1px, 1px) phase 0.5;
+    }
+
+    > * > .day-cell:disabled {
+        -fx-text-fill: c(gray-text);
     }
 
     > * > .previous-month,
