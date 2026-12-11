@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.logging.Handler;
 import java.util.logging.LogRecord;
 import javafx.scene.Node;
+import javafx.geometry.Bounds;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
@@ -274,6 +275,24 @@ public class MainWindowIT {
         return (Region) control.lookupAll(selector).stream()
                 .filter(cell -> hasPseudoClass(cell, "selected") && hasPseudoClass(cell, "filled"))
                 .findFirst().orElseThrow(() -> new AssertionError("No selected " + selector));
+    }
+
+    @Test
+    public void fx98_theme_draws_mnemonic_underlines_like_windows() {
+        robot.clickOn("Switch to fx98");
+
+        select(tree(), sampleItem(ComponentGroup.BUTTONS, "Button"));
+        Node tile = tileContent("Mnemonic");
+        Region button = (Region) (tile instanceof Button ? tile : ((Parent) tile).lookup(".button"));
+        Node underline = tile.lookup(".mnemonic-underline");
+        Bounds buttonBounds = button.localToScene(button.getLayoutBounds());
+        Bounds lineBounds = underline.localToScene(underline.getBoundsInLocal());
+        assertThat(button.getHeight()).isEqualTo(23);
+        assertThat(lineBounds.getMinY() - buttonBounds.getMinY()).as("underline row").isEqualTo(16);
+        assertThat(lineBounds.getHeight()).as("1px thick").isEqualTo(1);
+        assertThat(((javafx.scene.shape.Shape) underline).getStroke().toString()).isEqualTo("0x000000ff");
+
+        robot.clickOn("Switch to Modena");
     }
 
     @Test

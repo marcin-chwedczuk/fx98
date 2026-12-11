@@ -37,8 +37,14 @@
 
 // The underline of a mnemonic letter. Like Windows' hidden keyboard cues, it
 // shows only while Alt is held (and never on macOS, where JavaFX draws none).
+//
+// JavaFX puts it at the bottom of the 14px text line; Windows draws it 2px
+// higher, one row below the letters (with a blank row between): row 16 of a
+// 23px button.
 .mnemonic-underline {
     -fx-stroke: transparent;
+    -fx-stroke-width: 1px;
+    -fx-translate-y: -2px;
 }
 
 :show-mnemonics > .mnemonic-underline {

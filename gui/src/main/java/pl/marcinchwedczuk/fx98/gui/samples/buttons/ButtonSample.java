@@ -15,7 +15,7 @@ import static pl.marcinchwedczuk.fx98.gui.samples.ForcedState.disabled;
 import static pl.marcinchwedczuk.fx98.gui.samples.ForcedState.defaultLook;
 import static pl.marcinchwedczuk.fx98.gui.samples.ForcedState.focusedByMouse;
 import static pl.marcinchwedczuk.fx98.gui.samples.ForcedState.pressedWithKeyboard;
-import static pl.marcinchwedczuk.fx98.gui.samples.ForcedState.showingMnemonics;
+import static pl.marcinchwedczuk.fx98.gui.samples.MnemonicPreview.showingMnemonics;
 import static pl.marcinchwedczuk.fx98.gui.samples.ForcedState.focused;
 import static pl.marcinchwedczuk.fx98.gui.samples.ForcedState.hovered;
 import static pl.marcinchwedczuk.fx98.gui.samples.ForcedState.pressed;
@@ -57,8 +57,18 @@ public class ButtonSample implements ComponentSample {
                 .tile("Icon on top", iconTop)
                 .tile("Wrapped text", multiLine)
                 .tile("Truncated text", truncated)
-                .tile("Mnemonic (Alt held)", showingMnemonics(new Button("_Save")))
                 .tile("Disabled with icon", disabled(new Button("Open", new FontIcon(FontAwesomeSolid.FOLDER_OPEN))));
+
+        Button saveAs = new Button("Save _As...");
+        page.states("Mnemonics (Alt held)")
+                .tile("Mnemonic", showingMnemonics(new Button("_Save")))
+                .tile("Mnemonic inside the text", showingMnemonics(saveAs))
+                .tile("Default, mnemonic", showingMnemonics(defaultLook(new Button("_Yes"))))
+                .tile("Focused, mnemonic", showingMnemonics(focused(new Button("_No"))))
+                .tile("Pressed, mnemonic", showingMnemonics(pressed(new Button("_Cancel"))))
+                .tile("Disabled, mnemonic", showingMnemonics(disabled(new Button("_Delete"))))
+                .tile("Icon and mnemonic", showingMnemonics(new Button("_Open", new FontIcon(FontAwesomeSolid.FOLDER_OPEN))))
+                .tile("Mnemonic on a descender letter", showingMnemonics(new Button("_Quit")));
 
         page.interactive()
                 .tile("Default, cancel and regular buttons", dialogButtons());
