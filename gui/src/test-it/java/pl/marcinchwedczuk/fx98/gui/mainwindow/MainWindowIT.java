@@ -16,6 +16,7 @@ import javafx.scene.Node;
 import javafx.geometry.Bounds;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
+import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.IndexedCell;
 import javafx.scene.control.ContextMenu;
@@ -291,6 +292,40 @@ public class MainWindowIT {
         assertThat(lineBounds.getMinY() - buttonBounds.getMinY()).as("underline row").isEqualTo(16);
         assertThat(lineBounds.getHeight()).as("1px thick").isEqualTo(1);
         assertThat(((javafx.scene.shape.Shape) underline).getStroke().toString()).isEqualTo("0x000000ff");
+
+        robot.clickOn("Switch to Modena");
+    }
+
+    @Test
+    public void fx98_theme_drops_choice_box_lists_under_the_field() {
+        robot.clickOn("Switch to fx98");
+
+        select(tree(), sampleItem(ComponentGroup.CHOOSERS_AND_PICKERS, "ChoiceBox"));
+        Node tile = tileContent("View");
+        ChoiceBox<?> choiceBox = (ChoiceBox<?>) (tile instanceof ChoiceBox ? tile : tile.lookup(".choice-box"));
+        robot.interact(choiceBox::show);
+        WaitForAsyncUtils.waitForFxEvents();
+        try {
+            ContextMenu menu = javafx.stage.Window.getWindows().stream()
+                    .filter(window -> window instanceof ContextMenu m && m.getOwnerNode() == choiceBox)
+                    .map(ContextMenu.class::cast)
+                    .findFirst().orElseThrow();
+            Node list = menu.getSkin().getNode();
+            // The default skin sizes the field from the list: the widened list
+            // must not widen the field (which would widen the list...).
+            double fieldWidth = choiceBox.getWidth();
+            for (int i = 0; i < 3; i++) {
+                WaitForAsyncUtils.waitForFxEvents();
+            }
+            assertThat(choiceBox.getWidth()).as("field keeps its width while open").isEqualTo(fieldWidth);
+            Bounds field = choiceBox.localToScreen(choiceBox.getLayoutBounds());
+            Bounds dropDown = list.localToScreen(list.getLayoutBounds());
+            assertThat(dropDown.getMinX()).as("left edges level").isEqualTo(field.getMinX());
+            assertThat(dropDown.getMinY()).as("directly under the field").isEqualTo(field.getMaxY());
+            assertThat(dropDown.getWidth()).as("at least as wide as the field").isGreaterThanOrEqualTo(field.getWidth());
+        } finally {
+            robot.interact(choiceBox::hide);
+        }
 
         robot.clickOn("Switch to Modena");
     }

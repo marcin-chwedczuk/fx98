@@ -137,8 +137,10 @@
     }
 }
 
-// Choice boxes look like drop-down lists.
+// Choice boxes look like drop-down lists, and their list drops down under
+// the field (the default skin pulls it up over the field).
 .choice-box {
+    -fx-skin: "pl.marcinchwedczuk.fx98.theme.skins.Fx98ChoiceBoxSkin";
     @include drop-down-field;
 
     // The label spans the whole field (under the button too), so its
