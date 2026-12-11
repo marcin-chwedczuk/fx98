@@ -4,9 +4,12 @@ import javafx.css.PseudoClass;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.Labeled;
+import javafx.scene.control.TextField;
+import javafx.scene.control.TextInputControl;
 import javafx.scene.control.TreeItem;
 import javafx.scene.control.TreeView;
 import javafx.scene.input.KeyCode;
+import javafx.scene.shape.Path;
 import javafx.scene.layout.VBox;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -150,6 +153,43 @@ public class MainWindowIT {
         assertThat(hasPseudoClass(pressedArrow, "showing")).isTrue();
     }
 
+    @Test
+    public void text_input_states_are_set_up() {
+        for (String name : List.of("TextField", "PasswordField", "TextArea")) {
+            select(tree(), sampleItem(ComponentGroup.TEXT_INPUT, name));
+
+            TextInputControl selectedFocused = (TextInputControl) tileContent("Selected text, focused");
+            assertThat(selectedFocused.getSelection().getLength()).as(name).isPositive();
+            assertThat(hasPseudoClass(selectedFocused, "focused")).as(name).isTrue();
+            // Skins draw caret and selection only for a really focused control.
+            assertThat(selectedFocused.isFocused()).as(name).isTrue();
+            assertThat(tileContent("With text").isFocused()).as(name).isFalse();
+            assertThat(hasVisibleSelectionHighlight(selectedFocused)).as(name).isTrue();
+
+            assertThat(((TextInputControl) tileContent("Read-only")).isEditable()).as(name).isFalse();
+            assertThat(hasPseudoClass(tileContent("Read-only"), "readonly")).as(name).isTrue();
+            assertThat(((TextInputControl) tileContent("Prompt text")).getPromptText()).as(name).isNotEmpty();
+        }
+    }
+
+    @Test
+    public void interactive_text_field_accepts_typing() {
+        select(tree(), sampleItem(ComponentGroup.TEXT_INPUT, "TextField"));
+
+        TextField name = robot.lookup(".text-field").queryAll().stream()
+                .map(TextField.class::cast)
+                .filter(field -> "Your name".equals(field.getPromptText()) && !field.isMouseTransparent())
+                .findFirst().orElseThrow();
+        // The form may be below the fold, so focus it directly instead of clicking.
+        robot.interact(name::requestFocus);
+        robot.write("Marcin");
+        WaitForAsyncUtils.waitForFxEvents();
+
+        assertThat(name.getText()).isEqualTo("Marcin");
+        assertThat(name.isFocused()).isTrue();
+        assertThat(name.getScene().getFocusOwner()).isSameAs(name);
+    }
+
     private TreeView<Object> tree() {
         @SuppressWarnings("unchecked")
         TreeView<Object> tree = robot.lookup(".tree-view").queryAs(TreeView.class);
@@ -186,6 +226,15 @@ public class MainWindowIT {
                 .map(tile -> tile.getChildren().get(1))
                 .findFirst();
         return content.orElseThrow(() -> new AssertionError("No tile: " + caption));
+    }
+
+    /** The skin draws the selection as a filled Path with no stroke. */
+    private static boolean hasVisibleSelectionHighlight(Node control) {
+        return control.lookupAll("*").stream()
+                .filter(node -> node instanceof Path)
+                .map(Path.class::cast)
+                .anyMatch(path -> path.getStroke() == null && path.isVisible()
+                        && !path.getElements().isEmpty());
     }
 
     private static Node part(Parent control, String styleClass) {

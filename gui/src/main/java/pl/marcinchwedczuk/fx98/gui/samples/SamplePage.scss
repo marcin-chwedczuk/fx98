@@ -13,6 +13,11 @@
         -fx-text-fill: $placeholder-text-color;
     }
 
+    .sampleNote {
+        -fx-font-style: italic;
+        -fx-text-fill: $placeholder-text-color;
+    }
+
     .sampleSectionHeader {
         -fx-font-weight: bold;
         -fx-padding: 12px 0 0 0;

@@ -36,6 +36,15 @@ public final class SamplePage {
         root.getChildren().addAll(titleLabel, classLabel);
     }
 
+    /** A short remark shown under the title, e.g. a limitation of the preview. */
+    public SamplePage note(String text) {
+        Label note = new Label(text);
+        note.getStyleClass().add("sampleNote");
+        note.setWrapText(true);
+        root.getChildren().add(note);
+        return this;
+    }
+
     /**
      * Static tiles showing one state each. Tiles are frozen so the states
      * forced with {@link ForcedState} are not changed by the mouse or focus.
