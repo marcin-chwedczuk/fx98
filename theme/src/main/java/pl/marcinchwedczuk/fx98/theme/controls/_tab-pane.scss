@@ -1,0 +1,125 @@
+// Tab panes (Windows property sheets): raised tabs with clipped corners in
+// a row above a raised panel. The selected tab is 2px taller and joins the
+// panel by covering its top white line. A dotted focus rectangle surrounds
+// the selected tab's text while the tab pane has focus.
+//
+// Windows draws the selected tab 2px wider on each side, over both
+// neighbours. The skin fixes every tab's view order, so a tab is always
+// drawn over the one before it: each tab's shape is shifted 2px left (its
+// last 2px are left to the next tab), and the selected tab reaches 2px
+// further left, over the previous tab. On the right it ends where the next
+// tab begins.
+
+// A tab's edge, open at the bottom: white left and top (with a cut corner
+// pixel), dark grey and black on the right. The base insets move the whole
+// shape (top, right, bottom, left).
+@mixin tab-edge($t, $r, $b, $l) {
+    $H: c(button-highlight);
+    $S: c(button-shadow);
+    $D: c(button-dark-shadow);
+    $F: c(button-face);
+    -fx-background-color: $D, $D, $H, $H, $H, $S, $F, $F;
+    -fx-background-insets:
+        unquote("#{$t + 2px} #{$r} #{$b} #{$l}"),
+        unquote("#{$t + 1px} #{$r + 1px} #{$b} #{$l + 1px}"),
+        unquote("#{$t} #{$r + 2px} #{$b} #{$l + 2px}"),
+        unquote("#{$t + 1px} #{$r + 2px} #{$b} #{$l + 1px}"),
+        unquote("#{$t + 2px} #{$r + 2px} #{$b} #{$l}"),
+        unquote("#{$t + 2px} #{$r + 1px} #{$b} #{$l + 1px}"),
+        unquote("#{$t + 1px} #{$r + 2px} #{$b} #{$l + 2px}"),
+        unquote("#{$t + 2px} #{$r + 2px} #{$b} #{$l + 1px}");
+    -fx-background-radius: 0;
+}
+
+.tab-pane {
+    -fx-tab-min-height: 15px;
+    -fx-tab-max-height: 15px;
+
+    > .tab-header-area {
+        -fx-padding: 2px 2px 0 4px;
+
+        // The panel's top white line runs under the tabs.
+        > .tab-header-background {
+            @include flat;
+            -fx-border-color: transparent transparent c(button-highlight) transparent;
+            -fx-border-width: 0 0 1px 0;
+        }
+
+        // A transparent shadow widens the skin's clip of the tab row by its
+        // radius on the left, so the first tab can reach 4px to the left.
+        > .headers-region {
+            -fx-effect: dropshadow(one-pass-box, transparent, 4, 0, 0, 0);
+        }
+    }
+
+    > .tab-header-area > .headers-region > .tab {
+        @include tab-edge(2px, 2px, 1px, -2px);
+        -fx-padding: 4px 6px 1px 6px;   // 4 + 15 + 1 = 20px
+
+        > .tab-container > .tab-label {
+            -fx-alignment: center;
+            -fx-text-fill: c(button-text);
+            -fx-padding: 0 1px;
+        }
+
+        > .tab-container > .focus-indicator {
+            @include focus-rect(-1px -1px -1px -1px);
+        }
+
+        // The close glyph, 4px after the text.
+        > .tab-container > .tab-close-button {
+            @include glyph(close);
+            -fx-background-insets: 0 0 0 4px;
+            -fx-min-width: 12px;
+            -fx-pref-width: 12px;
+            -fx-max-width: 12px;
+        }
+
+        &:selected {
+            @include tab-edge(0, 2px, 0, -4px);
+        }
+
+        &:disabled > .tab-container > .tab-label {
+            -fx-text-fill: c(gray-text);
+        }
+
+        &:disabled > .tab-container > .tab-close-button {
+            -fx-background-color: c(gray-text);
+        }
+    }
+
+    &:focused > .tab-header-area > .headers-region > .tab:selected > .tab-container > .focus-indicator {
+        @include focus-rect-shown;
+    }
+
+    // The button that lists tabs that don't fit.
+    > .tab-header-area > .control-buttons-tab > .container {
+        -fx-padding: 1px 0 2px 2px;
+
+        > .tab-down-button {
+            @include bevel-button;
+            -fx-padding: 5px 4px 4px 5px;
+
+            > .arrow {
+                @include glyph(arrow-down);
+            }
+
+            &:pressed {
+                @include bevel-button-pushed;
+                -fx-padding: 6px 3px 3px 6px;
+            }
+        }
+    }
+
+    // The panel: raised, its top line drawn by the tab row above.
+    > .tab-content-area {
+        -fx-background-color: c(button-dark-shadow), c(button-highlight), c(button-shadow), c(button-face);
+        -fx-background-insets: 0, 0 1px 1px 0, 0 1px 1px 1px, 0 2px 2px 1px;
+        -fx-padding: 4px 6px 6px 5px;
+    }
+
+    &.floating > .tab-content-area {
+        @include flat;
+        -fx-padding: 0;
+    }
+}

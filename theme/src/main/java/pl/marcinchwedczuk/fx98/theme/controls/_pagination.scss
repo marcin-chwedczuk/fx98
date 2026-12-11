@@ -1,0 +1,90 @@
+// Pagination (Windows had none): small push buttons with arrows, page
+// numbers as flat buttons with the current page pushed in, and radio-like
+// bullets.
+
+.pagination {
+    -fx-padding: 0;
+    -fx-arrows-visible: true;
+    -fx-tooltip-visible: true;
+    -fx-page-information-visible: true;
+    -fx-page-information-alignment: bottom;
+    -fx-arrow-button-gap: 4px;
+
+    > .page {
+        @include flat;
+    }
+
+    > .pagination-control {
+        @include flat;
+
+        > .control-box {
+            -fx-padding: 4px 0 0 0;
+            -fx-spacing: 2px;
+            -fx-alignment: center;
+        }
+
+        > .page-information {
+            -fx-padding: 4px 0 0 0;
+        }
+    }
+}
+
+.pagination > .pagination-control > .control-box > .left-arrow-button,
+.pagination > .pagination-control > .control-box > .right-arrow-button {
+    // The skin makes them at least 22px square; the arrow is centred.
+    -fx-padding: 0;
+
+    &:armed {
+        -fx-padding: 1px 0 -1px 2px;
+    }
+}
+
+.pagination > .pagination-control .left-arrow {
+    @include glyph(arrow-left);
+}
+
+.pagination > .pagination-control .right-arrow {
+    @include glyph(arrow-right);
+}
+
+.pagination > .pagination-control > .control-box > .left-arrow-button:disabled .left-arrow,
+.pagination > .pagination-control > .control-box > .right-arrow-button:disabled .right-arrow {
+    -fx-background-color: c(gray-text);
+    @include embossed;
+}
+
+.pagination > .pagination-control > .control-box > .number-button {
+    @include flat;
+    @include focus-rect(2px);
+    -fx-padding: 0 3px $text-line-correction;
+    -fx-min-height: 0;
+
+    &:hover {
+        @include bevel-thin-raised;
+    }
+
+    &:selected {
+        @include bevel-thin-sunken(c(window));
+    }
+}
+
+.pagination > .pagination-control > .control-box > .bullet-button {
+    @include flat;
+    -fx-background-image: url($image-radio-ring-white);
+    -fx-background-size: 12px 12px;
+    -fx-background-repeat: no-repeat;
+    -fx-background-position: center;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+    -fx-min-width: 12px;
+    -fx-pref-width: 12px;
+    -fx-max-width: 12px;
+    -fx-min-height: 12px;
+    -fx-pref-height: 12px;
+    -fx-max-height: 12px;
+
+    &:selected {
+        -fx-background-image: url($image-radio-ring-white), url($image-radio-dot);   // the last on top
+        -fx-background-size: 12px 12px, 12px 12px;
+    }
+}

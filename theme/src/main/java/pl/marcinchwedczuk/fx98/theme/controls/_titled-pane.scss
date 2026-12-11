@@ -1,0 +1,38 @@
+// Titled panes and accordions (Windows had none): a raised title bar with an
+// arrow, and an etched frame around the content, like a group box.
+
+.titled-pane {
+    -fx-text-fill: c(button-text);
+
+    > .title {
+        @include bevel-thin-raised;
+        @include focus-rect(3px);
+        -fx-padding: 3px 6px (3px + $text-line-correction) 6px;
+
+        > .arrow-button {
+            @include flat;
+            -fx-padding: 0 6px 0 0;
+
+            > .arrow {
+                @include glyph(arrow-down);
+            }
+        }
+    }
+
+    &:focus-visible > .title {
+        @include focus-rect-shown;
+    }
+
+    > .content {
+        @include bevel-etched(c(button-face));
+        -fx-padding: 6px;
+    }
+
+    &:disabled > .title > .arrow-button > .arrow {
+        -fx-background-color: c(gray-text);
+    }
+}
+
+.accordion > .titled-pane > .content {
+    -fx-padding: 6px;
+}

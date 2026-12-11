@@ -1,0 +1,152 @@
+// Menus: raised popups (EDGE_RAISED, no shadow) with 17px items, an 18px
+// gutter for check marks, highlighted items with white text, embossed grey
+// disabled items, and etched separators. The menu bar's items are flat,
+// raised while hovered and pushed in while their menu shows.
+
+$menu-gutter: 18px;
+
+.context-menu {
+    @include bevel-raised;
+    -fx-padding: 3px;
+    -fx-effect: null;
+
+    > .scroll-arrow {
+        @include flat;
+        -fx-padding: 2px;
+
+        &:hover {
+            @include flat(c(highlight));
+        }
+    }
+}
+
+.menu-up-arrow {
+    @include glyph(arrow-up);
+    -fx-effect: null;
+}
+
+.menu-down-arrow {
+    @include glyph(arrow-down);
+    -fx-effect: null;
+}
+
+.menu-item {
+    @include flat;
+    -fx-padding: 2px 6px (2px + $text-line-correction) $menu-gutter;
+    -fx-text-base-color: c(menu-text);
+
+    // The check column takes no width: its mark is drawn back in the
+    // gutter, so every menu's labels start at the same x (Windows always
+    // reserves the gutter).
+    > .left-container {
+        -fx-padding: 0 5px 0 (-$menu-gutter + 6px);
+    }
+
+    > .graphic-container {
+        -fx-padding: 0 4px 0 0;
+    }
+
+    > .label {
+        -fx-padding: 0;
+    }
+
+    // Accelerators and the submenu arrow, right-aligned after a gap.
+    > .right-container {
+        -fx-padding: 0 0 0 16px;
+    }
+
+    &:focused {
+        @include flat(c(highlight));
+        -fx-text-base-color: c(highlight-text);
+        -fx98-emboss: transparent;
+    }
+
+    // A disabled item stays grey when highlighted, without the emboss.
+    &:disabled > .label {
+        -fx-text-fill: c(gray-text);
+    }
+}
+
+.menu > .right-container > .arrow {
+    @include glyph(arrow-right, -fx-text-base-color);
+}
+
+.check-menu-item > .left-container > .check {
+    @include glyph(check, transparent);
+}
+
+.check-menu-item:checked > .left-container > .check {
+    -fx-background-color: -fx-text-base-color;
+}
+
+.radio-menu-item > .left-container > .radio {
+    @include glyph(menu-dot, transparent);
+}
+
+.radio-menu-item:checked > .left-container > .radio {
+    -fx-background-color: -fx-text-base-color;
+}
+
+.check-menu-item:disabled:checked > .left-container > .check,
+.radio-menu-item:disabled:checked > .left-container > .radio,
+.menu:disabled > .right-container > .arrow {
+    -fx-background-color: c(gray-text);
+}
+
+// Separators (put straight into the menu, without an item): an etched
+// line, 9px in all.
+.context-menu .separator {
+    -fx-padding: 3px 1px 4px 1px;
+}
+
+// The menu bar: flat, 19px high; its items are flat buttons.
+.menu-bar {
+    @include flat(c(menu));
+    -fx-padding: 0 2px;
+    -fx-spacing: 0;
+
+    > .container > .menu-button {
+        @include flat;
+        @include focus-rect(0);
+        -fx-padding: 1px;
+        -fx-min-height: 0;
+
+        > .label {
+            -fx-padding: 2px 6px (2px + $text-line-correction);
+            -fx-text-fill: c(menu-text);
+        }
+
+        > .arrow-button {
+            -fx-padding: 0;
+
+            > .arrow {
+                -fx-shape: null;
+                -fx-background-color: transparent;
+                -fx-padding: 0;
+                -fx-min-width: 0;
+                -fx-pref-width: 0;
+                -fx-min-height: 0;
+                -fx-pref-height: 0;
+            }
+        }
+
+        // Raised while hovered (and while keyboard navigation is on it)...
+        &:hover,
+        &:focused {
+            @include bevel-thin-raised;
+        }
+
+        // ...pushed in, text 1px down-right, while its menu shows.
+        &:showing {
+            @include bevel-thin-sunken;
+
+            > .label {
+                -fx-padding: 3px 5px (1px + $text-line-correction) 7px;
+            }
+        }
+
+        &:disabled > .label {
+            -fx-text-fill: c(gray-text);
+        }
+    }
+}

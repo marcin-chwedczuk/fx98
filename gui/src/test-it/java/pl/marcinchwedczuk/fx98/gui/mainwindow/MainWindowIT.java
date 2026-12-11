@@ -247,6 +247,27 @@ public class MainWindowIT {
         robot.clickOn("Switch to Modena");
     }
 
+    @Test
+    public void fx98_theme_sizes_menus_and_tabs_like_windows() {
+        robot.clickOn("Switch to fx98");
+
+        select(tree(), sampleItem(ComponentGroup.MENUS, "MenuItem"));
+        Region item = (Region) tileContent("Normal").lookup(".menu-item");
+        assertThat(item.getHeight()).as("menu item height").isEqualTo(17);
+        Region highlighted = (Region) tileContent("Highlighted (hover)").lookupAll(".menu-item").stream()
+                .filter(node -> hasPseudoClass(node, "focused")).findFirst().orElseThrow();
+        assertThat(fillColors(highlighted)).containsExactly("0x0a246aff");
+
+        select(tree(), sampleItem(ComponentGroup.CONTAINERS_AND_SCROLLING, "TabPane"));
+        List<Region> tabs = tileContent("First tab selected").lookupAll(".tab").stream()
+                .map(Region.class::cast).toList();
+        assertThat(tabs.get(0).getHeight()).as("tab row height").isEqualTo(20);
+        assertThat(tabs.get(0).getBackground().getFills().get(0).getInsets().getLeft())
+                .as("selected tab reaches 2px over the previous one").isEqualTo(-4);
+
+        robot.clickOn("Switch to Modena");
+    }
+
     private static Region selectedCell(Node control, String selector) {
         return (Region) control.lookupAll(selector).stream()
                 .filter(cell -> hasPseudoClass(cell, "selected") && hasPseudoClass(cell, "filled"))

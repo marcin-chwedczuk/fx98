@@ -1,0 +1,90 @@
+// Tool bars: a face-coloured band with flat buttons that rise while hovered
+// and push in while pressed (or while toggled on, over a dither), etched
+// separators, and a chevron for buttons that don't fit.
+
+.tool-bar {
+    @include bevel-thin-raised;
+    -fx-padding: 2px 4px;
+    -fx-spacing: 0;
+    -fx-alignment: center-left;
+
+    &:vertical {
+        -fx-padding: 4px 2px;
+        -fx-alignment: top-center;
+    }
+
+    > .container > .separator {
+        -fx-orientation: vertical;
+        -fx-padding: 0 3px;
+    }
+
+    &:vertical > .container > .separator {
+        -fx-orientation: horizontal;
+        -fx-padding: 3px 0;
+    }
+}
+
+// Flat buttons inside tool bars.
+.tool-bar .button,
+.tool-bar .toggle-button,
+.tool-bar .menu-button,
+.tool-bar .split-menu-button > .label,
+.tool-bar .split-menu-button > .arrow-button {
+    @include flat;
+    @include focus-rect(3px);
+    -fx-padding: 1px 2px (0px + $text-line-correction);   // 22px with the focus rectangle's 4px
+    -fx-min-height: 0;
+}
+
+.tool-bar .split-menu-button {
+    @include flat;
+    -fx-padding: 0;
+}
+
+.tool-bar .split-menu-button > .arrow-button {
+    -fx-padding: 0 3px;
+}
+
+.tool-bar .button:hover,
+.tool-bar .toggle-button:hover,
+.tool-bar .menu-button:hover,
+.tool-bar .split-menu-button:hover > .label,
+.tool-bar .split-menu-button:hover > .arrow-button {
+    @include bevel-thin-raised;
+}
+
+.tool-bar .button:armed,
+.tool-bar .toggle-button:armed,
+.tool-bar .menu-button:showing,
+.tool-bar .split-menu-button:armed > .label,
+.tool-bar .split-menu-button:showing > .arrow-button {
+    @include bevel-thin-sunken;
+    -fx-padding: 2px 1px (-1px + $text-line-correction) 3px;
+}
+
+.tool-bar .split-menu-button:showing > .arrow-button {
+    -fx-padding: 1px 2px -1px 4px;
+}
+
+.tool-bar .toggle-button:selected {
+    @include bevel-thin-sunken(dither(white, c(button-face)));
+    -fx-padding: 2px 1px (-1px + $text-line-correction) 3px;
+}
+
+.tool-bar .toggle-button:selected:hover,
+.tool-bar .toggle-button:selected:armed {
+    @include bevel-thin-sunken(c(button-face));
+}
+
+.tool-bar-overflow-button {
+    -fx-padding: 0 0 0 3px;
+
+    > .arrow {
+        @include glyph(chevron);
+        -fx-effect: null;
+    }
+}
+
+.tool-bar:vertical > .tool-bar-overflow-button {
+    -fx-padding: 3px 0 0 0;
+}
