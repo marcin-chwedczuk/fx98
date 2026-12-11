@@ -1,0 +1,66 @@
+// Check boxes: a 13px sunken white box with a 7px check mark, the label
+// 5px to its right. The dotted focus rectangle surrounds the label only.
+//
+// The rectangle is the control's border, placed past the box with
+// -fx-border-insets; the negative left padding cancels its insets, so the box
+// stays at the left edge.
+
+$check-box-size: 13px;
+$check-box-gap: 5px;
+
+@mixin label-focus-rect($box-size) {
+    @include focus-rect(0 0 0 ($box-size + $check-box-gap - 2px));
+    -fx-padding: 0 1px 0 (-($box-size + $check-box-gap - 1px));
+    -fx-label-padding: 0 0 0 $check-box-gap;
+    -fx-text-fill: c(button-text);
+
+    &:focus-visible {
+        @include focus-rect-shown;
+    }
+
+    &:disabled {
+        -fx-text-fill: c(gray-text);
+
+        > .text {
+            @include embossed;
+        }
+    }
+}
+
+.check-box {
+    @include label-focus-rect($check-box-size);
+
+    > .box {
+        @include bevel-sunken;
+        -fx-padding: 3px;   // 3 + 7 + 3 = 13px
+
+        > .mark {
+            @include glyph(check, transparent);
+        }
+    }
+
+    &:selected > .box > .mark {
+        -fx-background-color: c(window-text);
+    }
+
+    // Third state: a grey check mark on a dithered box.
+    &:indeterminate {
+        > .box {
+            @include bevel-sunken(dither(c(button-highlight), c(button-face)));
+        }
+
+        > .box > .mark {
+            -fx-background-color: c(gray-text);
+        }
+    }
+
+    // While pressed, and when disabled, the box is grey.
+    &:armed > .box,
+    &:disabled > .box {
+        @include bevel-sunken(c(button-face));
+    }
+
+    &:disabled:selected > .box > .mark {
+        -fx-background-color: c(gray-text);
+    }
+}

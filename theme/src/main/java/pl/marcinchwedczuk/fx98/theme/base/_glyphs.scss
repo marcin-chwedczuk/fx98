@@ -1,0 +1,33 @@
+// Pixel-exact glyphs, generated from pixel maps (1px-high runs), drawn
+// 1:1 with the glyph() mixin. Each entry: (path, width, height).
+$glyphs: (
+    arrow-down: ("M0 0h7v1h-7zM1 1h5v1h-5zM2 2h3v1h-3zM3 3h1v1h-1z", 7px, 4px),
+    arrow-up: ("M3 0h1v1h-1zM2 1h3v1h-3zM1 2h5v1h-5zM0 3h7v1h-7z", 7px, 4px),
+    arrow-right: ("M0 0h1v1h-1zM0 1h2v1h-2zM0 2h3v1h-3zM0 3h4v1h-4zM0 4h3v1h-3zM0 5h2v1h-2zM0 6h1v1h-1z", 4px, 7px),
+    arrow-left: ("M3 0h1v1h-1zM2 1h2v1h-2zM1 2h3v1h-3zM0 3h4v1h-4zM1 4h3v1h-3zM2 5h2v1h-2zM3 6h1v1h-1z", 4px, 7px),
+    check: ("M6 0h1v1h-1zM5 1h2v1h-2zM0 2h1v1h-1zM4 2h3v1h-3zM0 3h2v1h-2zM3 3h3v1h-3zM0 4h5v1h-5zM1 5h3v1h-3zM2 6h1v1h-1z", 7px, 7px),
+    radio-dot: ("M1 0h2v1h-2zM0 1h4v1h-4zM0 2h4v1h-4zM1 3h2v1h-2z", 4px, 4px),
+    menu-dot: ("M1 0h3v1h-3zM0 1h5v1h-5zM0 2h5v1h-5zM0 3h5v1h-5zM1 4h3v1h-3z", 5px, 5px),
+    close: ("M0 0h2v1h-2zM6 0h2v1h-2zM1 1h2v1h-2zM5 1h2v1h-2zM2 2h4v1h-4zM3 3h2v1h-2zM2 4h4v1h-4zM1 5h2v1h-2zM5 5h2v1h-2zM0 6h2v1h-2zM6 6h2v1h-2z", 8px, 7px),
+    plus: ("M2 0h1v1h-1zM2 1h1v1h-1zM0 2h5v1h-5zM2 3h1v1h-1zM2 4h1v1h-1z", 5px, 5px),
+    minus: ("M0 0h5v1h-5z", 5px, 1px)
+);
+
+// Draws a glyph from $glyphs in the given colour, at its natural size.
+@mixin glyph($name, $color: c(button-text)) {
+    @if not map-has-key($glyphs, $name) {
+        @error "Unknown glyph '#{$name}'. See base/_glyphs.scss.";
+    }
+    $glyph: map-get($glyphs, $name);
+    -fx-shape: nth($glyph, 1);
+    -fx-scale-shape: true;
+    -fx-padding: 0;
+    -fx-min-width: nth($glyph, 2);
+    -fx-pref-width: nth($glyph, 2);
+    -fx-max-width: nth($glyph, 2);
+    -fx-min-height: nth($glyph, 3);
+    -fx-pref-height: nth($glyph, 3);
+    -fx-max-height: nth($glyph, 3);
+    -fx-background-color: $color;
+    -fx-background-insets: 0;
+}

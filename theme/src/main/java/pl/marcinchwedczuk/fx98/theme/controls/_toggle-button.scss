@@ -1,0 +1,20 @@
+// Toggle buttons: push buttons that stay pushed in while selected (Windows'
+// push-like check boxes): sunken edge, dithered face, content 1px down/right.
+.toggle-button {
+    @include push-button;
+
+    &:selected {
+        @include bevel-button-checked;
+        @include pushed-in-padding;
+    }
+
+    &:selected:armed {
+        @include bevel-button-pushed;
+    }
+
+    // A disabled pushed-in button keeps its edge; only the dither goes.
+    &:selected:disabled {
+        @include edge(c(button-dark-shadow), c(button-highlight), c(button-shadow), c(button-light),
+                      c(button-face));
+    }
+}

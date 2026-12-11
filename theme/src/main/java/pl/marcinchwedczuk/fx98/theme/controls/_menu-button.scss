@@ -1,0 +1,97 @@
+// Menu buttons: a push button with a down arrow; pushed in while its menu is
+// open. Split menu buttons are two adjacent push buttons: the action part
+// and the arrow part, each pressed on its own.
+
+.menu-button {
+    @include push-button;
+
+    > .label {
+        -fx-padding: 0;
+        -fx-text-fill: c(button-text);
+    }
+
+    > .arrow-button {
+        -fx-padding: 0 0 0 6px;
+
+        > .arrow {
+            @include glyph(arrow-down);
+        }
+    }
+
+    &:showing {
+        @include bevel-button-pushed;
+        @include pushed-in-padding;
+    }
+
+    &:disabled {
+        > .label {
+            -fx-text-fill: c(gray-text);
+        }
+
+        > .label > .text,
+        > .arrow-button > .arrow {
+            @include embossed;
+        }
+
+        > .arrow-button > .arrow {
+            -fx-background-color: c(gray-text);
+        }
+    }
+}
+
+.split-menu-button {
+    @include flat;
+    -fx-padding: 0;
+    -fx-min-height: $button-height;
+
+    > .label {
+        @include bevel-button;
+        @include focus-rect(3px);
+        -fx-padding: 0 ($button-padding-x - 1px) $text-line-correction;
+        -fx-text-fill: c(button-text);
+        -fx-alignment: center;
+
+        &:pressed {
+            @include frames((c(button-shadow)), c(button-face));
+            -fx-padding: 1px ($button-padding-x - 2px) ($text-line-correction - 1px) $button-padding-x;
+        }
+    }
+
+    > .arrow-button {
+        @include bevel-button;
+        -fx-padding: 0 4px 0 5px;
+
+        > .arrow {
+            @include glyph(arrow-down);
+        }
+
+        &:pressed {
+            @include frames((c(button-shadow)), c(button-face));
+            -fx-padding: 1px 3px 0 6px;
+        }
+    }
+
+    &:showing > .arrow-button {
+        @include frames((c(button-shadow)), c(button-face));
+        -fx-padding: 1px 3px 0 6px;
+    }
+
+    &:focus-visible > .label {
+        @include focus-rect-shown;
+    }
+
+    &:disabled {
+        > .label {
+            -fx-text-fill: c(gray-text);
+        }
+
+        > .label > .text,
+        > .arrow-button > .arrow {
+            @include embossed;
+        }
+
+        > .arrow-button > .arrow {
+            -fx-background-color: c(gray-text);
+        }
+    }
+}

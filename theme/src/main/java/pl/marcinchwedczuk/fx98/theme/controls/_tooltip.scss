@@ -1,0 +1,11 @@
+// Tooltips: pale yellow with a thin black frame, square corners, no shadow.
+.tooltip {
+    -fx-background-color: c(window-frame), c(info-background);
+    -fx-background-insets: 0, 1px;
+    -fx-background-radius: 0;
+    -fx-padding: 2px 4px;
+    -fx-text-fill: c(info-text);
+    -fx-font-family: $font-family;
+    -fx-font-size: $font-size;
+    -fx-effect: null;
+}

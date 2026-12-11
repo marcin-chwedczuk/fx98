@@ -1,0 +1,16 @@
+// Separators: an etched 2px line, dark grey above (or left of) white.
+.separator {
+    -fx-padding: 0;
+
+    &:horizontal > .line {
+        -fx-border-color: c(button-shadow) transparent c(button-highlight) transparent;
+        -fx-border-width: 1px 0 1px 0;
+        -fx-padding: 0;
+    }
+
+    &:vertical > .line {
+        -fx-border-color: transparent c(button-highlight) transparent c(button-shadow);
+        -fx-border-width: 0 1px 0 1px;
+        -fx-padding: 0;
+    }
+}

@@ -32,6 +32,13 @@
     -fx-background-radius: 0;
 }
 
+// A single 1px line: lit top and left, shadowed bottom and right.
+@mixin edge-thin($tl, $br, $face) {
+    -fx-background-color: $br, $tl, $face;
+    -fx-background-insets: 0, 0 1px 1px 0, 1px;
+    -fx-background-radius: 0;
+}
+
 // Concentric 1px lines, outermost first, around a face.
 @mixin frames($lines, $face) {
     $insets: ();
@@ -55,9 +62,58 @@
     @include frames((c(window-frame), c(button-shadow)), c(button-face));
 }
 
+// A button that stays pushed in (a toggled-on push-like button): sunken edge
+// over a dithered face.
+@mixin bevel-button-checked {
+    @include edge(c(button-dark-shadow), c(button-highlight), c(button-shadow), c(button-light),
+                  dither(c(button-highlight), c(button-face)));
+}
+
+// EDGE_RAISED: windows, menus, scroll bar thumbs. Unlike a push button the
+// outer lit line is the light grey and the inner one white.
+@mixin bevel-raised($face: c(button-face)) {
+    @include edge(c(button-light), c(button-dark-shadow), c(button-highlight), c(button-shadow), $face);
+}
+
+// EDGE_SUNKEN: text fields, lists, check boxes.
+@mixin bevel-sunken($face: c(window)) {
+    @include edge(c(button-shadow), c(button-highlight), c(button-dark-shadow), c(button-light), $face);
+}
+
+// EDGE_ETCHED: group boxes and separators.
+@mixin bevel-etched($face: transparent) {
+    @include edge(c(button-shadow), c(button-highlight), c(button-highlight), c(button-shadow), $face);
+}
+
+// A 1px raised or sunken line: toolbar buttons under the mouse or pressed,
+// status bar panes, menu bar items.
+@mixin bevel-thin-raised($face: c(button-face)) {
+    @include edge-thin(c(button-highlight), c(button-shadow), $face);
+}
+
+@mixin bevel-thin-sunken($face: c(button-face)) {
+    @include edge-thin(c(button-shadow), c(button-highlight), $face);
+}
+
+// A flat face with no edge (keeps the layer structure simple to override).
+@mixin flat($face: transparent) {
+    -fx-background-color: $face;
+    -fx-background-insets: 0;
+    -fx-background-radius: 0;
+}
+
+// Windows' 50% dither: a checkerboard of two colours, 1px squares. Used for
+// scroll bar tracks and buttons that stay pushed in. A repeating gradient
+// along x + y gives the checkerboard as a paint, so it can be one layer of a
+// bevel (background images can't have insets).
+@function dither($a, $b) {
+    @return unquote("linear-gradient(from 0px 0px to 1px 1px, repeat, #{$b} 25%, #{$a} 25%, #{$a} 75%, #{$b} 75%)");
+}
+
 // The dotted focus rectangle. Every state of a control gets the same
 // (transparent) rectangle, so its insets never change; focus-rect-shown
 // only colours it.
+// $inset: the rectangle's distance from the control's edge (1 to 4 values).
 @mixin focus-rect($inset) {
     -fx-border-color: transparent;
     -fx-border-width: 1px;

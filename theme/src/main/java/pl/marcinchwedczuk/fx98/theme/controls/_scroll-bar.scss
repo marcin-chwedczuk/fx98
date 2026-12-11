@@ -1,0 +1,90 @@
+// Scroll bars: 16px, raised arrow buttons that go flat while pressed, a
+// dithered track and a raised thumb. Disabled scroll bars have grey arrows
+// and no thumb.
+
+$scroll-bar-size: 16px;
+
+.scroll-bar {
+    @include flat(dither(c(button-highlight), c(scrollbar)));
+    -fx-padding: 0;
+
+    > .increment-button,
+    > .decrement-button {
+        @include bevel-button;
+
+        &:pressed {
+            @include frames((c(button-shadow)), c(button-face));
+        }
+    }
+
+    // Arrow buttons are 16x16: a 7x4 (or 4x7) arrow plus padding.
+    &:vertical {
+        > .increment-button,
+        > .decrement-button {
+            -fx-padding: 6px 4px 6px 5px;
+
+            &:pressed {
+                -fx-padding: 7px 3px 5px 6px;
+            }
+        }
+
+        > .increment-button > .increment-arrow {
+            @include glyph(arrow-down);
+        }
+
+        > .decrement-button > .decrement-arrow {
+            @include glyph(arrow-up);
+        }
+    }
+
+    &:horizontal {
+        > .increment-button,
+        > .decrement-button {
+            -fx-padding: 4px 6px 5px 6px;
+
+            &:pressed {
+                -fx-padding: 5px 5px 4px 7px;
+            }
+        }
+
+        > .increment-button > .increment-arrow {
+            @include glyph(arrow-right);
+        }
+
+        > .decrement-button > .decrement-arrow {
+            @include glyph(arrow-left);
+        }
+    }
+
+    > .track,
+    > .track-background {
+        @include flat;
+    }
+
+    // Windows darkens only the track between the thumb and the pointer;
+    // CSS can only darken all of it.
+    > .track:pressed {
+        @include flat(dither(c(button-shadow), c(window-frame)));
+    }
+
+    > .thumb {
+        @include bevel-raised;
+    }
+
+    &:disabled {
+        > .increment-button > *,
+        > .decrement-button > * {
+            -fx-background-color: c(gray-text);
+            @include embossed;
+        }
+
+        > .thumb {
+            -fx-opacity: 0;
+        }
+    }
+}
+
+// Where a scroll pane's two scroll bars meet.
+.scroll-pane > .corner {
+    @include flat(c(button-face));
+}

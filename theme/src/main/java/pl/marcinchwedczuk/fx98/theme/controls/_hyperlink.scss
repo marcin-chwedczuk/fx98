@@ -1,0 +1,21 @@
+// Hyperlinks, as Internet Explorer drew them in Windows 2000/Me: blue and
+// underlined, purple once visited, a dotted focus rectangle around the text.
+.hyperlink {
+    @include focus-rect(0);
+    -fx-padding: 0 1px;
+    -fx-text-fill: c(link);
+    -fx-underline: true;
+    -fx-cursor: hand;
+
+    &:visited {
+        -fx-text-fill: c(visited-link);
+    }
+
+    &:focus-visible {
+        @include focus-rect-shown;
+    }
+
+    &:disabled {
+        -fx-text-fill: c(gray-text);
+    }
+}

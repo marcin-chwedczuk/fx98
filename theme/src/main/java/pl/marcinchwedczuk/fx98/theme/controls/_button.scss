@@ -9,7 +9,13 @@
 //   the keyboard is used (:focus-visible), like Windows' hidden focus cues;
 // - disabled: embossed grey text.
 
-.button {
+// Content offset of a pushed-in button: 1px down and right, same size.
+@mixin pushed-in-padding {
+    -fx-padding: 1px ($button-padding-x - 1px) ($text-line-correction - 1px) ($button-padding-x + 1px);
+}
+
+// The look every push-like button shares (.button, .toggle-button, .menu-button).
+@mixin push-button {
     @include bevel-button;
     @include focus-rect($button-focus-inset);
     -fx-padding: 0 $button-padding-x $text-line-correction;
@@ -18,19 +24,13 @@
     -fx-text-fill: c(button-text);
     -fx-alignment: center;
 
-    &:default {
-        @include bevel-button(c(window-frame));
-    }
-
     &:focus-visible {
         @include focus-rect-shown;
     }
 
-    // The padding moves all content (text, graphic, mnemonic underline)
-    // 1px down and right without changing the button's size.
     &:armed {
         @include bevel-button-pushed;
-        -fx-padding: 1px ($button-padding-x - 1px) ($text-line-correction - 1px) ($button-padding-x + 1px);
+        @include pushed-in-padding;
     }
 
     &:disabled {
@@ -44,5 +44,18 @@
             -fx-icon-color: c(gray-text);
             @include embossed;
         }
+    }
+}
+
+.button {
+    @include push-button;
+
+    &:default {
+        @include bevel-button(c(window-frame));
+    }
+
+    // Pressing draws the pushed look even on the default button.
+    &:default:armed {
+        @include bevel-button-pushed;
     }
 }

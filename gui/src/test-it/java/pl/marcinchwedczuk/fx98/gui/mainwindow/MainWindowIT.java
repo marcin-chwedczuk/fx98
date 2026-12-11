@@ -129,6 +129,47 @@ public class MainWindowIT {
     }
 
     @Test
+    public void fx98_theme_sizes_check_boxes_radios_and_scroll_bars_like_windows() {
+        robot.clickOn("Switch to fx98");
+
+        select(tree(), sampleItem(ComponentGroup.BUTTONS, "CheckBox"));
+        Region check = (Region) tileContent("Checked");
+        Region box = (Region) check.lookup(".box");
+        assertThat(box.getWidth()).isEqualTo(13);
+        assertThat(box.getHeight()).isEqualTo(13);
+        assertThat(box.getLayoutX()).as("box at the left edge").isEqualTo(0);
+        assertThat(check.lookup(".text").getBoundsInParent().getMinX()).as("label 5px after the box").isEqualTo(18);
+        Region mark = (Region) check.lookup(".mark");
+        assertThat(mark.getBackground().getFills().get(0).getFill().toString()).isEqualTo("0x000000ff");
+
+        select(tree(), sampleItem(ComponentGroup.BUTTONS, "RadioButton"));
+        Region radio = (Region) tileContent("Selected").lookup(".radio");
+        assertThat(radio.getWidth()).isEqualTo(12);
+        assertThat(radio.getHeight()).isEqualTo(12);
+
+        select(tree(), sampleItem(ComponentGroup.BUTTONS, "ToggleButton"));
+        Region toggled = (Region) tileContent("Selected");
+        assertThat(fillColors(toggled).get(0)).as("sunken: dark outer shadow first").isEqualTo("0xffffffff");
+
+        select(tree(), sampleItem(ComponentGroup.CONTAINERS_AND_SCROLLING, "ScrollBar"));
+        Region bar = (Region) tileContent("Normal");
+        assertThat(bar.getHeight()).isEqualTo(16);
+        Region thumb = (Region) bar.lookup(".thumb");
+        Region track = (Region) bar.lookup(".track");
+        // Sample the track away from the thumb: a 1px checkerboard of white and face.
+        WritableImage image = snapshot(bar);
+        double x = thumb.getBoundsInParent().getMaxX() + 4;
+        String a = image.getPixelReader().getColor((int) x, 6).toString();
+        String b = image.getPixelReader().getColor((int) x + 1, 6).toString();
+        String c = image.getPixelReader().getColor((int) x + 1, 7).toString();
+        assertThat(List.of(a, b)).containsExactlyInAnyOrder("0xffffffff", "0xd4d0c8ff");
+        assertThat(c).isEqualTo(a);
+        assertThat(track.getWidth()).isGreaterThan(0);
+
+        robot.clickOn("Switch to Modena");
+    }
+
+    @Test
     public void every_page_styles_cleanly_with_the_fx98_theme() {
         java.util.logging.Logger cssLogger = java.util.logging.Logger.getLogger("javafx.css");
         List<String> warnings = new CopyOnWriteArrayList<>();

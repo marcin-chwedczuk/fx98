@@ -1,0 +1,12 @@
+// Labels: black text; disabled text is embossed grey.
+.label {
+    -fx-text-fill: c(button-text);
+
+    &:disabled {
+        -fx-text-fill: c(gray-text);
+
+        > .text {
+            @include embossed;
+        }
+    }
+}

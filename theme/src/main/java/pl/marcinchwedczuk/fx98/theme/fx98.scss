@@ -6,7 +6,17 @@
 @import 'base/palette';
 @import 'base/metrics';
 @import 'base/mixins';
+@import 'base/glyphs';
 
 @import 'base/root';
 
 @import 'controls/button';
+@import 'controls/toggle-button';
+@import 'controls/check-box';
+@import 'controls/radio-button';
+@import 'controls/hyperlink';
+@import 'controls/menu-button';
+@import 'controls/scroll-bar';
+@import 'controls/label';
+@import 'controls/separator';
+@import 'controls/tooltip';
