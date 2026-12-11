@@ -30,6 +30,9 @@
             --add-opens pl.marcinchwedczuk.fx98.gui/pl.marcinchwedczuk.fx98.gui.samples.lists=ALL-UNNAMED
             --add-opens pl.marcinchwedczuk.fx98.gui/pl.marcinchwedczuk.fx98.gui.samples.menus=ALL-UNNAMED
             --add-opens pl.marcinchwedczuk.fx98.gui/pl.marcinchwedczuk.fx98.gui.samples.containers=ALL-UNNAMED
+            --add-opens pl.marcinchwedczuk.fx98.gui/pl.marcinchwedczuk.fx98.gui.samples.charts=ALL-UNNAMED
+            --add-opens pl.marcinchwedczuk.fx98.gui/pl.marcinchwedczuk.fx98.gui.samples.dialogs=ALL-UNNAMED
+            --add-opens pl.marcinchwedczuk.fx98.gui/pl.marcinchwedczuk.fx98.gui.samples.labels=ALL-UNNAMED
         </extra-jvm-options-when-running-tests>
     </properties>
 

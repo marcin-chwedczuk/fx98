@@ -9,6 +9,7 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.IndexedCell;
 import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Labeled;
+import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.control.MenuBar;
 import javafx.scene.control.ProgressBar;
@@ -432,6 +433,58 @@ public class MainWindowIT {
         select(tree(), sampleItem(ComponentGroup.CONTAINERS_AND_SCROLLING, "ToolBar"));
         Node narrow = tileContent("Too narrow (overflow button)");
         assertThat(narrow.lookup(".tool-bar-overflow-button").isVisible()).isTrue();
+    }
+
+    @Test
+    public void inline_dialog_panes_have_no_window_wide_default_or_cancel_buttons() {
+        for (String page : List.of("Alert", "DialogPane", "ChoiceDialog", "TextInputDialog", "ButtonBar")) {
+            select(tree(), sampleItem(ComponentGroup.DIALOGS, page));
+            List<Button> buttons = robot.lookup(".button")
+                    .match(node -> isInsidePreview(node) && isInsideFrozenTile(node)).queryAllAs(Button.class)
+                    .stream().toList();
+            assertThat(buttons).as(page).isNotEmpty();
+            assertThat(buttons).as(page).noneMatch(b -> b.isDefaultButton() || b.isCancelButton());
+            assertThat(buttons).as(page).anyMatch(b -> hasPseudoClass(b, "default"));
+        }
+
+        select(tree(), sampleItem(ComponentGroup.DIALOGS, "Alert"));
+        Node error = tileContent("Error");
+        assertThat(error.getStyleClass()).contains("dialog-pane", "alert", "error");
+
+        select(tree(), sampleItem(ComponentGroup.DIALOGS, "DialogPane"));
+        assertThat(hasPseudoClass(tileContent("With header"), "header")).isTrue();
+        assertThat(hasPseudoClass(tileContent("Content only"), "no-header")).isTrue();
+    }
+
+    @Test
+    public void tooltips_and_charts_render_inline() {
+        select(tree(), sampleItem(ComponentGroup.LABELS_AND_DECORATION, "Tooltip"));
+        Node tip = tileContent("Short");
+        assertThat(tip.getStyleClass()).contains("tooltip");
+        assertThat(tip.getLayoutBounds().getWidth()).isGreaterThan(0);
+        assertThat(((Label) tip).fontProperty().isBound()).as("theme fonts must reach it").isFalse();
+
+        select(tree(), sampleItem(ComponentGroup.LABELS_AND_DECORATION, "Label"));
+        assertThat(robot.lookup(".label").queryAllAs(Label.class).stream()
+                .filter(label -> isInsideFrozenTile(label) && label.getLabelFor() != null))
+                .as("frozen labels with labelFor register window-wide mnemonics").isEmpty();
+
+        select(tree(), sampleItem(ComponentGroup.CHARTS, "BarChart"));
+        // Legend symbols are .chart-bar too.
+        assertThat(tileContent("Normal").lookupAll(".chart-bar").stream()
+                .filter(bar -> !isInsideLegend(bar))).hasSize(12);
+        select(tree(), sampleItem(ComponentGroup.CHARTS, "PieChart"));
+        assertThat(tileContent("Normal").lookupAll(".chart-pie").stream()
+                .filter(slice -> !isInsideLegend(slice))).hasSize(4);
+    }
+
+    private static boolean isInsideLegend(Node node) {
+        for (Node n = node; n != null; n = n.getParent()) {
+            if (n.getStyleClass().contains("chart-legend")) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private TreeView<Object> tree() {

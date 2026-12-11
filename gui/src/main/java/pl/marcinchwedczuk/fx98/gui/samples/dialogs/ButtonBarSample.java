@@ -1,0 +1,58 @@
+package pl.marcinchwedczuk.fx98.gui.samples.dialogs;
+
+import javafx.scene.Node;
+import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonBar.ButtonData;
+import pl.marcinchwedczuk.fx98.gui.samples.ComponentSample;
+import pl.marcinchwedczuk.fx98.gui.samples.SamplePage;
+
+import static pl.marcinchwedczuk.fx98.gui.samples.ForcedState.defaultLook;
+import static pl.marcinchwedczuk.fx98.gui.samples.ForcedState.disabled;
+
+public class ButtonBarSample implements ComponentSample {
+    @Override
+    public String name() {
+        return "ButtonBar";
+    }
+
+    @Override
+    public Node createPreview() {
+        SamplePage page = new SamplePage(name(), ButtonBar.class)
+                .note("ButtonBar orders buttons by their ButtonData for the platform; "
+                        + "the Windows order is OK, Cancel, Apply with Help on the right.");
+
+        page.states()
+                .tile("Windows order", bar(ButtonBar.BUTTON_ORDER_WINDOWS))
+                .tile("Disabled", disabled(bar(ButtonBar.BUTTON_ORDER_WINDOWS)));
+
+        page.variants()
+                .tile("macOS order", bar(ButtonBar.BUTTON_ORDER_MAC_OS))
+                .tile("Linux order", bar(ButtonBar.BUTTON_ORDER_LINUX))
+                .tile("Uniform sizes off", nonUniform(bar(ButtonBar.BUTTON_ORDER_WINDOWS)));
+
+        return page.build();
+    }
+
+    private static ButtonBar bar(String order) {
+        ButtonBar bar = new ButtonBar(order);
+        bar.getButtons().addAll(
+                button("Help", ButtonData.HELP),
+                button("Apply", ButtonData.APPLY),
+                button("Cancel", ButtonData.CANCEL_CLOSE),
+                defaultLook(button("OK", ButtonData.OK_DONE)));
+        bar.setPrefWidth(380);
+        return DialogTiles.withoutFocusGrab(bar);
+    }
+
+    private static Button button(String text, ButtonData data) {
+        Button button = new Button(text);
+        ButtonBar.setButtonData(button, data);
+        return button;
+    }
+
+    private static ButtonBar nonUniform(ButtonBar bar) {
+        bar.getButtons().forEach(button -> ButtonBar.setButtonUniformSize(button, false));
+        return bar;
+    }
+}

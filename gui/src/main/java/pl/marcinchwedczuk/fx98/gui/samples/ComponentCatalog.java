@@ -7,6 +7,14 @@ import pl.marcinchwedczuk.fx98.gui.samples.buttons.MenuButtonSample;
 import pl.marcinchwedczuk.fx98.gui.samples.buttons.RadioButtonSample;
 import pl.marcinchwedczuk.fx98.gui.samples.buttons.SplitMenuButtonSample;
 import pl.marcinchwedczuk.fx98.gui.samples.buttons.ToggleButtonSample;
+import pl.marcinchwedczuk.fx98.gui.samples.charts.AreaChartSample;
+import pl.marcinchwedczuk.fx98.gui.samples.charts.BarChartSample;
+import pl.marcinchwedczuk.fx98.gui.samples.charts.BubbleChartSample;
+import pl.marcinchwedczuk.fx98.gui.samples.charts.LineChartSample;
+import pl.marcinchwedczuk.fx98.gui.samples.charts.PieChartSample;
+import pl.marcinchwedczuk.fx98.gui.samples.charts.ScatterChartSample;
+import pl.marcinchwedczuk.fx98.gui.samples.charts.StackedAreaChartSample;
+import pl.marcinchwedczuk.fx98.gui.samples.charts.StackedBarChartSample;
 import pl.marcinchwedczuk.fx98.gui.samples.choosers.ChoiceBoxSample;
 import pl.marcinchwedczuk.fx98.gui.samples.choosers.ColorPickerSample;
 import pl.marcinchwedczuk.fx98.gui.samples.choosers.ComboBoxSample;
@@ -20,6 +28,14 @@ import pl.marcinchwedczuk.fx98.gui.samples.containers.SplitPaneSample;
 import pl.marcinchwedczuk.fx98.gui.samples.containers.TabPaneSample;
 import pl.marcinchwedczuk.fx98.gui.samples.containers.TitledPaneSample;
 import pl.marcinchwedczuk.fx98.gui.samples.containers.ToolBarSample;
+import pl.marcinchwedczuk.fx98.gui.samples.dialogs.AlertSample;
+import pl.marcinchwedczuk.fx98.gui.samples.dialogs.ButtonBarSample;
+import pl.marcinchwedczuk.fx98.gui.samples.dialogs.ChoiceDialogSample;
+import pl.marcinchwedczuk.fx98.gui.samples.dialogs.DialogPaneSample;
+import pl.marcinchwedczuk.fx98.gui.samples.dialogs.TextInputDialogSample;
+import pl.marcinchwedczuk.fx98.gui.samples.labels.LabelSample;
+import pl.marcinchwedczuk.fx98.gui.samples.labels.SeparatorSample;
+import pl.marcinchwedczuk.fx98.gui.samples.labels.TooltipSample;
 import pl.marcinchwedczuk.fx98.gui.samples.lists.ListViewSample;
 import pl.marcinchwedczuk.fx98.gui.samples.lists.TableViewSample;
 import pl.marcinchwedczuk.fx98.gui.samples.lists.TreeTableViewSample;
@@ -95,7 +111,26 @@ public final class ComponentCatalog {
                     new ToolBarSample(),
                     new PaginationSample());
             // Not implemented yet. No default branch, so a new group must be listed here.
-            case LABELS_AND_DECORATION, DIALOGS, CHARTS, WEB -> List.of();
+            case LABELS_AND_DECORATION -> List.of(
+                    new LabelSample(),
+                    new SeparatorSample(),
+                    new TooltipSample());
+            case DIALOGS -> List.of(
+                    new AlertSample(),
+                    new DialogPaneSample(),
+                    new ChoiceDialogSample(),
+                    new TextInputDialogSample(),
+                    new ButtonBarSample());
+            case CHARTS -> List.of(
+                    new PieChartSample(),
+                    new LineChartSample(),
+                    new AreaChartSample(),
+                    new StackedAreaChartSample(),
+                    new BarChartSample(),
+                    new StackedBarChartSample(),
+                    new ScatterChartSample(),
+                    new BubbleChartSample());
+            case WEB -> List.of();
         };
     }
 }
