@@ -1,12 +1,19 @@
 package pl.marcinchwedczuk.fx98.gui.samples;
 
+import javafx.application.Platform;
+import javafx.beans.value.ChangeListener;
+import javafx.beans.value.ObservableValue;
 import javafx.collections.ListChangeListener;
 import javafx.css.PseudoClass;
 import javafx.scene.Node;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBase;
 import javafx.scene.control.Control;
 
+import java.util.List;
+import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 
 /**
@@ -31,11 +38,30 @@ public final class ForcedState {
 
     private ForcedState() { }
 
-    /** Makes a node ignore the mouse and keyboard so forced states stick. */
+    /**
+     * Makes a node ignore the mouse and keyboard so forced states stick.
+     * Nothing in its subtree can be reached with Tab either, including nodes
+     * that skins and cells add later.
+     */
     public static <T extends Node> T frozen(T node) {
         node.setMouseTransparent(true);
-        node.setFocusTraversable(false);
+        blockFocusTraversal(node);
         return node;
+    }
+
+    private static void blockFocusTraversal(Node node) {
+        // Some inner nodes (e.g. a Spinner's editor) are bound to their control, which is frozen too.
+        if (!node.focusTraversableProperty().isBound()) {
+            node.setFocusTraversable(false);
+        }
+        if (node instanceof Parent parent) {
+            parent.getChildrenUnmodifiable().forEach(ForcedState::blockFocusTraversal);
+            parent.getChildrenUnmodifiable().addListener((ListChangeListener<Node>) change -> {
+                while (change.next()) {
+                    change.getAddedSubList().forEach(ForcedState::blockFocusTraversal);
+                }
+            });
+        }
     }
 
     public static <T extends Node> T hovered(T node) {
@@ -99,6 +125,70 @@ public final class ForcedState {
 
     public static <T extends Node> T disabled(T node) {
         node.setDisable(true);
+        return node;
+    }
+
+    /**
+     * Forces a state on the first descendant matching {@code selector}, e.g. a
+     * menu row {@code #id}, once CSS and layout have created it.
+     */
+    public static <T extends Node> T onDescendant(T node, String selector, UnaryOperator<Node> state) {
+        return onDescendant(node, selector, 0, found -> true, state);
+    }
+
+    /** Like {@link #onDescendant(Node, String, UnaryOperator)}, for the {@code index}-th match. */
+    public static <T extends Node> T onDescendant(T node, String selector, int index, UnaryOperator<Node> state) {
+        return onDescendant(node, selector, index, found -> true, state);
+    }
+
+    /**
+     * Like {@link #onDescendant(Node, String, UnaryOperator)}, for the first
+     * match accepted by {@code filter}. Useful when a skin has hidden nodes
+     * with the same style class.
+     */
+    public static <T extends Node> T onDescendant(T node, String selector, Predicate<Node> filter,
+                                                  UnaryOperator<Node> state) {
+        return onDescendant(node, selector, 0, filter, state);
+    }
+
+    /**
+     * Checked after each layout pass until found, or until the node leaves the
+     * scene; works whether or not the node is already in a scene.
+     */
+    private static <T extends Node> T onDescendant(T node, String selector, int index, Predicate<Node> filter,
+                                                   UnaryOperator<Node> state) {
+        ChangeListener<Scene> sceneListener = new ChangeListener<>() {
+            private Runnable pending;
+
+            @Override
+            public void changed(ObservableValue<? extends Scene> obs, Scene oldScene, Scene newScene) {
+                if (oldScene != null && pending != null) {
+                    oldScene.removePostLayoutPulseListener(pending);
+                    pending = null;
+                }
+                if (newScene == null) {
+                    return;
+                }
+                pending = () -> {
+                    List<Node> matches = node.lookupAll(selector).stream()
+                            .filter(found -> found != node)
+                            .filter(filter)
+                            .toList();
+                    if (matches.size() > index) {
+                        state.apply(matches.get(index));
+                        newScene.removePostLayoutPulseListener(pending);
+                        node.sceneProperty().removeListener(this);
+                        pending = null;
+                    }
+                };
+                newScene.addPostLayoutPulseListener(pending);
+                Platform.requestNextPulse();
+            }
+        };
+        node.sceneProperty().addListener(sceneListener);
+        if (node.getScene() != null) {
+            sceneListener.changed(node.sceneProperty(), null, node.getScene());
+        }
         return node;
     }
 

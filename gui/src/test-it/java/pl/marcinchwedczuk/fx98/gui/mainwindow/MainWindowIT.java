@@ -5,15 +5,18 @@ import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.IndexedCell;
 import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Labeled;
 import javafx.scene.control.ListView;
 import javafx.scene.control.ProgressBar;
+import javafx.scene.control.TableView;
 import javafx.scene.control.Spinner;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TextInputControl;
 import javafx.scene.control.TreeItem;
 import javafx.scene.control.TreeView;
+import javafx.scene.control.skin.TableColumnHeader;
 import javafx.scene.input.KeyCode;
 import javafx.scene.shape.Path;
 import javafx.scene.layout.VBox;
@@ -108,6 +111,11 @@ public class MainWindowIT {
                 Labeled title = robot.lookup(".sampleTitle").queryLabeled();
                 assertThat(title.getText()).isEqualTo(sampleItem.getValue().toString());
                 assertThat(robot.lookup(".sampleTile").queryAll()).isNotEmpty();
+
+                // No sample may take keyboard focus away from the browser.
+                Node focusOwner = tree.getScene().getFocusOwner();
+                assertThat(focusOwner == null || !isInsidePreview(focusOwner))
+                        .as("focus owner %s after showing %s", focusOwner, sampleItem.getValue()).isTrue();
 
                 // Inline popups must be laid out, not left at size 0.
                 Set<Node> popups = new HashSet<>(robot.lookup(".combo-box-popup > *").queryAll());
@@ -296,6 +304,49 @@ public class MainWindowIT {
         assertThat(bar.getProgress()).isEqualTo(afterLeaving);
     }
 
+    @Test
+    public void list_like_controls_show_hover_and_editing_rows() throws TimeoutException {
+        select(tree(), sampleItem(ComponentGroup.LISTS_TREES_AND_TABLES, "ListView"));
+        ListView<?> hoverList = (ListView<?>) tileContent("Hover row");
+        assertThat(cellsWithPseudoClass(hoverList, ".list-cell", "hover")).containsExactly(1);
+
+        ListView<?> editingList = (ListView<?>) tileContent("Editing a cell");
+        TextField editor = (TextField) editingList.lookup(".text-field-list-cell .text-field");
+        assertThat(editor).isNotNull();
+        assertThat(editor.isFocused()).isTrue();
+        assertThat(editor.getSelectedText()).isEqualTo(editor.getText());
+
+        select(tree(), sampleItem(ComponentGroup.LISTS_TREES_AND_TABLES, "TableView"));
+        TableView<?> hoverTable = (TableView<?>) tileContent("Hover row");
+        assertThat(cellsWithPseudoClass(hoverTable, ".table-row-cell", "hover")).containsExactly(1);
+
+        // Column headers exist only after layout, so their state is forced after a pulse.
+        Node pressedTable = tileContent("Column header pressed");
+        WaitForAsyncUtils.waitFor(5, TimeUnit.SECONDS,
+                () -> hasPseudoClass(firstColumnHeader(pressedTable), "pressed"));
+        assertThat(firstColumnHeader(pressedTable).getLayoutBounds().getWidth()).isPositive();
+        assertThat(hasPseudoClass(firstColumnHeader(tileContent("Selection, table not focused")), "pressed"))
+                .isFalse();
+        assertThat(hasPseudoClass(pressedTable, "focused")).isTrue();
+
+        // While a cell is edited, the editor has focus, not the list.
+        assertThat(hasPseudoClass(editingList, "focused")).isFalse();
+    }
+
+    @Test
+    public void tab_never_moves_focus_into_frozen_tiles() {
+        for (String name : List.of("ListView", "TreeView", "TableView")) {
+            select(tree(), sampleItem(ComponentGroup.LISTS_TREES_AND_TABLES, name));
+            robot.interact(() -> tree().requestFocus());
+            for (int i = 0; i < 40; i++) {
+                robot.type(KeyCode.TAB);
+                Node owner = tree().getScene().getFocusOwner();
+                assertThat(owner == null || !isInsideFrozenTile(owner))
+                        .as("%s: Tab #%d moved focus into a frozen tile: %s", name, i + 1, owner).isTrue();
+            }
+        }
+    }
+
     private TreeView<Object> tree() {
         @SuppressWarnings("unchecked")
         TreeView<Object> tree = robot.lookup(".tree-view").queryAs(TreeView.class);
@@ -352,6 +403,41 @@ public class MainWindowIT {
         return control.getChildrenUnmodifiable().stream()
                 .filter(child -> child.getStyleClass().contains(styleClass))
                 .findFirst().orElseThrow(() -> new AssertionError("No part ." + styleClass));
+    }
+
+    /** Indices of the filled cells of a virtualized control that have a pseudo-class. */
+    private static List<Integer> cellsWithPseudoClass(Node control, String cellSelector, String pseudoClass) {
+        return control.lookupAll(cellSelector).stream()
+                .map(IndexedCell.class::cast)
+                .filter(cell -> !cell.isEmpty() && cell.isVisible() && hasPseudoClass(cell, pseudoClass))
+                .map(IndexedCell::getIndex)
+                .toList();
+    }
+
+    private static Node firstColumnHeader(Node table) {
+        return table.lookupAll(".column-header").stream()
+                .filter(node -> node instanceof TableColumnHeader header && header.getTableColumn() != null)
+                .findFirst().orElseThrow();
+    }
+
+    /** Frozen tile content is mouse transparent, unlike live tiles. */
+    private static boolean isInsideFrozenTile(Node node) {
+        for (Node n = node; n != null; n = n.getParent()) {
+            if (n.isMouseTransparent() && n.getParent() != null
+                    && n.getParent().getStyleClass().contains("sampleTile")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean isInsidePreview(Node node) {
+        for (Node n = node; n != null; n = n.getParent()) {
+            if (n.getStyleClass().contains("previewScroll")) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static boolean hasPseudoClass(Node node, String name) {

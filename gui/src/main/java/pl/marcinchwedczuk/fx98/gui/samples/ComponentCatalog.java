@@ -12,6 +12,10 @@ import pl.marcinchwedczuk.fx98.gui.samples.choosers.ColorPickerSample;
 import pl.marcinchwedczuk.fx98.gui.samples.choosers.ComboBoxSample;
 import pl.marcinchwedczuk.fx98.gui.samples.choosers.DatePickerSample;
 import pl.marcinchwedczuk.fx98.gui.samples.choosers.SpinnerSample;
+import pl.marcinchwedczuk.fx98.gui.samples.lists.ListViewSample;
+import pl.marcinchwedczuk.fx98.gui.samples.lists.TableViewSample;
+import pl.marcinchwedczuk.fx98.gui.samples.lists.TreeTableViewSample;
+import pl.marcinchwedczuk.fx98.gui.samples.lists.TreeViewSample;
 import pl.marcinchwedczuk.fx98.gui.samples.textinput.PasswordFieldSample;
 import pl.marcinchwedczuk.fx98.gui.samples.textinput.TextAreaSample;
 import pl.marcinchwedczuk.fx98.gui.samples.textinput.TextFieldSample;
@@ -51,9 +55,13 @@ public final class ComponentCatalog {
                     new SliderSample(),
                     new ProgressBarSample(),
                     new ProgressIndicatorSample());
+            case LISTS_TREES_AND_TABLES -> List.of(
+                    new ListViewSample(),
+                    new TreeViewSample(),
+                    new TableViewSample(),
+                    new TreeTableViewSample());
             // Not implemented yet. No default branch, so a new group must be listed here.
-            case LISTS_TREES_AND_TABLES,
-                 MENUS, CONTAINERS_AND_SCROLLING, LABELS_AND_DECORATION, DIALOGS, CHARTS, WEB -> List.of();
+            case MENUS, CONTAINERS_AND_SCROLLING, LABELS_AND_DECORATION, DIALOGS, CHARTS, WEB -> List.of();
         };
     }
 }
