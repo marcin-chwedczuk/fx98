@@ -397,6 +397,43 @@ public class MainWindowIT {
         assertThat(owner.getStyleableParent().getStyleableParent().getStyleClass()).contains("menu-bar");
     }
 
+    @Test
+    public void container_parts_get_forced_states() throws TimeoutException {
+        select(tree(), sampleItem(ComponentGroup.CONTAINERS_AND_SCROLLING, "TabPane"));
+        Node tabs = tileContent("Unselected tab hover");
+        WaitForAsyncUtils.waitForFxEvents();
+        List<Node> headers = List.copyOf(tabs.lookupAll(".tab"));
+        assertThat(headers).hasSize(3);
+        assertThat(hasPseudoClass(headers.get(1), "hover")).isTrue();
+        assertThat(hasPseudoClass(headers.get(1), "selected")).isFalse();
+        Node close = tileContent("Close button hover");
+        assertThat(hasPseudoClass(close.lookup(".tab-close-button"), "hover")).isTrue();
+        assertThat(hasPseudoClass(close.lookup(".tab"), "hover")).isTrue();
+
+        select(tree(), sampleItem(ComponentGroup.CONTAINERS_AND_SCROLLING, "Pagination"));
+        List<Node> pages = List.copyOf(tileContent("Page button hover").lookupAll(".number-button"));
+        assertThat(pages).hasSizeGreaterThan(2);
+        assertThat(hasPseudoClass(pages.get(2), "hover")).isTrue();
+        assertThat(hasPseudoClass(pages.get(1), "hover")).isFalse();
+
+        select(tree(), sampleItem(ComponentGroup.CONTAINERS_AND_SCROLLING, "SplitPane"));
+        assertThat(hasPseudoClass(part((Parent) tileContent("Divider hover"), "split-pane-divider"),
+                "hover")).isTrue();
+
+        select(tree(), sampleItem(ComponentGroup.CONTAINERS_AND_SCROLLING, "ScrollBar"));
+        assertThat(hasPseudoClass(part((Parent) tileContent("Arrow button pressed"), "increment-button"),
+                "pressed")).isTrue();
+        assertThat(hasPseudoClass(part((Parent) tileContent("Thumb pressed (dragging)"), "thumb"),
+                "pressed")).isTrue();
+
+        select(tree(), sampleItem(ComponentGroup.CONTAINERS_AND_SCROLLING, "TitledPane"));
+        assertThat(hasPseudoClass(part((Parent) tileContent("Title hover"), "title"), "hover")).isTrue();
+
+        select(tree(), sampleItem(ComponentGroup.CONTAINERS_AND_SCROLLING, "ToolBar"));
+        Node narrow = tileContent("Too narrow (overflow button)");
+        assertThat(narrow.lookup(".tool-bar-overflow-button").isVisible()).isTrue();
+    }
+
     private TreeView<Object> tree() {
         @SuppressWarnings("unchecked")
         TreeView<Object> tree = robot.lookup(".tree-view").queryAs(TreeView.class);

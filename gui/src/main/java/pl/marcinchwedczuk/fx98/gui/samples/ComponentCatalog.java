@@ -12,6 +12,14 @@ import pl.marcinchwedczuk.fx98.gui.samples.choosers.ColorPickerSample;
 import pl.marcinchwedczuk.fx98.gui.samples.choosers.ComboBoxSample;
 import pl.marcinchwedczuk.fx98.gui.samples.choosers.DatePickerSample;
 import pl.marcinchwedczuk.fx98.gui.samples.choosers.SpinnerSample;
+import pl.marcinchwedczuk.fx98.gui.samples.containers.AccordionSample;
+import pl.marcinchwedczuk.fx98.gui.samples.containers.PaginationSample;
+import pl.marcinchwedczuk.fx98.gui.samples.containers.ScrollBarSample;
+import pl.marcinchwedczuk.fx98.gui.samples.containers.ScrollPaneSample;
+import pl.marcinchwedczuk.fx98.gui.samples.containers.SplitPaneSample;
+import pl.marcinchwedczuk.fx98.gui.samples.containers.TabPaneSample;
+import pl.marcinchwedczuk.fx98.gui.samples.containers.TitledPaneSample;
+import pl.marcinchwedczuk.fx98.gui.samples.containers.ToolBarSample;
 import pl.marcinchwedczuk.fx98.gui.samples.lists.ListViewSample;
 import pl.marcinchwedczuk.fx98.gui.samples.lists.TableViewSample;
 import pl.marcinchwedczuk.fx98.gui.samples.lists.TreeTableViewSample;
@@ -77,8 +85,17 @@ public final class ComponentCatalog {
                     new RadioMenuItemSample(),
                     new CustomMenuItemSample(),
                     new SeparatorMenuItemSample());
+            case CONTAINERS_AND_SCROLLING -> List.of(
+                    new TabPaneSample(),
+                    new TitledPaneSample(),
+                    new AccordionSample(),
+                    new SplitPaneSample(),
+                    new ScrollPaneSample(),
+                    new ScrollBarSample(),
+                    new ToolBarSample(),
+                    new PaginationSample());
             // Not implemented yet. No default branch, so a new group must be listed here.
-            case CONTAINERS_AND_SCROLLING, LABELS_AND_DECORATION, DIALOGS, CHARTS, WEB -> List.of();
+            case LABELS_AND_DECORATION, DIALOGS, CHARTS, WEB -> List.of();
         };
     }
 }
