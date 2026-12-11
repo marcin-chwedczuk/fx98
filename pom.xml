@@ -12,8 +12,9 @@
     <url>https://github.com/marcin-chwedczuk/fx98</url>
 
     <modules>
-        <module>gui</module>
         <module>domain</module>
+        <module>theme</module>
+        <module>gui</module>
     </modules>
 
     <properties>
@@ -67,6 +68,16 @@
                 <groupId>pl.marcinchwedczuk.fx98</groupId>
                 <artifactId>domain</artifactId>
                 <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>pl.marcinchwedczuk.fx98</groupId>
+                <artifactId>theme</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.openjfx</groupId>
+                <artifactId>javafx-graphics</artifactId>
+                <version>${javafx.version}</version>
             </dependency>
 
             <!-- External -->

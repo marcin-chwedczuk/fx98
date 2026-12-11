@@ -42,6 +42,10 @@
             <groupId>pl.marcinchwedczuk.fx98</groupId>
             <artifactId>domain</artifactId>
         </dependency>
+        <dependency>
+            <groupId>pl.marcinchwedczuk.fx98</groupId>
+            <artifactId>theme</artifactId>
+        </dependency>
 
         <!-- External -->
         <dependency>

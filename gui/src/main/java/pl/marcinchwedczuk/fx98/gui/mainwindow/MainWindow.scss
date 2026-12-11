@@ -1,6 +1,12 @@
 @import 'pl/marcinchwedczuk/fx98/gui/Base';
 
 .mainWindow {
+    .themeBar {
+        -fx-padding: 4px 8px;
+        -fx-spacing: 8px;
+        -fx-alignment: center-left;
+    }
+
     .previewPane {
         -fx-padding: 0;
     }

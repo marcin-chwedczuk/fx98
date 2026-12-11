@@ -10,6 +10,7 @@ import pl.marcinchwedczuk.fx98.gui.mainwindow.MainWindow;
 public class App extends Application {
     @Override
     public void start(Stage stage) {
+        Theme.initial().apply();
         MainWindow.showOn(stage);
     }
 

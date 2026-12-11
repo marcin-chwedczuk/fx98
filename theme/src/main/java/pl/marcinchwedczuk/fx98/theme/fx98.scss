@@ -1,0 +1,12 @@
+// fx98: a JavaFX theme with the classic Windows 2000/Me look.
+//
+// This is the only file that compiles (to fx98.css); everything else is a
+// partial. It replaces Modena, so it styles every control from scratch.
+
+@import 'base/palette';
+@import 'base/metrics';
+@import 'base/mixins';
+
+@import 'base/root';
+
+@import 'controls/button';

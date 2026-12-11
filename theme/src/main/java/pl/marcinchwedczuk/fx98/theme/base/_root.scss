@@ -1,0 +1,47 @@
+// Defaults for every node: the palette as looked-up colours, the UI font and
+// the window background.
+.root {
+    @each $name, $value in $palette {
+        -fx98-#{$name}: $value;
+    }
+
+    -fx-font-family: $font-family;
+    -fx-font-size: $font-size;
+    -fx-background-color: c(button-face);
+
+    // Modena's names for its main colours, mapped to the palette, so
+    // application CSS written against Modena still resolves.
+    -fx-base: c(button-face);
+    -fx-background: c(button-face);
+    -fx-control-inner-background: c(window);
+    -fx-accent: c(highlight);
+    -fx-focus-color: c(window-frame);
+    -fx-faint-focus-color: transparent;
+    -fx-selection-bar: c(highlight);
+    -fx-selection-bar-text: c(highlight-text);
+    -fx-text-base-color: c(button-text);
+    -fx-text-background-color: c(window-text);
+    -fx-text-inner-color: c(window-text);
+    -fx-mark-color: c(window-text);
+    -fx-box-border: c(button-shadow);
+    -fx-text-box-border: c(button-shadow);
+}
+
+// Text is centred on its line box (as in Modena), not on its glyphs.
+.text {
+    -fx-bounds-type: logical_vertical_center;
+}
+
+// The underline of a mnemonic letter. Like Windows' hidden keyboard cues, it
+// shows only while Alt is held (and never on macOS, where JavaFX draws none).
+.mnemonic-underline {
+    -fx-stroke: transparent;
+}
+
+:show-mnemonics > .mnemonic-underline {
+    -fx-stroke: c(button-text);
+}
+
+:disabled:show-mnemonics > .mnemonic-underline {
+    -fx-stroke: c(gray-text);
+}

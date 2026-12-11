@@ -1,0 +1,55 @@
+// The Windows 2000/Me "Windows Standard" colour scheme: the system colours of
+// the classic look. This is the only file with colour values.
+//
+// Each entry becomes a looked-up colour on .root (button-face is
+// -fx98-button-face), so applications can switch schemes at runtime.
+// Rules refer to colours with c(name), which fails the build on a typo.
+$palette: (
+    // 3D objects: buttons, scroll bars, dialogs and the bevels around them.
+    button-face:         #d4d0c8,   // COLOR_BTNFACE (3D face)
+    button-highlight:    #ffffff,   // COLOR_BTNHIGHLIGHT (lit edge)
+    button-light:        #d4d0c8,   // COLOR_3DLIGHT (inner lit edge)
+    button-shadow:       #808080,   // COLOR_BTNSHADOW (inner shadow)
+    button-dark-shadow:  #404040,   // COLOR_3DDKSHADOW (outer shadow)
+    button-text:         #000000,   // COLOR_BTNTEXT
+    gray-text:           #808080,   // COLOR_GRAYTEXT (disabled text)
+
+    // Windows and the default-button frame.
+    window:              #ffffff,   // COLOR_WINDOW (field and list background)
+    window-text:         #000000,   // COLOR_WINDOWTEXT
+    window-frame:        #000000,   // COLOR_WINDOWFRAME (default button frame)
+    app-workspace:       #808080,   // COLOR_APPWORKSPACE
+    desktop:             #3a6ea5,   // COLOR_DESKTOP
+    scrollbar:           #d4d0c8,   // COLOR_SCROLLBAR (scroll bar track)
+    active-border:       #d4d0c8,   // COLOR_ACTIVEBORDER
+    inactive-border:     #d4d0c8,   // COLOR_INACTIVEBORDER
+
+    // Selection.
+    highlight:           #0a246a,   // COLOR_HIGHLIGHT
+    highlight-text:      #ffffff,   // COLOR_HIGHLIGHTTEXT
+    hot-tracking:        #000080,   // COLOR_HOTLIGHT (hot-tracked links)
+
+    // Menus.
+    menu:                #d4d0c8,   // COLOR_MENU
+    menu-text:           #000000,   // COLOR_MENUTEXT
+
+    // Title bars (dialogs drawn by the theme, e.g. inline previews).
+    active-caption:      #0a246a,   // COLOR_ACTIVECAPTION
+    active-caption-end:  #a6caf0,   // COLOR_GRADIENTACTIVECAPTION
+    inactive-caption:    #808080,   // COLOR_INACTIVECAPTION
+    inactive-caption-end: #c0c0c0,  // COLOR_GRADIENTINACTIVECAPTION
+    caption-text:        #ffffff,   // COLOR_CAPTIONTEXT
+    inactive-caption-text: #d4d0c8, // COLOR_INACTIVECAPTIONTEXT
+
+    // Tooltips.
+    info-background:     #ffffe1,   // COLOR_INFOBK
+    info-text:           #000000    // COLOR_INFOTEXT
+);
+
+// The looked-up colour for a palette entry, e.g. c(button-face) is -fx98-button-face.
+@function c($name) {
+    @if not map-has-key($palette, $name) {
+        @error "Unknown fx98 colour '#{$name}'. See base/_palette.scss.";
+    }
+    @return unquote("-fx98-#{$name}");
+}

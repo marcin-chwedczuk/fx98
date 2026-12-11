@@ -3,6 +3,7 @@ package pl.marcinchwedczuk.fx98.gui.mainwindow;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.SplitPane;
@@ -11,6 +12,7 @@ import javafx.scene.control.TreeView;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 import org.kordamp.ikonli.javafx.FontIcon;
+import pl.marcinchwedczuk.fx98.gui.Theme;
 import pl.marcinchwedczuk.fx98.gui.samples.ComponentCatalog;
 import pl.marcinchwedczuk.fx98.gui.samples.ComponentGroup;
 import pl.marcinchwedczuk.fx98.gui.samples.ComponentSample;
@@ -46,6 +48,12 @@ public class MainWindow {
     private Label previewPlaceholder;
 
     @FXML
+    private Label themeLabel;
+
+    @FXML
+    private Button themeSwitch;
+
+    @FXML
     private void initialize() {
         TreeItem<Object> root = new TreeItem<>("Components");
         for (ComponentGroup group : ComponentGroup.values()) {
@@ -63,6 +71,20 @@ public class MainWindow {
 
         // Keep the tree width fixed when the window is resized.
         SplitPane.setResizableWithParent(componentTree, false);
+
+        showTheme();
+    }
+
+    @FXML
+    private void switchTheme() {
+        Theme.current().other().apply();
+        showTheme();
+    }
+
+    private void showTheme() {
+        Theme theme = Theme.current();
+        themeLabel.setText("Theme: " + theme.displayName());
+        themeSwitch.setText("Switch to " + theme.other().displayName());
     }
 
     private void showPreview(TreeItem<Object> item) {

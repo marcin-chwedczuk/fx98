@@ -1,7 +1,15 @@
 package pl.marcinchwedczuk.fx98.gui.mainwindow;
 
 import javafx.css.PseudoClass;
+import javafx.application.Application;
 import javafx.css.Styleable;
+import javafx.scene.control.Labeled;
+import javafx.scene.effect.DropShadow;
+import javafx.scene.image.WritableImage;
+import javafx.scene.text.Font;
+import java.util.ArrayList;
+import java.util.logging.Handler;
+import java.util.logging.LogRecord;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
@@ -34,6 +42,7 @@ import org.testfx.framework.junit5.ApplicationTest;
 import org.testfx.util.WaitForAsyncUtils;
 import pl.marcinchwedczuk.fx98.gui.App;
 import pl.marcinchwedczuk.fx98.gui.samples.ComponentCatalog;
+import pl.marcinchwedczuk.fx98.theme.Fx98Theme;
 import pl.marcinchwedczuk.fx98.gui.samples.ComponentGroup;
 import pl.marcinchwedczuk.fx98.gui.samples.ComponentSample;
 
@@ -60,6 +69,8 @@ public class MainWindowIT {
         // Installed before launch, so errors during start-up are caught too.
         previousHandler = Thread.getDefaultUncaughtExceptionHandler();
         Thread.setDefaultUncaughtExceptionHandler((thread, error) -> fxErrors.add(error));
+        // Tests start on Modena and never change the user's remembered theme.
+        System.setProperty("fx98.theme", "modena");
         ApplicationTest.launch(App.class);
     }
 
@@ -69,6 +80,93 @@ public class MainWindowIT {
         FxToolkit.cleanupStages();
         Thread.setDefaultUncaughtExceptionHandler(previousHandler);
         assertThat(fxErrors).as("exceptions on the FX thread").isEmpty();
+    }
+
+    @Test
+    public void fx98_theme_draws_push_buttons_like_windows_2000() {
+        robot.clickOn("Switch to fx98");
+        WaitForAsyncUtils.waitForFxEvents();
+        assertThat(Application.getUserAgentStylesheet()).endsWith("fx98.css");
+        assertThat(robot.lookup("Switch to Modena").tryQuery()).isPresent();
+
+        select(tree(), sampleItem(ComponentGroup.BUTTONS, "Button"));
+
+        Region normal = (Region) tileContent("Normal");
+        assertThat(fillColors(normal)).containsExactly("0x404040ff", "0xffffffff", "0x808080ff", "0xd4d0c8ff", "0xd4d0c8ff");
+        assertThat(normal.getHeight()).as("standard push button height").isEqualTo(23);
+        if (Font.getFamilies().contains("Tahoma")) {
+            assertThat(((Labeled) normal).getFont().getFamily()).isEqualTo("Tahoma");
+        }
+
+        assertThat(fillColors((Region) tileContent("Default")).get(0)).as("black frame").isEqualTo("0x000000ff");
+        assertThat(fillColors((Region) tileContent("Focused (mouse, no cue)")).get(0))
+                .as("only the default button is framed").isEqualTo("0x404040ff");
+
+        Region pressed = (Region) tileContent("Pressed (mouse)");
+        assertThat(fillColors(pressed)).containsExactly("0x000000ff", "0x808080ff", "0xd4d0c8ff");
+        assertThat(pressed.lookup(".text").getLayoutX() - normal.lookup(".text").getLayoutX())
+                .as("text pushed in").isEqualTo(1);
+        assertThat(pressed.getHeight()).as("same size when pressed").isEqualTo(normal.getHeight());
+
+        Region focused = (Region) tileContent("Focused (keyboard)");
+        assertThat(focusRectColor(focused)).isEqualTo("0x000000ff");
+        // The focus rectangle's top edge (row 4) alternates black and face pixels.
+        WritableImage image = snapshot(focused);
+        List<String> row = new ArrayList<>();
+        for (int x = 6; x < 12; x++) {
+            row.add(image.getPixelReader().getColor(x, 4).toString());
+        }
+        assertThat(row).containsExactly("0x000000ff", "0xd4d0c8ff", "0x000000ff", "0xd4d0c8ff", "0x000000ff", "0xd4d0c8ff");
+        assertThat(focusRectColor((Region) tileContent("Focused (mouse, no cue)"))).isEqualTo("0x00000000");
+
+        Region disabled = (Region) tileContent("Disabled");
+        assertThat(disabled.lookup(".text").getEffect()).isInstanceOf(DropShadow.class);
+
+        robot.clickOn("Switch to Modena");
+        WaitForAsyncUtils.waitForFxEvents();
+        assertThat(fillColors((Region) tileContent("Normal")).get(0)).isNotEqualTo("0x404040ff");
+        assertThat(Application.getUserAgentStylesheet()).isNotEqualTo(Fx98Theme.stylesheet());
+    }
+
+    @Test
+    public void every_page_styles_cleanly_with_the_fx98_theme() {
+        java.util.logging.Logger cssLogger = java.util.logging.Logger.getLogger("javafx.css");
+        List<String> warnings = new CopyOnWriteArrayList<>();
+        Handler handler = new Handler() {
+            @Override public void publish(LogRecord record) {
+                warnings.add(record.getLevel() + ": " + record.getMessage());
+            }
+            @Override public void flush() { }
+            @Override public void close() { }
+        };
+        cssLogger.addHandler(handler);
+        try {
+            robot.clickOn("Switch to fx98");
+            for (ComponentGroup group : ComponentGroup.values()) {
+                for (var sample : ComponentCatalog.samplesOf(group)) {
+                    select(tree(), sampleItem(group, sample.name()));
+                    WaitForAsyncUtils.waitForFxEvents();
+                }
+            }
+            robot.clickOn("Switch to Modena");
+        } finally {
+            cssLogger.removeHandler(handler);
+        }
+        assertThat(warnings).as("CSS warnings").isEmpty();
+    }
+
+    private WritableImage snapshot(Node node) {
+        WritableImage[] image = new WritableImage[1];
+        robot.interact(() -> image[0] = node.snapshot(null, null));
+        return image[0];
+    }
+
+    private static List<String> fillColors(Region region) {
+        return region.getBackground().getFills().stream().map(fill -> fill.getFill().toString()).toList();
+    }
+
+    private static String focusRectColor(Region region) {
+        return region.getBorder().getStrokes().get(0).getTopStroke().toString();
     }
 
     @Test

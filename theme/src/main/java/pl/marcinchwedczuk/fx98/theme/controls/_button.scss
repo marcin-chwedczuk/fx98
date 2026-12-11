@@ -1,0 +1,48 @@
+// Push buttons (.button), as Windows 2000/Me draws them:
+//
+// - normal: raised 2px bevel, no hover look;
+// - default: a 1px black frame around the bevel. Windows moves the frame to
+//   whichever button has focus (the one Enter presses there). In JavaFX Enter
+//   always presses the default button, so only that one is framed;
+// - pressed: black frame, flat grey line, content moved 1px down and right;
+// - keyboard focus: a dotted rectangle inside the bevel. It is hidden until
+//   the keyboard is used (:focus-visible), like Windows' hidden focus cues;
+// - disabled: embossed grey text.
+
+.button {
+    @include bevel-button;
+    @include focus-rect($button-focus-inset);
+    -fx-padding: 0 $button-padding-x $text-line-correction;
+    // One-line buttons are 23px high even when Tahoma is missing.
+    -fx-min-height: $button-height;
+    -fx-text-fill: c(button-text);
+    -fx-alignment: center;
+
+    &:default {
+        @include bevel-button(c(window-frame));
+    }
+
+    &:focus-visible {
+        @include focus-rect-shown;
+    }
+
+    // The padding moves all content (text, graphic, mnemonic underline)
+    // 1px down and right without changing the button's size.
+    &:armed {
+        @include bevel-button-pushed;
+        -fx-padding: 1px ($button-padding-x - 1px) ($text-line-correction - 1px) ($button-padding-x + 1px);
+    }
+
+    &:disabled {
+        -fx-text-fill: c(gray-text);
+
+        > .text {
+            @include embossed;
+        }
+
+        > .ikonli-font-icon {
+            -fx-icon-color: c(gray-text);
+            @include embossed;
+        }
+    }
+}

@@ -1,0 +1,23 @@
+// Sizes of the classic look, in pixels at 96 DPI (JavaFX scales px on HiDPI
+// screens). JavaFX looked-up values can only hold colours, so sizes are
+// Sass variables.
+
+// UI font: Windows 2000/Me dialogs use Tahoma 8pt, which is 11px at 96 DPI.
+// JavaFX takes a single family; Tahoma ships with Windows and macOS.
+$font-family: "Tahoma";
+$font-size: 11px;
+
+// A 3D edge (bevel) is two 1px lines: an outer and an inner one.
+$edge: 2px;
+
+// Push buttons: 23px high in dialogs (14 dialog units), text centred.
+// The dotted focus rectangle sits 4px inside the button: 1px for the
+// default-button frame, 2px of bevel and a 1px gap.
+$button-height: 23px;
+$button-focus-inset: 4px;
+$button-padding-x: 6px;
+
+// JavaFX lays out an 11px Tahoma line as 14px high; Windows uses 13px. Text
+// boxes give the pixel back at the bottom (it is empty descent space), so a
+// one-line push button is 23px high: 5px insets above, 4px below.
+$text-line-correction: -1px;

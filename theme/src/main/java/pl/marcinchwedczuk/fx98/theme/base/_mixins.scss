@@ -1,0 +1,78 @@
+// Drawing helpers shared by the controls.
+//
+// Bevels are drawn with stacked background layers, never with borders: a
+// border adds to a Region's insets, a background doesn't, so a control keeps
+// its layout when its bevel changes (raised, pushed, framed).
+
+// Layers of a 3D edge, like Windows' DrawEdge: an outer and an inner 1px
+// line, each lit on the top and left and shadowed on the bottom and right.
+// The shadow lines run the full length (they own the bottom-left and
+// top-right corner pixels), as on Windows.
+//
+// $frame: an optional 1px solid line around the edge (the default-button frame).
+@mixin edge($outer-tl, $outer-br, $inner-tl, $inner-br, $face, $frame: null) {
+    $colors: ();
+    $insets: ();
+    $o: 0px;
+    @if $frame != null {
+        $colors: append($colors, $frame, comma);
+        $insets: append($insets, 0, comma);
+        $o: 1px;
+    }
+    $colors: join($colors, ($outer-br, $outer-tl, $inner-br, $inner-tl, $face), comma);
+    $insets: join($insets, (
+        $o,
+        unquote("#{$o} #{$o + 1px} #{$o + 1px} #{$o}"),
+        $o + 1px,
+        unquote("#{$o + 1px} #{$o + 2px} #{$o + 2px} #{$o + 1px}"),
+        $o + 2px
+    ), comma);
+    -fx-background-color: $colors;
+    -fx-background-insets: $insets;
+    -fx-background-radius: 0;
+}
+
+// Concentric 1px lines, outermost first, around a face.
+@mixin frames($lines, $face) {
+    $insets: ();
+    @for $i from 0 through length($lines) {
+        $insets: append($insets, $i * 1px, comma);
+    }
+    -fx-background-color: join($lines, ($face), comma);
+    -fx-background-insets: $insets;
+    -fx-background-radius: 0;
+}
+
+// A raised push button (DrawFrameControl DFCS_BUTTONPUSH): a white outer
+// highlight, a dark outer shadow and a grey inner shadow.
+@mixin bevel-button($frame: null) {
+    @include edge(c(button-highlight), c(button-dark-shadow), c(button-light), c(button-shadow),
+                  c(button-face), $frame);
+}
+
+// A push button held down: the black frame, a flat grey line and the face.
+@mixin bevel-button-pushed {
+    @include frames((c(window-frame), c(button-shadow)), c(button-face));
+}
+
+// The dotted focus rectangle. Every state of a control gets the same
+// (transparent) rectangle, so its insets never change; focus-rect-shown
+// only colours it.
+@mixin focus-rect($inset) {
+    -fx-border-color: transparent;
+    -fx-border-width: 1px;
+    -fx-border-insets: $inset;
+    // An inside stroke is drawn along pixel centres; phase 0.5 puts each 1px
+    // dash on a whole pixel, giving Windows' alternate-pixel dots.
+    -fx-border-style: segments(1px, 1px) phase 0.5;
+}
+
+@mixin focus-rect-shown {
+    -fx-border-color: c(button-text);
+}
+
+// Disabled text, embossed: grey text with a white copy 1px down and right.
+// Goes on the Text node (e.g. .button > .text), the colour on the control.
+@mixin embossed {
+    -fx-effect: dropshadow(one-pass-box, c(button-highlight), 0, 0, 1, 1);
+}

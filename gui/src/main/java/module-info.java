@@ -1,8 +1,10 @@
 module pl.marcinchwedczuk.fx98.gui {
     requires pl.marcinchwedczuk.fx98.domain;
+    requires pl.marcinchwedczuk.fx98.theme;
 
     requires javafx.controls;
     requires javafx.fxml;
+    requires java.prefs;
     requires org.kordamp.ikonli.javafx;
     requires org.kordamp.ikonli.fontawesome6;
 
