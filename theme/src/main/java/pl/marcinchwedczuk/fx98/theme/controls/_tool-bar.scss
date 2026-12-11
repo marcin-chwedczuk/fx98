@@ -32,7 +32,7 @@
 .tool-bar .split-menu-button > .arrow-button {
     @include flat;
     @include focus-rect(3px);
-    -fx-padding: 1px 2px (0px + $text-line-correction);   // 22px with the focus rectangle's 4px
+    -fx-padding: (1px + $text-line-correction) 2px 0;   // 22px with the focus rectangle's 4px
     -fx-min-height: 0;
 }
 
@@ -62,7 +62,7 @@
 .tool-bar .split-menu-button:armed > .label,
 .tool-bar .split-menu-button:showing > .arrow-button {
     @include bevel-thin-sunken;
-    -fx-padding: 2px 1px (-1px + $text-line-correction) 3px;
+    -fx-padding: (2px + $text-line-correction) 1px -1px 3px;
 }
 
 .tool-bar .split-menu-button:showing > .arrow-button {
@@ -71,7 +71,7 @@
 
 .tool-bar .toggle-button:selected {
     @include bevel-thin-sunken(dither(white, c(button-face)));
-    -fx-padding: 2px 1px (-1px + $text-line-correction) 3px;
+    -fx-padding: (2px + $text-line-correction) 1px -1px 3px;
 }
 
 .tool-bar .toggle-button:selected:hover,

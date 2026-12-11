@@ -28,7 +28,7 @@ $menu-gutter: 18px;
 
 .menu-item {
     @include flat;
-    -fx-padding: 2px 6px (2px + $text-line-correction) $menu-gutter;
+    -fx-padding: (2px + $text-line-correction) 6px 2px $menu-gutter;
     -fx-text-base-color: c(menu-text);
 
     // The check column takes no width: its mark is drawn back in the
@@ -127,7 +127,7 @@ $menu-gutter: 18px;
         -fx-min-height: 0;
 
         > .label {
-            -fx-padding: 2px 6px (2px + $text-line-correction);
+            -fx-padding: (2px + $text-line-correction) 6px 2px;
             -fx-text-fill: c(menu-text);
         }
 
@@ -156,7 +156,7 @@ $menu-gutter: 18px;
             @include bevel-thin-sunken;
 
             > .label {
-                -fx-padding: 3px 5px (1px + $text-line-correction) 7px;
+                -fx-padding: (3px + $text-line-correction) 5px 1px 7px;
             }
         }
 

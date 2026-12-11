@@ -4,7 +4,7 @@
 
 .color-picker {
     @include push-button;
-    -fx-padding: 0 4px $text-line-correction 6px;
+    -fx-padding: $text-line-correction 4px 0 6px;
 
     > .color-picker-label {
         -fx-padding: 0;
@@ -25,7 +25,7 @@
 
     &:showing {
         @include bevel-button-pushed;
-        -fx-padding: 1px 3px ($text-line-correction - 1px) 7px;
+        -fx-padding: (1px + $text-line-correction) 3px -1px 7px;
     }
 
     &:disabled > .arrow-button > .arrow {
@@ -53,7 +53,7 @@
         > .color-picker-label {
             @include bevel-button;
             @include focus-rect(3px);
-            -fx-padding: 0 1px $text-line-correction;
+            -fx-padding: $text-line-correction 1px 0;
         }
 
         &:focus-visible > .color-picker-label {
@@ -67,7 +67,7 @@
 
         &:armed > .color-picker-label {
             @include bevel-button-pushed;
-            -fx-padding: 1px 0 ($text-line-correction - 1px) 2px;
+            -fx-padding: (1px + $text-line-correction) 0 -1px 2px;
         }
 
         &:showing {

@@ -3,6 +3,7 @@
 // the labels inside it white by redefining it.
 .label {
     -fx-text-fill: -fx-text-base-color;
+    -fx-padding: $text-line-correction 0 0 0;     // 13px high, the text 1px up (see metrics)
 
     &:disabled {
         -fx-text-fill: c(gray-text);

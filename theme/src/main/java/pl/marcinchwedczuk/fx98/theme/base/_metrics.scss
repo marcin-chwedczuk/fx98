@@ -25,6 +25,8 @@ $field-padding-x: 2px;
 $combo-button-width: 16px;
 
 // JavaFX lays out an 11px Tahoma line as 14px high; Windows uses 13px. Text
-// boxes give the pixel back at the bottom (it is empty descent space), so a
-// one-line push button is 23px high: 5px insets above, 4px below.
+// boxes give the extra pixel back, so a one-line push button is 23px high.
+// Buttons, menus and labels take it from the top: their text sits 1px
+// higher, leaving room below it for the mnemonic underline, as in Windows.
+// Fields, lists and tables take it from the bottom.
 $text-line-correction: -1px;

@@ -11,14 +11,14 @@
 
 // Content offset of a pushed-in button: 1px down and right, same size.
 @mixin pushed-in-padding {
-    -fx-padding: 1px ($button-padding-x - 1px) ($text-line-correction - 1px) ($button-padding-x + 1px);
+    -fx-padding: (1px + $text-line-correction) ($button-padding-x - 1px) -1px ($button-padding-x + 1px);
 }
 
 // The look every push-like button shares (.button, .toggle-button, .menu-button).
 @mixin push-button {
     @include bevel-button;
     @include focus-rect($button-focus-inset);
-    -fx-padding: 0 $button-padding-x $text-line-correction;
+    -fx-padding: $text-line-correction $button-padding-x 0;
     // One-line buttons are 23px high even when Tahoma is missing.
     -fx-min-height: $button-height;
     -fx-text-fill: c(button-text);
