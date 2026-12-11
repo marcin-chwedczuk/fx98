@@ -1,7 +1,7 @@
 // Tab panes (Windows property sheets): raised tabs with clipped corners in
 // a row above a raised panel. The selected tab is 2px taller and joins the
 // panel by covering its top white line. A dotted focus rectangle surrounds
-// the selected tab's text while the tab pane has focus.
+// the selected tab's text while the tab pane has keyboard focus.
 //
 // Windows draws the selected tab 2px wider on each side, over both
 // neighbours. The skin fixes every tab's view order, so a tab is always
@@ -88,7 +88,7 @@
         }
     }
 
-    &:focused > .tab-header-area > .headers-region > .tab:selected > .tab-container > .focus-indicator {
+    &:focus-visible > .tab-header-area > .headers-region > .tab:selected > .tab-container > .focus-indicator {
         @include focus-rect-shown;
     }
 

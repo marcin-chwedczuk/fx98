@@ -252,6 +252,8 @@ public class MainWindowIT {
         robot.clickOn("Switch to fx98");
 
         select(tree(), sampleItem(ComponentGroup.MENUS, "MenuItem"));
+        Region menuContent = (Region) tileContent("Normal").lookup(".context-menu");
+        assertThat(menuContent.getHeight()).as("inline menu is not collapsed").isGreaterThan(40);
         Region item = (Region) tileContent("Normal").lookup(".menu-item");
         assertThat(item.getHeight()).as("menu item height").isEqualTo(17);
         Region highlighted = (Region) tileContent("Highlighted (hover)").lookupAll(".menu-item").stream()

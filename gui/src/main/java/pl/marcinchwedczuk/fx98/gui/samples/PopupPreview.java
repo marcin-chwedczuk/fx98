@@ -8,6 +8,7 @@ import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Control;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.skin.ContextMenuSkin;
+import javafx.scene.layout.Region;
 
 import java.util.List;
 import java.util.function.Consumer;
@@ -105,7 +106,13 @@ public final class PopupPreview {
         };
         customize.accept(menu);
         // Not installed with setSkin: that would put the node into the popup's own scene graph.
-        owner.getChildren().add(new ContextMenuSkin(menu).getNode());
+        Region content = (Region) new ContextMenuSkin(menu).getNode();
+        // A popup window sizes the content; inline, the Group must (it sizes managed nodes only).
+        content.setManaged(true);
+        // Without an owner window the content's computed max height is -1 (it is the
+        // screen's height), which would clamp it to 0.
+        content.setMaxHeight(Region.USE_PREF_SIZE);
+        owner.getChildren().add(content);
         return outer;
     }
 

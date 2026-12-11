@@ -50,8 +50,10 @@ $menu-gutter: 18px;
         -fx-padding: 0;
     }
 
-    // Accelerators and the submenu arrow, right-aligned after a gap.
-    > .right-container {
+    // Accelerators (a label of the item itself) and the submenu arrow,
+    // right-aligned after a gap.
+    > .right-container,
+    > .accelerator-text {
         -fx-padding: 0 0 0 16px;
     }
 

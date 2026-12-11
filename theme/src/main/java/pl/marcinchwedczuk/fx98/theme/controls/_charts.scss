@@ -1,0 +1,259 @@
+// Charts, after Excel 97: a grey plot area in a black frame with black
+// horizontal gridlines, black axes, flat series colours outlined in black,
+// a white legend in a black frame. Series take Excel's default fill colours
+// (bars, areas, pies, bubbles) and line colours (lines, markers).
+
+$chart-series: 8;
+
+@function chart-fill($i) { @return c(unquote("chart-fill-#{$i}")); }
+@function chart-line($i) { @return c(unquote("chart-line-#{$i}")); }
+
+.chart {
+    -fx-padding: 6px;
+}
+
+.chart-content {
+    -fx-padding: 8px;
+}
+
+.chart-title {
+    -fx-font-size: $font-size + 2px;
+    -fx-font-weight: bold;
+    -fx-text-fill: c(window-text);
+}
+
+.chart-plot-background {
+    -fx-background-color: c(window-frame), c(chart-plot);
+    -fx-background-insets: 0, 1px;
+}
+
+.chart-legend {
+    -fx-background-color: c(window-frame), c(window);
+    -fx-background-insets: 0, 1px;
+    -fx-padding: 4px 6px;
+}
+
+.chart-legend-item {
+    -fx-text-fill: c(window-text);
+}
+
+// Axes: black lines and ticks, Tahoma labels.
+.axis {
+    -fx-tick-label-fill: c(window-text);
+    -fx-tick-length: 5px;
+    -fx-minor-tick-length: 3px;
+}
+
+.axis:top    { -fx-border-color: transparent transparent c(window-frame) transparent; }
+.axis:right  { -fx-border-color: transparent transparent transparent c(window-frame); }
+.axis:bottom { -fx-border-color: c(window-frame) transparent transparent transparent; }
+.axis:left   { -fx-border-color: transparent c(window-frame) transparent transparent; }
+
+.axis:top > .axis-label,
+.axis:left > .axis-label {
+    -fx-padding: 0 0 4px 0;
+}
+
+.axis:bottom > .axis-label,
+.axis:right > .axis-label {
+    -fx-padding: 4px 0 0 0;
+}
+
+.axis-label {
+    -fx-text-fill: c(window-text);
+}
+
+.axis-tick-mark,
+.axis-minor-tick-mark {
+    -fx-fill: null;
+    -fx-stroke: c(window-frame);
+}
+
+// Gridlines: solid black, horizontal only by default (as in Excel).
+.chart-horizontal-grid-lines {
+    -fx-stroke: c(window-frame);
+    -fx-stroke-width: 1px;
+}
+
+.chart-vertical-grid-lines {
+    -fx-stroke: transparent;
+}
+
+.chart-alternative-column-fill,
+.chart-alternative-row-fill {
+    -fx-fill: null;
+    -fx-stroke: null;
+}
+
+.chart-vertical-zero-line,
+.chart-horizontal-zero-line {
+    -fx-stroke: c(window-frame);
+}
+
+// Markers (scatter and line charts): Excel's marker shapes, filled with the
+// series line colour and outlined in black.
+.chart-symbol,
+.chart-line-symbol {
+    -fx-background-color: c(window-frame), chart-line(1);
+    -fx-background-insets: 0, 1px;
+    -fx-background-radius: 0;
+    -fx-padding: 3.5px;
+}
+
+@for $i from 0 through $chart-series - 1 {
+    .default-color#{$i}.chart-symbol,
+    .default-color#{$i}.chart-line-symbol {
+        -fx-background-color: c(window-frame), chart-line($i + 1);
+    }
+}
+
+// Shapes cycle through square, diamond, triangle, x, circle, plus.
+.default-color1.chart-symbol,
+.default-color1.chart-line-symbol,
+.default-color7.chart-symbol,
+.default-color7.chart-line-symbol {
+    -fx-shape: "M4,0 L8,4 L4,8 L0,4 Z";
+    -fx-padding: 4px;
+}
+
+.default-color2.chart-symbol,
+.default-color2.chart-line-symbol {
+    -fx-shape: "M4,0 L8,7 L0,7 Z";
+    -fx-padding: 4px;
+}
+
+.default-color3.chart-symbol,
+.default-color3.chart-line-symbol {
+    -fx-shape: "M1,0 L4,3 L7,0 L8,1 L5,4 L8,7 L7,8 L4,5 L1,8 L0,7 L3,4 L0,1 Z";
+    -fx-background-insets: 0, 0;
+    -fx-padding: 4px;
+}
+
+.default-color4.chart-symbol,
+.default-color4.chart-line-symbol {
+    -fx-background-radius: 4px;
+}
+
+.default-color5.chart-symbol,
+.default-color5.chart-line-symbol {
+    -fx-shape: "M3,0 H5 V3 H8 V5 H5 V8 H3 V5 H0 V3 H3 Z";
+    -fx-background-insets: 0, 0;
+    -fx-padding: 4px;
+}
+
+// Lines: 2px, the series line colour.
+.chart-series-line {
+    -fx-stroke: chart-line(1);
+    -fx-stroke-width: 2px;
+    -fx-effect: null;
+}
+
+@for $i from 0 through $chart-series - 1 {
+    .default-color#{$i}.chart-series-line {
+        -fx-stroke: chart-line($i + 1);
+    }
+}
+
+// Areas: the series fill colour, outlined in black.
+.chart-series-area-line {
+    -fx-stroke: c(window-frame);
+    -fx-stroke-width: 1px;
+}
+
+.chart-series-area-fill {
+    -fx-stroke: null;
+    -fx-fill: chart-fill(1);
+}
+
+.chart-area-symbol {
+    -fx-background-color: c(window-frame), chart-fill(1);
+    -fx-background-insets: 0, 1px;
+    -fx-background-radius: 0;
+    -fx-padding: 3px;
+}
+
+@for $i from 0 through $chart-series - 1 {
+    .default-color#{$i}.chart-series-area-fill {
+        -fx-fill: chart-fill($i + 1);
+    }
+
+    .default-color#{$i}.chart-area-symbol {
+        -fx-background-color: c(window-frame), chart-fill($i + 1);
+    }
+}
+
+.area-legend-symbol {
+    -fx-padding: 4px;
+    -fx-background-radius: 0;
+    -fx-background-insets: 0, 1px;
+}
+
+// Bubbles: the series fill colour, outlined in black.
+.chart-bubble {
+    -fx-bubble-fill: chart-fill(1);
+    -fx-background-color: c(window-frame), -fx-bubble-fill;
+    -fx-background-insets: 0, 1px;
+}
+
+@for $i from 0 through $chart-series - 1 {
+    .default-color#{$i}.chart-bubble {
+        -fx-bubble-fill: chart-fill($i + 1);
+    }
+}
+
+.bubble-legend-symbol {
+    -fx-background-radius: 4px;
+    -fx-padding: 4px;
+}
+
+// Bars: the series fill colour, outlined in black.
+.chart-bar {
+    -fx-bar-fill: chart-fill(1);
+    -fx-background-color: c(window-frame), -fx-bar-fill;
+    -fx-background-insets: 0, 1px;
+}
+
+@for $i from 0 through $chart-series - 1 {
+    .default-color#{$i}.chart-bar {
+        -fx-bar-fill: chart-fill($i + 1);
+    }
+}
+
+.bar-legend-symbol {
+    -fx-padding: 4px;
+}
+
+// Pies: the series fill colours, outlined in black.
+.chart-pie {
+    -fx-pie-color: chart-fill(1);
+    -fx-background-color: -fx-pie-color;
+    -fx-background-insets: 0;
+    -fx-border-color: c(window-frame);
+    -fx-border-width: 1px;
+}
+
+@for $i from 0 through $chart-series - 1 {
+    .default-color#{$i}.chart-pie {
+        -fx-pie-color: chart-fill($i + 1);
+    }
+}
+
+.negative.chart-pie {
+    -fx-pie-color: transparent;
+    -fx-background-color: c(window);
+}
+
+.chart-pie-label {
+    -fx-padding: 3px;
+    -fx-fill: c(window-text);
+}
+
+.chart-pie-label-line {
+    -fx-stroke: c(window-frame);
+}
+
+.pie-legend-symbol.chart-pie {
+    -fx-background-radius: 0;
+    -fx-padding: 4px;
+    -fx-border-color: c(window-frame);
+}

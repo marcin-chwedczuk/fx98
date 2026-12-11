@@ -49,7 +49,27 @@ $palette: (
 
     // Tooltips.
     info-background:     #ffffe1,   // COLOR_INFOBK
-    info-text:           #000000    // COLOR_INFOTEXT
+    info-text:           #000000,   // COLOR_INFOTEXT
+
+    // Charts, after Excel 97's defaults: series fills (bars, areas, pies),
+    // series lines (lines, markers) and the grey plot area.
+    chart-fill-1:        #9999ff,
+    chart-fill-2:        #993366,
+    chart-fill-3:        #ffffcc,
+    chart-fill-4:        #ccffff,
+    chart-fill-5:        #660066,
+    chart-fill-6:        #ff8080,
+    chart-fill-7:        #0066cc,
+    chart-fill-8:        #ccccff,
+    chart-line-1:        #000080,
+    chart-line-2:        #ff00ff,
+    chart-line-3:        #ffff00,
+    chart-line-4:        #00ffff,
+    chart-line-5:        #800080,
+    chart-line-6:        #800000,
+    chart-line-7:        #008080,
+    chart-line-8:        #0000ff,
+    chart-plot:          #c0c0c0
 );
 
 // The looked-up colour for a palette entry, e.g. c(button-face) is -fx98-button-face.
