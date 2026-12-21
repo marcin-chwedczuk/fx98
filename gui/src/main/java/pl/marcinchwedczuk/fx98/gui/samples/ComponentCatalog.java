@@ -68,6 +68,13 @@ import java.util.List;
 public final class ComponentCatalog {
     private ComponentCatalog() { }
 
+    /** How many samples there are in all groups. */
+    public static int count() {
+        int count = 0;
+        for (ComponentGroup group : ComponentGroup.values()) count += samplesOf(group).size();
+        return count;
+    }
+
     public static List<ComponentSample> samplesOf(ComponentGroup group) {
         return switch (group) {
             case BUTTONS -> List.of(

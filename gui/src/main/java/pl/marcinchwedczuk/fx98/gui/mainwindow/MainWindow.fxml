@@ -7,6 +7,8 @@
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.StackPane?>
+<?import pl.marcinchwedczuk.fx98.controls.StatusBar?>
+<?import pl.marcinchwedczuk.fx98.controls.StatusBarPane?>
 <BorderPane prefWidth="900" prefHeight="600"
             styleClass="mainWindow" stylesheets="@MainWindow.css"
             xmlns="http://javafx.com/javafx/" xmlns:fx="http://javafx.com/fxml/"
@@ -33,4 +35,12 @@
             </items>
         </SplitPane>
     </center>
+    <bottom>
+        <StatusBar fx:id="statusBar">
+            <panes>
+                <StatusBarPane fx:id="selectionPane" grow="true" />
+                <StatusBarPane fx:id="countPane" prefWidth="110" />
+            </panes>
+        </StatusBar>
+    </bottom>
 </BorderPane>

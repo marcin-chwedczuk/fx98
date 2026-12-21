@@ -431,6 +431,7 @@ public class MainWindowIT {
         ComboBox<?> combo = (ComboBox<?>) tileContent("Non-editable and editable").lookup(".combo-box");
         Region comboArrow = (Region) combo.lookup(".arrow-button");
         double comboUpTop = comboArrow.getPadding().getTop();
+        scrollIntoView(combo);
         try {
             robot.moveTo(combo).press(MouseButton.PRIMARY);
             WaitForAsyncUtils.waitForFxEvents();
@@ -827,6 +828,35 @@ public class MainWindowIT {
         assertThat(robot.lookup("Result: Cancel").tryQuery()).isPresent();
 
         robot.clickOn("Switch to Modena");
+    }
+
+    @Test
+    public void the_browser_wears_the_fx98_frame_and_keeps_its_page_across_theme_switches() {
+        // (TestFX's own first stage is undecorated, so the Modena check comes last.)
+        select(tree(), sampleItem(ComponentGroup.WINDOWS, "StatusBar"));
+        robot.clickOn("Switch to fx98");
+        WaitForAsyncUtils.waitForFxEvents();
+        Stage stage = browserStage();
+        assertThat(stage.getStyle()).isEqualTo(StageStyle.UNDECORATED);
+        WindowFrame frame = (WindowFrame) stage.getScene().getRoot();
+        assertThat(frame.getTitle()).isEqualTo("fx98 Component Browser");
+        assertThat(tree().getSelectionModel().getSelectedItem().getValue().toString()).isEqualTo("StatusBar");
+        assertThat(robot.lookup(".status-bar-pane").queryAll()).anySatisfy(pane ->
+                assertThat(((Labeled) pane).getText()).isEqualTo("StatusBar (Windows & MDI)"));
+
+        robot.clickOn("Switch to Modena");
+        WaitForAsyncUtils.waitForFxEvents();
+        assertThat(browserStage().getStyle()).isEqualTo(StageStyle.DECORATED);
+        assertThat(tree().getSelectionModel().getSelectedItem().getValue().toString()).isEqualTo("StatusBar");
+    }
+
+    /** The one showing browser window (switching themes replaces it). */
+    private Stage browserStage() {
+        List<Stage> stages = robot.listTargetWindows().stream()
+                .filter(w -> w instanceof Stage s && s.isShowing() && "fx98 Component Browser".equals(s.getTitle()))
+                .map(Stage.class::cast).toList();
+        assertThat(stages).hasSize(1);
+        return stages.get(0);
     }
 
     @Test
