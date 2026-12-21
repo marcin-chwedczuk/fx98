@@ -8,6 +8,7 @@ import org.kordamp.ikonli.javafx.FontIcon;
 import pl.marcinchwedczuk.fx98.gui.samples.ComponentSample;
 import pl.marcinchwedczuk.fx98.gui.samples.ForcedState;
 import pl.marcinchwedczuk.fx98.gui.samples.SamplePage;
+import pl.marcinchwedczuk.fx98.gui.samples.MnemonicPreview;
 
 import static pl.marcinchwedczuk.fx98.gui.samples.ForcedState.disabled;
 import static pl.marcinchwedczuk.fx98.gui.samples.ForcedState.focused;
@@ -35,6 +36,13 @@ public class TitledPaneSample implements ComponentSample {
                 .tile("Not collapsible (group box)", notCollapsible(pane(true)))
                 .tile("Disabled", disabled(pane(true)));
 
+        page.states("Mnemonics (Alt held)")
+                .tile("Mnemonic", mnemonic(pane("_Startup and Recovery", true)))
+                .tile("Collapsed, mnemonic", mnemonic(pane("_Virtual Memory", false)))
+                .tile("Focused, mnemonic", mnemonic(focused(pane("_Performance", false))))
+                .tile("Group box, mnemonic", mnemonic(notCollapsible(pane("_Write debugging information", true))))
+                .tile("Disabled, mnemonic", mnemonic(disabled(pane("_Hardware Profiles", true))));
+
         TitledPane withIcon = pane(true);
         withIcon.setGraphic(new FontIcon(FontAwesomeSolid.COGS));
         page.variants()
@@ -49,11 +57,19 @@ public class TitledPaneSample implements ComponentSample {
     }
 
     private static TitledPane pane(boolean expanded) {
-        TitledPane pane = new TitledPane("Startup and Recovery", new Label("System startup\nDefault operating system"));
+        return pane("Startup and Recovery", expanded);
+    }
+
+    private static TitledPane pane(String title, boolean expanded) {
+        TitledPane pane = new TitledPane(title, new Label("System startup\nDefault operating system"));
         pane.setAnimated(false);
         pane.setExpanded(expanded);
         pane.setPrefWidth(220);
         return pane;
+    }
+
+    private static Node mnemonic(TitledPane pane) {
+        return MnemonicPreview.showingMnemonics(pane);
     }
 
     private static TitledPane notCollapsible(TitledPane pane) {

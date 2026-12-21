@@ -9,11 +9,11 @@ import javafx.scene.layout.HBox;
 import org.kordamp.ikonli.fontawesome6.FontAwesomeSolid;
 import org.kordamp.ikonli.javafx.FontIcon;
 import pl.marcinchwedczuk.fx98.gui.samples.ComponentSample;
+import pl.marcinchwedczuk.fx98.gui.samples.MnemonicPreview;
 import pl.marcinchwedczuk.fx98.gui.samples.SampleControls;
 import pl.marcinchwedczuk.fx98.gui.samples.SamplePage;
 
 import static pl.marcinchwedczuk.fx98.gui.samples.ForcedState.disabled;
-import static pl.marcinchwedczuk.fx98.gui.samples.ForcedState.showingMnemonics;
 
 public class LabelSample implements ComponentSample {
     @Override
@@ -25,8 +25,8 @@ public class LabelSample implements ComponentSample {
     public Node createPreview() {
         SamplePage page = new SamplePage(name(), Label.class)
                 .note("Windows 2000 draws disabled text embossed: grey text with a white copy "
-                        + "one pixel down and to the right. JavaFX never underlines mnemonics on macOS, "
-                        + "so there the mnemonic tiles look like plain text. The static mnemonic labels "
+                        + "one pixel down and to the right. JavaFX never underlines mnemonics on macOS: "
+                        + "there the \"shown\" tiles draw the underline themselves. The static mnemonic labels "
                         + "have no labelFor target: a target would register Alt+key for the whole window.");
 
         page.states()
@@ -58,10 +58,7 @@ public class LabelSample implements ComponentSample {
         field.setPrefColumnCount(8);
         Label label = new Label("_Name:");
         label.setMnemonicParsing(true);
-        if (shown) {
-            showingMnemonics(label);
-        }
-        return new HBox(6, label, field);
+        return new HBox(6, shown ? MnemonicPreview.showingMnemonics(label) : label, field);
     }
 
     private static Node liveMnemonic() {

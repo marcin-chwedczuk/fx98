@@ -7,6 +7,7 @@ import javafx.scene.control.ToggleGroup;
 import javafx.scene.layout.VBox;
 import pl.marcinchwedczuk.fx98.gui.samples.ComponentSample;
 import pl.marcinchwedczuk.fx98.gui.samples.SamplePage;
+import pl.marcinchwedczuk.fx98.gui.samples.MnemonicPreview;
 
 import static pl.marcinchwedczuk.fx98.gui.samples.ForcedState.disabled;
 import static pl.marcinchwedczuk.fx98.gui.samples.ForcedState.focused;
@@ -34,6 +35,14 @@ public class RadioButtonSample implements ComponentSample {
                 .tile("Disabled", disabled(radio(false)))
                 .tile("Disabled selected", disabled(radio(true)));
 
+        page.states("Mnemonics (Alt held)")
+                .tile("Mnemonic", mnemonic(radio("_Small", false)))
+                .tile("Selected, mnemonic", mnemonic(radio("_Medium", true)))
+                .tile("Mnemonic inside the text", mnemonic(radio("Extra _large", false)))
+                .tile("Focused, mnemonic", mnemonic(focused(radio("_Restart the computer?", true))))
+                .tile("Pressed, mnemonic", mnemonic(pressed(radio("_Shut down", false))))
+                .tile("Disabled, mnemonic", mnemonic(disabled(radio("Stand _by", false))));
+
         RadioButton wrapped = new RadioButton("An option with a long label that wraps to the next line");
         wrapped.setWrapText(true);
         wrapped.setMaxWidth(160);
@@ -52,6 +61,16 @@ public class RadioButtonSample implements ComponentSample {
         RadioButton radio = new RadioButton("Option");
         radio.setSelected(selected);
         return radio;
+    }
+
+    private static RadioButton radio(String text, boolean selected) {
+        RadioButton radio = new RadioButton(text);
+        radio.setSelected(selected);
+        return radio;
+    }
+
+    private static Node mnemonic(RadioButton radio) {
+        return MnemonicPreview.showingMnemonics(radio);
     }
 
     private static RadioButton rightToLeft(RadioButton radio) {

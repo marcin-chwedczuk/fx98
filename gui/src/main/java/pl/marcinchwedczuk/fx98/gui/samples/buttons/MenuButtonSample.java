@@ -9,6 +9,7 @@ import org.kordamp.ikonli.fontawesome6.FontAwesomeSolid;
 import org.kordamp.ikonli.javafx.FontIcon;
 import pl.marcinchwedczuk.fx98.gui.samples.ComponentSample;
 import pl.marcinchwedczuk.fx98.gui.samples.SamplePage;
+import pl.marcinchwedczuk.fx98.gui.samples.MnemonicPreview;
 
 import static pl.marcinchwedczuk.fx98.gui.samples.ForcedState.disabled;
 import static pl.marcinchwedczuk.fx98.gui.samples.ForcedState.focused;
@@ -32,6 +33,13 @@ public class MenuButtonSample implements ComponentSample {
                 .tile("Showing + focused", focused(showing(menuButton())))
                 .tile("Focused", focused(menuButton()))
                 .tile("Disabled", disabled(menuButton()));
+
+        page.states("Mnemonics (Alt held)")
+                .tile("Mnemonic", mnemonic(withItems(new MenuButton("_Tools"))))
+                .tile("Mnemonic inside the text", mnemonic(withItems(new MenuButton("Send _to"))))
+                .tile("Focused, mnemonic", mnemonic(focused(withItems(new MenuButton("_View")))))
+                .tile("Disabled, mnemonic", mnemonic(disabled(withItems(new MenuButton("_Format")))))
+                .tile("Icon and mnemonic", mnemonic(withItems(new MenuButton("_Settings", new FontIcon(FontAwesomeSolid.COG)))));
 
         page.variants()
                 .tile("With icon", withIcon())
@@ -63,6 +71,10 @@ public class MenuButtonSample implements ComponentSample {
     private static MenuButton rightToLeft(MenuButton button) {
         button.setNodeOrientation(NodeOrientation.RIGHT_TO_LEFT);
         return button;
+    }
+
+    private static Node mnemonic(MenuButton button) {
+        return MnemonicPreview.showingMnemonics(button);
     }
 
     private static MenuButton withItems(MenuButton button) {

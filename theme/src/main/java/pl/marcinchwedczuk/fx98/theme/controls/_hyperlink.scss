@@ -11,11 +11,26 @@
         -fx-text-fill: c(visited-link);
     }
 
+    // The mnemonic underline is drawn in the text's colour.
+    &:show-mnemonics > .mnemonic-underline {
+        -fx-stroke: c(link);
+    }
+
+    &:visited:show-mnemonics > .mnemonic-underline {
+        -fx-stroke: c(visited-link);
+    }
+
     &:focus-visible {
         @include focus-rect-shown;
     }
 
     &:disabled {
         -fx-text-fill: c(gray-text);
+    }
+
+    // Disabled links are grey, not embossed.
+    &:disabled:show-mnemonics > .mnemonic-underline {
+        -fx-stroke: c(gray-text);
+        -fx-effect: null;
     }
 }

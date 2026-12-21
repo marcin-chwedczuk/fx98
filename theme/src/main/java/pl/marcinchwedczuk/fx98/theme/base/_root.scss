@@ -51,6 +51,8 @@
     -fx-stroke: c(button-text);
 }
 
+// Part of the disabled text: grey and embossed like it.
 :disabled:show-mnemonics > .mnemonic-underline {
     -fx-stroke: c(gray-text);
+    @include embossed;
 }

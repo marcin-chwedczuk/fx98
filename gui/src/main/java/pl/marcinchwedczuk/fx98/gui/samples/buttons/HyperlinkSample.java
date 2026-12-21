@@ -8,6 +8,7 @@ import org.kordamp.ikonli.fontawesome6.FontAwesomeSolid;
 import org.kordamp.ikonli.javafx.FontIcon;
 import pl.marcinchwedczuk.fx98.gui.samples.ComponentSample;
 import pl.marcinchwedczuk.fx98.gui.samples.SamplePage;
+import pl.marcinchwedczuk.fx98.gui.samples.MnemonicPreview;
 
 import static pl.marcinchwedczuk.fx98.gui.samples.ForcedState.disabled;
 import static pl.marcinchwedczuk.fx98.gui.samples.ForcedState.focused;
@@ -35,6 +36,12 @@ public class HyperlinkSample implements ComponentSample {
                 .tile("Focused visited", focused(link(true)))
                 .tile("Disabled", disabled(link(false)));
 
+        page.states("Mnemonics (Alt held)")
+                .tile("Mnemonic", mnemonic(new Hyperlink("_Control Panel")))
+                .tile("Mnemonic inside the text", mnemonic(new Hyperlink("Release _notes")))
+                .tile("Focused, mnemonic", mnemonic(focused(new Hyperlink("_Help topics"))))
+                .tile("Disabled, mnemonic", mnemonic(disabled(new Hyperlink("_Details"))));
+
         page.variants()
                 .tile("With icon", new Hyperlink("Help topics", new FontIcon(FontAwesomeSolid.QUESTION_CIRCLE)));
 
@@ -48,6 +55,10 @@ public class HyperlinkSample implements ComponentSample {
         Hyperlink link = new Hyperlink("Hyperlink");
         link.setVisited(visited);
         return link;
+    }
+
+    private static Node mnemonic(Hyperlink link) {
+        return MnemonicPreview.showingMnemonics(link);
     }
 
     private static Node linksInText() {

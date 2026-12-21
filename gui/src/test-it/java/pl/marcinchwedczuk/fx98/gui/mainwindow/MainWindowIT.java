@@ -294,6 +294,27 @@ public class MainWindowIT {
         assertThat(lineBounds.getHeight()).as("1px thick").isEqualTo(1);
         assertThat(((javafx.scene.shape.Shape) underline).getStroke().toString()).isEqualTo("0x000000ff");
 
+        // Every control with text can show one: it is a child of the labeled
+        // that draws the text, shown with the theme's colours.
+        Object[][] controls = {
+            {ComponentGroup.BUTTONS, "CheckBox", "0x000000ff"},
+            {ComponentGroup.BUTTONS, "RadioButton", "0x000000ff"},
+            {ComponentGroup.BUTTONS, "ToggleButton", "0x000000ff"},
+            {ComponentGroup.BUTTONS, "Hyperlink", "0x0000ffff"},
+            {ComponentGroup.BUTTONS, "MenuButton", "0x000000ff"},
+            {ComponentGroup.BUTTONS, "SplitMenuButton", "0x000000ff"},
+            {ComponentGroup.CONTAINERS_AND_SCROLLING, "TitledPane", "0x000000ff"},
+        };
+        for (Object[] page : controls) {
+            select(tree(), sampleItem((ComponentGroup) page[0], (String) page[1]));
+            Node line = tileContent("Mnemonic").lookup(".mnemonic-underline");
+            assertThat(line).as(page[1] + " underline").isNotNull();
+            assertThat(((javafx.scene.shape.Shape) line).getStroke().toString()).as(page[1] + " underline colour").isEqualTo(page[2]);
+            assertThat(line.localToScene(line.getBoundsInLocal()).getHeight()).as(page[1] + " 1px thick").isEqualTo(1);
+            Node disabled = tileContent("Disabled, mnemonic").lookup(".mnemonic-underline");
+            assertThat(((javafx.scene.shape.Shape) disabled).getStroke().toString()).as(page[1] + " disabled colour").isEqualTo("0x808080ff");
+        }
+
         robot.clickOn("Switch to Modena");
     }
 

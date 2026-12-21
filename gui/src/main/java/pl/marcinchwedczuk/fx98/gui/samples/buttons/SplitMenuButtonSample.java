@@ -14,6 +14,7 @@ import pl.marcinchwedczuk.fx98.gui.samples.SamplePage;
 
 import java.util.List;
 import java.util.function.Consumer;
+import pl.marcinchwedczuk.fx98.gui.samples.MnemonicPreview;
 
 import static pl.marcinchwedczuk.fx98.gui.samples.ForcedState.disabled;
 import static pl.marcinchwedczuk.fx98.gui.samples.ForcedState.focused;
@@ -42,6 +43,12 @@ public class SplitMenuButtonSample implements ComponentSample {
                 .tile("Focused", focused(splitButton()))
                 .tile("Disabled", disabled(splitButton()));
 
+        page.states("Mnemonics (Alt held)")
+                .tile("Mnemonic", mnemonic(splitButton("_Save")))
+                .tile("Mnemonic inside the text", mnemonic(splitButton("Save _As...")))
+                .tile("Focused, mnemonic", mnemonic(focused(splitButton("_Print"))))
+                .tile("Disabled, mnemonic", mnemonic(disabled(splitButton("_Send"))));
+
         SplitMenuButton withIcon = splitButton();
         withIcon.setText("Back");
         withIcon.setGraphic(new FontIcon(FontAwesomeSolid.ARROW_LEFT));
@@ -55,10 +62,18 @@ public class SplitMenuButtonSample implements ComponentSample {
     }
 
     private static SplitMenuButton splitButton() {
+        return splitButton("Save");
+    }
+
+    private static SplitMenuButton splitButton(String text) {
         SplitMenuButton button = new SplitMenuButton();
-        button.setText("Save");
+        button.setText(text);
         button.getItems().setAll(SampleMenuItems.create());
         return button;
+    }
+
+    private static Node mnemonic(SplitMenuButton button) {
+        return MnemonicPreview.showingMnemonics(button);
     }
 
     /**

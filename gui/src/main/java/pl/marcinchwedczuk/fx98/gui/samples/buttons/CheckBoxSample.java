@@ -7,6 +7,7 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
 import pl.marcinchwedczuk.fx98.gui.samples.ComponentSample;
 import pl.marcinchwedczuk.fx98.gui.samples.SamplePage;
+import pl.marcinchwedczuk.fx98.gui.samples.MnemonicPreview;
 
 import static pl.marcinchwedczuk.fx98.gui.samples.ForcedState.disabled;
 import static pl.marcinchwedczuk.fx98.gui.samples.ForcedState.focused;
@@ -39,6 +40,14 @@ public class CheckBoxSample implements ComponentSample {
                 .tile("Disabled checked", disabled(check(Check.CHECKED)))
                 .tile("Disabled indeterminate", disabled(check(Check.INDETERMINATE)));
 
+        page.states("Mnemonics (Alt held)")
+                .tile("Mnemonic", mnemonic(check("_Read-only", false)))
+                .tile("Mnemonic inside the text", mnemonic(check("Show _hidden files", true)))
+                .tile("Focused, mnemonic", mnemonic(focused(check("_Word wrap", true))))
+                .tile("Pressed, mnemonic", mnemonic(pressed(check("_Archive", false))))
+                .tile("Disabled, mnemonic", mnemonic(disabled(check("_Compress", false))))
+                .tile("Disabled checked, mnemonic", mnemonic(disabled(check("_Encrypt", true))));
+
         CheckBox wrapped = new CheckBox("A check box with a long label that wraps to the next line");
         wrapped.setWrapText(true);
         wrapped.setMaxWidth(160);
@@ -60,6 +69,16 @@ public class CheckBoxSample implements ComponentSample {
         check.setSelected(state == Check.CHECKED);
         check.setIndeterminate(state == Check.INDETERMINATE);
         return check;
+    }
+
+    private static CheckBox check(String text, boolean selected) {
+        CheckBox check = new CheckBox(text);
+        check.setSelected(selected);
+        return check;
+    }
+
+    private static Node mnemonic(CheckBox check) {
+        return MnemonicPreview.showingMnemonics(check);
     }
 
     private static CheckBox unlabeled() {

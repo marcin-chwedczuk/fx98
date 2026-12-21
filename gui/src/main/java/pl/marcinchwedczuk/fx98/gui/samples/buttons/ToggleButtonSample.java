@@ -8,6 +8,7 @@ import org.kordamp.ikonli.fontawesome6.FontAwesomeSolid;
 import org.kordamp.ikonli.javafx.FontIcon;
 import pl.marcinchwedczuk.fx98.gui.samples.ComponentSample;
 import pl.marcinchwedczuk.fx98.gui.samples.SamplePage;
+import pl.marcinchwedczuk.fx98.gui.samples.MnemonicPreview;
 
 import static pl.marcinchwedczuk.fx98.gui.samples.ForcedState.disabled;
 import static pl.marcinchwedczuk.fx98.gui.samples.ForcedState.focused;
@@ -36,6 +37,14 @@ public class ToggleButtonSample implements ComponentSample {
                 .tile("Disabled", disabled(toggle(false)))
                 .tile("Disabled selected", disabled(toggle(true)));
 
+        page.states("Mnemonics (Alt held)")
+                .tile("Mnemonic", mnemonic(toggle("_Bold", false)))
+                .tile("Selected, mnemonic", mnemonic(toggle("_Italic", true)))
+                .tile("Focused, mnemonic", mnemonic(focused(toggle("_Underline", false))))
+                .tile("Pressed, mnemonic", mnemonic(pressed(toggle("_Wrap", false))))
+                .tile("Disabled, mnemonic", mnemonic(disabled(toggle("_Strike", false))))
+                .tile("Icon and mnemonic", mnemonic(new ToggleButton("_Bold", new FontIcon(FontAwesomeSolid.BOLD))));
+
         page.variants()
                 .tile("With icon", new ToggleButton("Bold", new FontIcon(FontAwesomeSolid.BOLD)))
                 .tile("Icon only, selected", iconToggle(FontAwesomeSolid.ITALIC, true));
@@ -54,6 +63,16 @@ public class ToggleButtonSample implements ComponentSample {
         ToggleButton toggle = new ToggleButton("Toggle");
         toggle.setSelected(selected);
         return toggle;
+    }
+
+    private static ToggleButton toggle(String text, boolean selected) {
+        ToggleButton toggle = new ToggleButton(text);
+        toggle.setSelected(selected);
+        return toggle;
+    }
+
+    private static Node mnemonic(ToggleButton toggle) {
+        return MnemonicPreview.showingMnemonics(toggle);
     }
 
     private static ToggleButton iconToggle(FontAwesomeSolid icon, boolean selected) {
