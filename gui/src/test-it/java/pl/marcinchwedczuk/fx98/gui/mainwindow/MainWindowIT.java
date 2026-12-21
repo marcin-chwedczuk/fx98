@@ -233,20 +233,25 @@ public class MainWindowIT {
         Region focusedRow = selectedCell(tileContent("Selection, list focused"), ".list-cell");
         assertThat(fillColors(focusedRow)).as("highlighted with focus").containsExactly("0x0a246aff");
         assertThat(((Labeled) focusedRow).getTextFill().toString()).isEqualTo("0xffffffff");
-        assertThat(focusedRow.getHeight()).as("row height").isEqualTo(15);
+        assertThat(focusedRow.getHeight()).as("list box row: the text height").isEqualTo(13);
         Region unfocusedRow = selectedCell(tileContent("Selection, list not focused"), ".list-cell");
         assertThat(fillColors(unfocusedRow)).as("grey without focus").containsExactly("0xd4d0c8ff");
 
         select(tree(), sampleItem(ComponentGroup.LISTS_TREES_AND_TABLES, "TreeView"));
         Region box = (Region) robot.lookup(".tree-disclosure-node > .arrow").match(MainWindowIT::isInsidePreview).query();
         assertThat(List.of(box.getWidth(), box.getHeight())).as("expand box").containsExactly(9.0, 9.0);
+        Region treeRow = (Region) box.getParent().getParent();
+        assertThat(treeRow.getHeight()).as("tree row").isEqualTo(16);
+        Bounds rowBounds = treeRow.localToScene(treeRow.getLayoutBounds());
+        assertThat(box.localToScene(box.getLayoutBounds()).getMinX() - rowBounds.getMinX()).as("expand box x").isEqualTo(5);
+        assertThat(box.localToScene(box.getLayoutBounds()).getMinY() - rowBounds.getMinY()).as("expand box y").isEqualTo(4);
 
         select(tree(), sampleItem(ComponentGroup.LISTS_TREES_AND_TABLES, "TableView"));
         Region header = (Region) firstColumnHeader(tileContent("Selection, table focused"));
         assertThat(header.getHeight()).as("header height").isEqualTo(17);
         Region tableRow = selectedCell(tileContent("Selection, table focused"), ".table-row-cell");
         assertThat(fillColors(tableRow)).containsExactly("0x0a246aff");
-        assertThat(tableRow.getHeight()).isEqualTo(16);
+        assertThat(tableRow.getHeight()).as("report view row: text + 1").isEqualTo(14);
 
         robot.clickOn("Switch to Modena");
     }

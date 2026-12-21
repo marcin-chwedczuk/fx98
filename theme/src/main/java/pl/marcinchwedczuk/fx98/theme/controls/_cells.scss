@@ -56,15 +56,25 @@
     @include list-well;
 }
 
-// List and tree rows: 15px (1px focus rectangle, 13px text, 1px).
+// List rows are as high as the text, 13px (user32 listbox.c), the 1px focus
+// rectangle drawn over the text's edge rows; the text starts 1px in. (The
+// 14px JavaFX text line overhangs by its empty bottom row.)
+// Tree rows are 16px: max(16, text + 3), rounded to even (comctl32 treeview.c).
 .list-cell,
 .tree-cell {
     @include list-row;
-    -fx-padding: 0 1px $text-line-correction 1px;
 
     &:filled:selected {
         @include list-row-selected;
     }
+}
+
+.list-cell {
+    -fx-padding: -1px 0 -2px 0;
+}
+
+.tree-cell {
+    -fx-padding: 0 1px;
 }
 
 .list-view:focused > .virtual-flow > .clipped-container > .sheet > .list-cell:focused,
@@ -84,8 +94,8 @@
 }
 
 // Trees: 19px indent per level and 9px expand boxes (a grey frame around
-// a white box with a black + or -). Windows' dotted connecting lines can't
-// be drawn with CSS.
+// a white box with a black + or -), at x 5..13 of the level's 19px; the text
+// starts at x 21. Windows' dotted connecting lines can't be drawn with CSS.
 .tree-cell {
     -fx-indent: 19px;
 }
@@ -93,7 +103,7 @@
 .tree-cell > .tree-disclosure-node,
 .tree-table-row-cell > .tree-disclosure-node {
     @include flat;
-    -fx-padding: 3px 5px 2px 2px;
+    -fx-padding: 3px 7px 2px 3px;
 
     > .arrow {
         -fx-shape: null;
@@ -120,7 +130,8 @@
 }
 
 // Tables: rows of plain cells, no grid lines (Windows' list views in report
-// view draw none).
+// view draw none); rows text + 1 = 14px high (comctl32 listview.c), the text
+// 5px in.
 .table-view,
 .tree-table-view {
     -fx-table-cell-border-color: transparent;
@@ -130,8 +141,11 @@
 .table-row-cell,
 .tree-table-row-cell {
     @include list-row;
-    -fx-padding: 0;
-    -fx-cell-size: 14px;    // + its 1px focus rectangle = 16px
+    // The focus rectangle is drawn over the cells (as Windows draws it over
+    // the text), not around them: the -1px padding cancels its 1px border, so
+    // the cells fill the 14px row and line up with their column headers.
+    -fx-padding: -1px;
+    -fx-cell-size: 14px;
     -fx-indent: 19px;
 
     &:filled:selected {
@@ -143,8 +157,8 @@
 .tree-table-cell {
     @include flat;
     -fx-border-color: null;
-    -fx-padding: 0 4px $text-line-correction;
-    -fx-cell-size: 14px;    // + the row's 1px focus rectangle = 16px rows
+    -fx-padding: 0 5px;
+    -fx-cell-size: 14px;
     -fx-text-fill: -fx-text-base-color;
 }
 

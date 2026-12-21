@@ -114,13 +114,13 @@
     -fx-padding: 1px;
     -fx-effect: null;
 
-    // 13px rows.
-    // (No focus rectangle: the one list rows get would make them 15px.)
+    // 13px rows, the text 1px inside the frame (user32 listbox.c). Combo box
+    // lists draw no focus rectangle.
     .list-cell {
         @include flat(c(window));
         -fx-border-width: 0;
         -fx-border-insets: 0;
-        -fx-padding: 0 $field-padding-x $text-line-correction;
+        -fx-padding: 0 1px $text-line-correction;
         -fx-text-fill: c(window-text);
 
         &:filled:selected {
@@ -192,7 +192,7 @@
 
 .choice-box .menu-item {
     @include flat(c(window));
-    -fx-padding: 0 $field-padding-x $text-line-correction;
+    -fx-padding: 0 1px $text-line-correction;
     -fx-text-base-color: c(window-text);
 
     &:focused {
