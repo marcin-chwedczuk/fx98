@@ -8,11 +8,21 @@ plus a demo component browser application.
 Project bootstrapped from [javafx-template](https://github.com/marcin-chwedczuk/javafx-template).
 
 * JDK 25 + JavaFX 25, with Java modules support
-* Multi-module Maven project (`gui`, `domain`)
+* Multi-module Maven project (`domain`, `theme`, `controls`, `gui`)
 * Sass used instead of CSS
 * assertJ and jUnit 5 used for unit testing
 * TestFX used for integration testing
 * Example GitHub action that builds the project and runs integration tests in headless mode
+
+### Modules
+
+* `theme`: the fx98 stylesheet (`Fx98Theme.install()`), which replaces Modena.
+* `controls`: Windows pieces JavaFX lacks, drawn by the theme:
+  `WindowFrame` (a caption and frame for an undecorated stage:
+  `WindowFrame.decorate(stage, content)`), `MdiDesktop`, `MdiWindow` and
+  `MdiMenuBar` (MDI), `StatusBar` with a size grip, `DialogWindow`,
+  `MessageBox` and `GroupBox`.
+* `gui`: the component browser; its "Windows & MDI" group shows the controls.
 
 ### How to run application
 ```
