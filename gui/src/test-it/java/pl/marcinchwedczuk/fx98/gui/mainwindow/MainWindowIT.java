@@ -205,6 +205,10 @@ public class MainWindowIT {
         Region valueCell = (Region) ((Parent) focusedCombo).getChildrenUnmodifiable().stream()
                 .filter(child -> child.getStyleClass().contains("list-cell")).findFirst().orElseThrow();
         assertThat(fillColors(valueCell)).containsExactly("0x0a246aff");
+        Node valueText = valueCell.lookup(".text");
+        assertThat(valueText.localToScene(valueText.getLayoutBounds()).getMinX()
+                - focusedCombo.localToScene(focusedCombo.getLayoutBounds()).getMinX())
+                .as("value text x (user32 combo.c)").isEqualTo(4);
 
         select(tree(), sampleItem(ComponentGroup.VALUE_AND_PROGRESS, "Slider"));
         Region thumb = (Region) robot.lookup(".slider .thumb").match(MainWindowIT::isInsidePreview).query();

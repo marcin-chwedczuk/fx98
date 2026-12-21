@@ -40,11 +40,12 @@
 
 // The value shown in a drop-down list's field. The highlight and the focus
 // rectangle leave a 1px white margin; 2 (rectangle) + 14 + 1 = 17px inside
-// the 2px edges gives the 21px field.
+// the 2px edges gives the 21px field. The text starts right inside the
+// focus rectangle, 4px from the field's outer edge (user32 combo.c).
 @mixin drop-down-value {
     @include flat;
     @include focus-rect(1px);
-    -fx-padding: 0 ($field-padding-x - 1px) $text-line-correction ($field-padding-x - 1px);
+    -fx-padding: 0 ($field-padding-x - 1px) $text-line-correction 0;
     -fx-text-fill: c(window-text);
 }
 
@@ -153,7 +154,7 @@
 
     > .label {
         @include drop-down-value;
-        -fx-padding: 0 ($field-padding-x - 1px + $under-button) $text-line-correction ($field-padding-x - 1px);
+        -fx-padding: 0 ($field-padding-x - 1px + $under-button) $text-line-correction 0;
         -fx-border-insets: 1px (1px + $under-button) 1px 1px;
     }
 
