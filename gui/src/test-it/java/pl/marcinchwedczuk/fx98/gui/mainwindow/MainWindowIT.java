@@ -497,6 +497,36 @@ public class MainWindowIT {
     }
 
     @Test
+    public void fx98_theme_lays_out_menus_like_windows() {
+        robot.clickOn("Switch to fx98");
+
+        // The menu bar is 19px: a 1px top row and 18px items.
+        select(tree(), sampleItem(ComponentGroup.MENUS, "MenuBar"));
+        Region bar = (Region) tileContent("Normal");
+        Region item = (Region) bar.lookup(".menu-button");
+        assertThat(bar.getHeight()).as("menu bar").isEqualTo(19);
+        assertThat(item.getHeight()).as("menu bar item").isEqualTo(18);
+
+        // Popup items: text 17px in, the check mark at x 3..9 of the item, a
+        // 15px right margin holding the submenu arrow 3px from the edge.
+        select(tree(), sampleItem(ComponentGroup.MENUS, "Menu"));
+        Region row = (Region) tileContent("Submenu, highlighted").lookup(".menu");
+        Node label = row.lookup(".label");
+        Node arrow = row.lookup(".arrow");
+        Bounds rowBounds = row.localToScene(row.getLayoutBounds());
+        assertThat(label.localToScene(label.getLayoutBounds()).getMinX() - rowBounds.getMinX()).as("text x").isEqualTo(17);
+        assertThat(rowBounds.getMaxX() - arrow.localToScene(arrow.getLayoutBounds()).getMaxX()).as("arrow from the edge").isEqualTo(3);
+
+        select(tree(), sampleItem(ComponentGroup.MENUS, "CheckMenuItem"));
+        Region checkRow = (Region) tileContent("Highlighted, checked").lookup(".check-menu-item");
+        Node check = checkRow.lookup(".check");
+        assertThat(check.localToScene(check.getLayoutBounds()).getMinX()
+                - checkRow.localToScene(checkRow.getLayoutBounds()).getMinX()).as("check x").isEqualTo(3);
+
+        robot.clickOn("Switch to Modena");
+    }
+
+    @Test
     public void every_page_styles_cleanly_with_the_fx98_theme() {
         java.util.logging.Logger cssLogger = java.util.logging.Logger.getLogger("javafx.css");
         List<String> warnings = new CopyOnWriteArrayList<>();

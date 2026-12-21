@@ -1,9 +1,14 @@
-// Menus: raised popups (EDGE_RAISED, no shadow) with 17px items, an 18px
+// Menus: raised popups (EDGE_RAISED, no shadow) with 17px items, a 17px
 // gutter for check marks, highlighted items with white text, embossed grey
 // disabled items, and etched separators. The menu bar's items are flat,
 // raised while hovered and pushed in while their menu shows.
+//
+// Item metrics follow user32's menus (Wine win32u menu.c): text after 4px
+// and the 13px check column; the mark at x 3; after the text (or the
+// accelerator) a 15px margin, which always holds room for a submenu arrow.
 
-$menu-gutter: 18px;
+$menu-gutter: 17px;
+$menu-right-margin: 15px;
 
 .context-menu {
     @include bevel-raised;
@@ -28,14 +33,14 @@ $menu-gutter: 18px;
 
 .menu-item {
     @include flat;
-    -fx-padding: (2px + $text-line-correction) 6px 2px $menu-gutter;
+    -fx-padding: (2px + $text-line-correction) $menu-right-margin 2px $menu-gutter;
     -fx-text-base-color: c(menu-text);
 
     // The check column takes no width: its mark is drawn back in the
     // gutter, so every menu's labels start at the same x (Windows always
     // reserves the gutter).
     > .left-container {
-        -fx-padding: 0 5px 0 (-$menu-gutter + 6px);
+        -fx-padding: 0 7px 0 (-$menu-gutter + 3px);
     }
 
     > .graphic-container {
@@ -82,6 +87,14 @@ $menu-gutter: 18px;
     -fx98-emboss: c(button-highlight);
 }
 
+// The submenu arrow sits in the right margin, 3px from the item's edge: it
+// takes no width of its own (the right column is right-aligned, so it is
+// moved out of it).
+.menu > .right-container {
+    -fx-padding: 0 0 0 -4px;
+    -fx-translate-x: $menu-right-margin - 3px;
+}
+
 .menu > .right-container > .arrow {
     @include glyph(arrow-right, -fx-text-base-color);
 }
@@ -109,25 +122,27 @@ $menu-gutter: 18px;
 }
 
 // Separators (put straight into the menu, without an item): an etched
-// line, 9px in all.
+// line in the middle of 9px (grey row 4, white row 5).
 .context-menu .separator {
-    -fx-padding: 3px 1px 4px 1px;
+    -fx-padding: 4px 1px 3px 1px;
 }
 
-// The menu bar: flat, 19px high; its items are flat buttons.
+// The menu bar: flat, 19px high: a 1px top row, then 18px items (flat
+// buttons, text + 12px wide).
 .menu-bar {
     @include flat(c(menu));
-    -fx-padding: 0 2px;
+    -fx-padding: 1px 2px 0;
     -fx-spacing: 0;
 
     > .container > .menu-button {
         @include flat;
         @include focus-rect(0);
-        -fx-padding: 1px;
+        // The focus rectangle's 1px border is the only inset: 1 + 16 + 1 = 18px.
+        -fx-padding: 0;
         -fx-min-height: 0;
 
         > .label {
-            -fx-padding: (2px + $text-line-correction) 6px 2px;
+            -fx-padding: (1px + $text-line-correction) 5px 2px;
             -fx-text-fill: c(menu-text);
         }
 
@@ -156,7 +171,7 @@ $menu-gutter: 18px;
             @include bevel-thin-sunken;
 
             > .label {
-                -fx-padding: (3px + $text-line-correction) 5px 1px 7px;
+                -fx-padding: (2px + $text-line-correction) 4px 1px 6px;
             }
         }
 
