@@ -709,6 +709,13 @@ public class MainWindowIT {
         WaitForAsyncUtils.waitForFxEvents();
         assertThat(stage.getWidth()).isEqualTo(width + 30);
 
+        // The status bar's size grip resizes the window too.
+        double height = stage.getHeight();
+        robot.drag(frame.lookup(".size-grip")).moveBy(-20, 15).release(MouseButton.PRIMARY);
+        WaitForAsyncUtils.waitForFxEvents();
+        assertThat(stage.getWidth()).isEqualTo(width + 10);
+        assertThat(stage.getHeight()).isEqualTo(height + 15);
+
         robot.clickOn(frame.getCaptionButton(CaptionButton.Kind.CLOSE));
         WaitForAsyncUtils.waitForFxEvents();
         assertThat(stage.isShowing()).isFalse();
@@ -780,6 +787,44 @@ public class MainWindowIT {
         WaitForAsyncUtils.waitForFxEvents();
         assertThat(box.isShowing()).isFalse();
         assertThat(robot.lookup("Answer: NO").tryQuery()).isPresent();
+
+        robot.clickOn("Switch to Modena");
+    }
+
+    @Test
+    public void esc_and_the_close_button_cancel_a_dialog_and_enter_confirms_it() {
+        robot.clickOn("Switch to fx98");
+        select(tree(), sampleItem(ComponentGroup.WINDOWS, "DialogWindow"));
+        Node open = robot.lookup("_Options...").query();
+        scrollIntoView(open);
+
+        robot.clickOn(open);
+        WaitForAsyncUtils.waitForFxEvents();
+        robot.type(KeyCode.ESCAPE);
+        WaitForAsyncUtils.waitForFxEvents();
+        assertThat(robot.lookup("Result: Cancel").tryQuery()).isPresent();
+
+        robot.clickOn(open);
+        WaitForAsyncUtils.waitForFxEvents();
+        Stage dialog = robot.listTargetWindows().stream()
+                .filter(w -> w instanceof Stage s && s.isShowing() && "Options".equals(s.getTitle()))
+                .map(Stage.class::cast).findFirst().orElseThrow();
+        WindowFrame frame = (WindowFrame) dialog.getScene().getRoot();
+        assertThat(frame.isSizable()).isFalse();
+        assertThat(frame.getCaptionButton(CaptionButton.Kind.MAXIMIZE).isVisible()).isFalse();
+        robot.type(KeyCode.ENTER);
+        WaitForAsyncUtils.waitForFxEvents();
+        assertThat(robot.lookup("Result: OK").tryQuery()).as("Enter presses the default button").isPresent();
+
+        robot.clickOn(open);
+        WaitForAsyncUtils.waitForFxEvents();
+        Stage again = robot.listTargetWindows().stream()
+                .filter(w -> w instanceof Stage s && s.isShowing() && "Options".equals(s.getTitle()))
+                .map(Stage.class::cast).findFirst().orElseThrow();
+        robot.clickOn(((WindowFrame) again.getScene().getRoot()).getCaptionButton(CaptionButton.Kind.CLOSE));
+        WaitForAsyncUtils.waitForFxEvents();
+        assertThat(again.isShowing()).isFalse();
+        assertThat(robot.lookup("Result: Cancel").tryQuery()).isPresent();
 
         robot.clickOn("Switch to Modena");
     }
