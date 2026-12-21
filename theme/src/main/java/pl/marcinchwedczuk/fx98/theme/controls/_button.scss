@@ -4,7 +4,10 @@
 // - default: a 1px black frame around the bevel. Windows moves the frame to
 //   whichever button has focus (the one Enter presses there). In JavaFX Enter
 //   always presses the default button, so only that one is framed;
-// - pressed: black frame, flat grey line, content moved 1px down and right;
+// - pressed: black frame, flat grey line, content moved 1px down and right.
+//   Windows draws that frame because a clicked button takes the focus; a
+//   button pressed without the focus (focusTraversable off, like Calculator's,
+//   which hand the focus back) gets its edge turned inside out instead;
 // - keyboard focus: a dotted rectangle inside the bevel. It is hidden until
 //   the keyboard is used (:focus-visible), like Windows' hidden focus cues;
 // - disabled: embossed grey text.
@@ -29,8 +32,12 @@
     }
 
     &:armed {
-        @include bevel-button-pushed;
+        @include bevel-button-pushed-unfocused;
         @include pushed-in-padding;
+    }
+
+    &:armed:focused {
+        @include bevel-button-pushed;
     }
 
     &:disabled {
@@ -56,6 +63,10 @@
 
     // Pressing draws the pushed look even on the default button.
     &:default:armed {
+        @include bevel-button-pushed-unfocused;
+    }
+
+    &:default:armed:focused {
         @include bevel-button-pushed;
     }
 }

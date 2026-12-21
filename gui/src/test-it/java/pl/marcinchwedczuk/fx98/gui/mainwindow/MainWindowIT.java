@@ -434,6 +434,37 @@ public class MainWindowIT {
     }
 
     @Test
+    public void fx98_theme_presses_buttons_without_focus_inside_out() {
+        robot.clickOn("Switch to fx98");
+
+        select(tree(), sampleItem(ComponentGroup.BUTTONS, "Button"));
+        // Focused (as a click leaves it): the black frame and a flat grey line.
+        assertThat(fillColors((Region) tileContent("Pressed (mouse)")))
+                .startsWith("0x000000ff", "0x808080ff", "0xd4d0c8ff");
+        // Without the focus: the button's edge turned inside out.
+        assertThat(fillColors((Region) tileContent("Pressed, no focus (Calculator)")))
+                .startsWith("0xffffffff", "0x404040ff", "0xd4d0c8ff", "0x808080ff", "0xd4d0c8ff");
+
+        // The live keys: held down, they stay unfocused and draw inside out.
+        Button seven = (Button) tileContent("Calculator keys (they never take the focus)").lookupAll(".button").stream()
+                .filter(node -> "7".equals(((Button) node).getText())).findFirst().orElseThrow();
+        scrollIntoView(seven);
+        robot.moveTo(seven).press(MouseButton.PRIMARY);
+        WaitForAsyncUtils.waitForFxEvents();
+        try {
+            assertThat(seven.isFocused()).as("key focused").isFalse();
+            assertThat(fillColors(seven)).startsWith("0xffffffff", "0x404040ff");
+        } finally {
+            robot.release(MouseButton.PRIMARY);
+        }
+        WaitForAsyncUtils.waitForFxEvents();
+        TextField display = (TextField) tileContent("Calculator keys (they never take the focus)").lookup(".text-field");
+        assertThat(display.getText()).isEqualTo("7.");
+
+        robot.clickOn("Switch to Modena");
+    }
+
+    @Test
     public void every_page_styles_cleanly_with_the_fx98_theme() {
         java.util.logging.Logger cssLogger = java.util.logging.Logger.getLogger("javafx.css");
         List<String> warnings = new CopyOnWriteArrayList<>();
@@ -590,7 +621,10 @@ public class MainWindowIT {
     public void frozen_default_buttons_do_not_steal_enter_from_live_ones() {
         select(tree(), sampleItem(ComponentGroup.BUTTONS, "Button"));
 
-        robot.clickOn("Apply");
+        Node apply = tileContent("Default, cancel and regular buttons").lookupAll(".button").stream()
+                .filter(node -> "Apply".equals(((Button) node).getText())).findFirst().orElseThrow();
+        scrollIntoView(apply);
+        robot.clickOn(apply);
         robot.type(KeyCode.ENTER);
         WaitForAsyncUtils.waitForFxEvents();
 
@@ -958,6 +992,22 @@ public class MainWindowIT {
         return groupItem(group).getChildren().stream()
                 .map(item -> item.getValue().toString())
                 .toList();
+    }
+
+    /** Scrolls the sample page so that the node (e.g. in the interactive section at the bottom) is visible. */
+    private void scrollIntoView(Node node) {
+        robot.interact(() -> {
+            for (Node n = node.getParent(); n != null; n = n.getParent()) {
+                if (n instanceof javafx.scene.control.ScrollPane scroll) {
+                    double contentHeight = scroll.getContent().getLayoutBounds().getHeight();
+                    double viewport = scroll.getViewportBounds().getHeight();
+                    double y = scroll.getContent().sceneToLocal(node.localToScene(0, 0)).getY();
+                    scroll.setVvalue(Math.min(1, Math.max(0, (y - 20) / Math.max(1, contentHeight - viewport))));
+                    break;
+                }
+            }
+        });
+        WaitForAsyncUtils.waitForFxEvents();
     }
 
     private Node tileContent(String caption) {

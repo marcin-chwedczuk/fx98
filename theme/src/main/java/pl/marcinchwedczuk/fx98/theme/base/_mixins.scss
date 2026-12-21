@@ -74,6 +74,14 @@
     @include frames((c(window-frame), c(button-shadow)), c(button-face));
 }
 
+// A push button held down without the keyboard focus (so without the black
+// frame), as in Calculator, whose buttons give the focus back: the button's
+// edge turned inside out.
+@mixin bevel-button-pushed-unfocused {
+    @include edge(c(button-dark-shadow), c(button-highlight), c(button-shadow), c(button-light),
+                  c(button-face));
+}
+
 // A button that stays pushed in (a toggled-on push-like button): sunken edge
 // over a dithered face.
 @mixin bevel-button-checked {
