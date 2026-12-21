@@ -41,18 +41,30 @@
     -fx-padding: 0;
 }
 
-// The drop-down part is narrow and has no focus rectangle.
+// The drop-down part (Internet Explorer's Back button) is 13px wide with a
+// small 5x3 arrow, and has no focus rectangle.
 .tool-bar .split-menu-button > .arrow-button {
     -fx-border-width: 0;
     -fx-border-insets: 0;
-    -fx-padding: 0 3px;
+    -fx-padding: 0 4px;
+
+    > .arrow {
+        @include glyph(arrow-down-small);
+    }
 }
 
+.tool-bar .menu-button:openvertically > .arrow-button > .arrow {
+    @include glyph(arrow-down-small);
+}
+
+// While its menu is open, a split button's action part stays raised (with
+// the arrow part pushed in), wherever the mouse is.
 .tool-bar .button:hover,
 .tool-bar .toggle-button:hover,
 .tool-bar .menu-button:hover,
 .tool-bar .split-menu-button:hover > .label,
-.tool-bar .split-menu-button:hover > .arrow-button {
+.tool-bar .split-menu-button:hover > .arrow-button,
+.tool-bar .split-menu-button:showing > .label {
     @include bevel-thin-raised;
 }
 
@@ -66,7 +78,7 @@
 }
 
 .tool-bar .split-menu-button:showing > .arrow-button {
-    -fx-padding: 1px 2px -1px 4px;
+    -fx-padding: 1px 3px -1px 5px;
 }
 
 .tool-bar .toggle-button:selected {

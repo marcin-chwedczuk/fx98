@@ -4,7 +4,9 @@ import javafx.geometry.Orientation;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.MenuItem;
 import javafx.scene.control.Separator;
+import javafx.scene.control.SplitMenuButton;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToolBar;
 import javafx.scene.control.Tooltip;
@@ -13,6 +15,8 @@ import org.kordamp.ikonli.javafx.FontIcon;
 import pl.marcinchwedczuk.fx98.gui.samples.ComponentSample;
 import pl.marcinchwedczuk.fx98.gui.samples.ForcedState;
 import pl.marcinchwedczuk.fx98.gui.samples.SamplePage;
+
+import java.util.function.UnaryOperator;
 
 import static pl.marcinchwedczuk.fx98.gui.samples.ForcedState.disabled;
 import static pl.marcinchwedczuk.fx98.gui.samples.ForcedState.hovered;
@@ -44,7 +48,10 @@ public class ToolBarSample implements ComponentSample {
                 .tile("Too narrow (overflow button)", narrow(toolBar(-1, -1)))
                 .tile("Overflow button hover", onDescendant(narrow(toolBar(-1, -1)),
                         ".tool-bar-overflow-button", ForcedState::hovered))
-                .tile("Disabled", disabled(toolBar(-1, -1)));
+                .tile("Disabled", disabled(toolBar(-1, -1)))
+                .tile("Split button (Internet Explorer)", explorerBar(null))
+                .tile("Split button hover", explorerBar(ForcedState::hovered))
+                .tile("Split button menu open", explorerBar(ForcedState::showing));
 
         page.variants()
                 .tile("Vertical", vertical(toolBar(-1, -1)))
@@ -52,7 +59,8 @@ public class ToolBarSample implements ComponentSample {
                 .tile("With a combo box", withCombo());
 
         page.interactive()
-                .tile("Explorer toolbar", explorerBar());
+                .tile("Explorer toolbar", explorerBar())
+                .tile("Internet Explorer toolbar (Back and Forward have menus)", liveExplorerBar());
 
         return page.build();
     }
@@ -115,6 +123,42 @@ public class ToolBarSample implements ComponentSample {
         address.setEditable(true);
         address.setPrefWidth(150);
         return new ToolBar(new Button("Address"), address, new Button("Go"));
+    }
+
+    /**
+     * Internet Explorer 5's buttons: Back and Forward split into the action
+     * and a narrow drop-down part, then Stop, Refresh, Home | Search, Favorites.
+     *
+     * @param backState state forced on the Back button, or null
+     */
+    private static ToolBar explorerBar(UnaryOperator<Node> backState) {
+        SplitMenuButton back = splitButton("Back", FontAwesomeSolid.ARROW_LEFT, "Cannot find server");
+        SplitMenuButton forward = splitButton(null, FontAwesomeSolid.ARROW_RIGHT, "Home Page");
+        forward.setDisable(true);
+        if (backState != null) {
+            backState.apply(back);
+        }
+        return new ToolBar(back, forward,
+                icon(FontAwesomeSolid.TIMES_CIRCLE), icon(FontAwesomeSolid.SYNC), icon(FontAwesomeSolid.HOME),
+                new Separator(),
+                new Button("Search", new FontIcon(FontAwesomeSolid.SEARCH)),
+                new Button("Favorites", new FontIcon(FontAwesomeSolid.STAR)));
+    }
+
+    private static ToolBar liveExplorerBar() {
+        ToolBar bar = explorerBar(null);
+        ((SplitMenuButton) bar.getItems().get(1)).setDisable(false);
+        return bar;
+    }
+
+    private static SplitMenuButton splitButton(String text, FontAwesomeSolid icon, String... history) {
+        SplitMenuButton button = new SplitMenuButton();
+        button.setText(text);
+        button.setGraphic(new FontIcon(icon));
+        for (String page : history) {
+            button.getItems().add(new MenuItem(page));
+        }
+        return button;
     }
 
     private static Node explorerBar() {

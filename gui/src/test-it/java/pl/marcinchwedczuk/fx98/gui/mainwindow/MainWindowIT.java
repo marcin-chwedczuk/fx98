@@ -18,6 +18,7 @@ import javafx.geometry.Bounds;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.ChoiceBox;
+import javafx.scene.control.SplitMenuButton;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.IndexedCell;
 import javafx.scene.control.ContextMenu;
@@ -390,6 +391,43 @@ public class MainWindowIT {
             assertThat(comboArrow.getPadding().getTop()).as("combo up again while open").isEqualTo(comboUpTop);
         } finally {
             robot.interact(combo::hide);
+        }
+
+        robot.clickOn("Switch to Modena");
+    }
+
+    @Test
+    public void fx98_theme_draws_tool_bar_split_buttons_like_internet_explorer() {
+        robot.clickOn("Switch to fx98");
+
+        select(tree(), sampleItem(ComponentGroup.CONTAINERS_AND_SCROLLING, "ToolBar"));
+        // Menu open: the action part stays raised, the 13px arrow part is pushed in.
+        SplitMenuButton open = (SplitMenuButton) tileContent("Split button menu open").lookup(".split-menu-button");
+        Region action = (Region) open.lookup(".label");
+        Region arrow = (Region) open.lookup(".arrow-button");
+        assertThat(arrow.getWidth()).as("arrow part width").isEqualTo(13);
+        assertThat(fillColors(action)).as("action part raised").startsWith("0x808080ff", "0xffffffff");
+        assertThat(fillColors(arrow)).as("arrow part pushed in").startsWith("0xffffffff", "0x808080ff");
+
+        // Its menu drops under the button, level with its left edge. (The tile
+        // near the top of the page: JavaFX keeps menus on screen, so one opened
+        // near the bottom of the small headless screen is moved up.)
+        SplitMenuButton back = (SplitMenuButton) tileContent("Split button (Internet Explorer)")
+                .lookup(".split-menu-button");
+        robot.interact(back::show);
+        WaitForAsyncUtils.waitForFxEvents();
+        try {
+            ContextMenu menu = javafx.stage.Window.getWindows().stream()
+                    .filter(window -> window instanceof ContextMenu m && m.getOwnerNode() == back)
+                    .map(ContextMenu.class::cast)
+                    .findFirst().orElseThrow();
+            Node list = menu.getSkin().getNode();
+            Bounds button = back.localToScreen(back.getLayoutBounds());
+            Bounds dropDown = list.localToScreen(list.getLayoutBounds());
+            assertThat(dropDown.getMinX()).as("left edges level").isEqualTo(button.getMinX());
+            assertThat(dropDown.getMinY()).as("directly under the button").isEqualTo(button.getMaxY());
+        } finally {
+            robot.interact(back::hide);
         }
 
         robot.clickOn("Switch to Modena");
