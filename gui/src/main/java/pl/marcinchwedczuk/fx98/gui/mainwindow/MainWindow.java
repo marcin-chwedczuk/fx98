@@ -79,6 +79,27 @@ public class MainWindow {
     private void switchTheme() {
         Theme.current().other().apply();
         showTheme();
+        rebuildPreview();
+    }
+
+    /**
+     * Builds the open sample page again, keeping its scroll position. A
+     * control keeps the skin it was given when it was first styled: a theme's
+     * -fx-skin (fx98's tab pane and choice box skins) only reaches controls
+     * created after the theme was applied.
+     */
+    private void rebuildPreview() {
+        double scrollPosition = previewPane.getChildren().stream()
+                .filter(ScrollPane.class::isInstance).map(ScrollPane.class::cast)
+                .findFirst().map(ScrollPane::getVvalue).orElse(0.0);
+        showPreview(componentTree.getSelectionModel().getSelectedItem());
+        previewPane.getChildren().stream()
+                .filter(ScrollPane.class::isInstance).map(ScrollPane.class::cast)
+                .findFirst().ifPresent(scroll -> {
+                    scroll.applyCss();
+                    scroll.layout();
+                    scroll.setVvalue(scrollPosition);
+                });
     }
 
     private void showTheme() {

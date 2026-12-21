@@ -21,6 +21,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.SplitMenuButton;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.TabPane;
 import javafx.scene.control.IndexedCell;
 import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Labeled;
@@ -572,6 +573,19 @@ public class MainWindowIT {
         Bounds bar = tile.localToScene(tile.getLayoutBounds());
         assertThat(chevron.localToScene(chevron.getLayoutBounds()).getMaxY()).isLessThan(bar.getMaxY());
         assertThat(fillColors(chevron)).as("pushed in").containsExactly("0xffffffff", "0x808080ff", "0xd4d0c8ff");
+
+        robot.clickOn("Switch to Modena");
+    }
+
+    @Test
+    public void switching_the_theme_gives_open_controls_the_themes_skins() {
+        // Opened under Modena: JavaFX's own skins.
+        select(tree(), sampleItem(ComponentGroup.CONTAINERS_AND_SCROLLING, "TabPane"));
+        robot.clickOn("Switch to fx98");
+
+        TabPane pane = (TabPane) tileContent("First tab selected");
+        assertThat(pane.getSkin().getClass().getSimpleName()).isEqualTo("Fx98TabPaneSkin");
+        assertThat(pane.lookupAll(".tab")).allSatisfy(tab -> assertThat(tab.getClip()).isNull());
 
         robot.clickOn("Switch to Modena");
     }

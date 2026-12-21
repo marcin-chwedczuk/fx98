@@ -30,7 +30,12 @@ public final class Fx98Theme {
         return url.toExternalForm();
     }
 
-    /** Makes fx98 the theme of the whole application. Call on the JavaFX thread. */
+    /**
+     * Makes fx98 the theme of the whole application. Call on the JavaFX
+     * thread, before creating controls: fx98 gives some controls its own
+     * skins (tab panes, choice boxes), and a control that already has a skin
+     * keeps it.
+     */
     public static void install() {
         Application.setUserAgentStylesheet(stylesheet());
     }
