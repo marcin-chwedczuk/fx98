@@ -33,6 +33,7 @@ public class Fx98TabPaneSkin extends TabPaneSkin {
     private static final double OVERHANG = 4;
 
     private static final String WIDENED_CLIP = "fx98-widened-clip";
+    private static final String KEEPS_ORDER = "fx98-keeps-view-order";
 
     public Fx98TabPaneSkin(TabPane control) {
         super(control);
@@ -73,6 +74,17 @@ public class Fx98TabPaneSkin extends TabPaneSkin {
 
     private static void unclip(Node tab) {
         tab.setClip(null);
+        // A click on a tab starts a possible drag: the skin brings the tab
+        // forward (view order 0) and, on release, puts it back to 1, laying
+        // out only the row of tabs. So each tab restores its own order.
+        if (!tab.getProperties().containsKey(KEEPS_ORDER)) {
+            tab.getProperties().put(KEEPS_ORDER, Boolean.TRUE);
+            tab.viewOrderProperty().addListener((obs, oldOrder, newOrder) -> orderBySelection(tab));
+        }
+        orderBySelection(tab);
+    }
+
+    private static void orderBySelection(Node tab) {
         boolean selected = tab.getPseudoClassStates().contains(SELECTED);
         if (selected && tab.getViewOrder() == UNSELECTED_VIEW_ORDER) {
             tab.setViewOrder(SELECTED_VIEW_ORDER);

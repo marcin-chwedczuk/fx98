@@ -608,6 +608,33 @@ public class MainWindowIT {
     }
 
     @Test
+    public void the_selected_tab_stays_on_top_after_clicks() {
+        robot.clickOn("Switch to fx98");
+        select(tree(), sampleItem(ComponentGroup.CONTAINERS_AND_SCROLLING, "TabPane"));
+        TabPane pane = (TabPane) tileContent("System Properties");
+        scrollIntoView(pane);
+
+        // Clicks as a person makes them, with layout passes between the press
+        // and the release (the pane lets tabs be dragged to reorder them, so
+        // a press starts a drag).
+        for (int index : new int[] {0, 1, 2, 1}) {
+            Node label = List.copyOf(pane.lookupAll(".tab-label")).get(index);
+            robot.moveTo(label).press(MouseButton.PRIMARY);
+            WaitForAsyncUtils.waitForFxEvents();
+            robot.release(MouseButton.PRIMARY);
+            WaitForAsyncUtils.waitForFxEvents();
+
+            List<Node> tabs = List.copyOf(pane.lookupAll(".tab"));
+            Node selected = tabs.get(index);
+            assertThat(hasPseudoClass(selected, "selected")).isTrue();
+            assertThat(tabs).filteredOn(tab -> tab != selected).allSatisfy(tab -> assertThat(selected.getViewOrder())
+                    .as("the selected tab is drawn over the others").isLessThan(tab.getViewOrder()));
+        }
+
+        robot.clickOn("Switch to Modena");
+    }
+
+    @Test
     public void every_page_styles_cleanly_with_the_fx98_theme() {
         java.util.logging.Logger cssLogger = java.util.logging.Logger.getLogger("javafx.css");
         List<String> warnings = new CopyOnWriteArrayList<>();
