@@ -17,7 +17,9 @@
 }
 
 @mixin drop-down-arrow-button {
-    @include bevel-button;
+    // Drawn like a scroll arrow (DFC_SCROLL): EDGE_RAISED, not the push button's
+    // soft edge, so the white line is the inner one.
+    @include bevel-raised;
     -fx-padding: 0 5px 0 4px;     // 4 + 7 + 5 = 16px
     -fx-min-width: $combo-button-width;
 

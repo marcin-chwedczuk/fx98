@@ -23,9 +23,15 @@
         @include glyph(arrow-down);
     }
 
+    // Pushed in while the menu is open: framed only with the focus, as push
+    // buttons are (see _button.scss).
     &:showing {
-        @include bevel-button-pushed;
+        @include bevel-button-pushed-unfocused;
         @include pushed-in-padding;
+    }
+
+    &:showing:focused {
+        @include bevel-button-pushed;
     }
 
     &:disabled {
@@ -59,9 +65,14 @@
     }
 
     // The action part is pushed while the control is armed (mouse or Space).
+    // (Framed only with the focus, as push buttons.)
     &:armed > .label {
-        @include bevel-button-pushed;
+        @include bevel-button-pushed-unfocused;
         -fx-padding: (1px + $text-line-correction) ($button-padding-x - 2px) -1px $button-padding-x;
+    }
+
+    &:armed:focused > .label {
+        @include bevel-button-pushed;
     }
 
     > .arrow-button {
@@ -73,14 +84,19 @@
         }
 
         &:pressed {
-            @include bevel-button-pushed;
+            @include bevel-button-pushed-unfocused;
             -fx-padding: 1px 4px -1px 5px;
         }
     }
 
     &:showing > .arrow-button {
-        @include bevel-button-pushed;
+        @include bevel-button-pushed-unfocused;
         -fx-padding: 1px 4px -1px 5px;
+    }
+
+    &:focused > .arrow-button:pressed,
+    &:showing:focused > .arrow-button {
+        @include bevel-button-pushed;
     }
 
     &:focus-visible > .label {

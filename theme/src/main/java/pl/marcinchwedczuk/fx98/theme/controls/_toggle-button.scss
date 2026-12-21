@@ -1,15 +1,22 @@
 // Toggle buttons: push buttons that stay pushed in while selected (Windows'
 // push-like check boxes): sunken edge, dithered face, content 1px down/right.
+//
+// A push-like check box is never a default button, so it never gets the black
+// frame: held down it is always drawn inside out, focused or not, and held
+// down while selected it keeps the dithered face (user32 button.c PB_Paint:
+// DFCS_PUSHED, plus DFCS_CHECKED).
 .toggle-button {
     @include push-button;
 
-    &:selected {
-        @include bevel-button-checked;
-        @include pushed-in-padding;
+    &:armed:focused {
+        @include bevel-button-pushed-unfocused;
     }
 
-    &:selected:armed {
-        @include bevel-button-pushed;
+    &:selected,
+    &:selected:armed,
+    &:selected:armed:focused {
+        @include bevel-button-checked;
+        @include pushed-in-padding;
     }
 
     // A disabled pushed-in button keeps its edge; only the dither goes.

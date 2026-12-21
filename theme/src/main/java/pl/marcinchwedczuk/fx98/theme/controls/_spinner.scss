@@ -1,5 +1,7 @@
 // Spinners: a sunken field with an up-down control inside its right edge:
-// two small raised buttons stacked, each with a 5x3 arrow.
+// two small raised buttons stacked, each with a 5x3 arrow. Like all
+// scroll-style arrow buttons (DFC_SCROLL) they have EDGE_RAISED, not the push
+// button's soft edge.
 
 .spinner {
     @include bevel-sunken;
@@ -12,7 +14,7 @@
 
     > .increment-arrow-button,
     > .decrement-arrow-button {
-        @include bevel-button;
+        @include bevel-raised;
         -fx-padding: 2px 5px 1px 6px;   // 6 + 5 + 5 = 16px wide
 
         &:pressed {
@@ -36,7 +38,7 @@
     &.arrows-on-right-horizontal,
     &.arrows-on-left-horizontal {
         > .increment-arrow-button {
-            @include bevel-button;
+            @include bevel-raised;
 
             &:pressed {
                 @include frames((c(button-shadow)), c(button-face));

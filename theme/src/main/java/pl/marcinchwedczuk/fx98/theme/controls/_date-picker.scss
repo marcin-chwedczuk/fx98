@@ -25,7 +25,7 @@
         -fx-fill-height: false;
 
         > .button {
-            @include bevel-button;
+            @include bevel-raised;
             @include focus-rect(0);
             -fx-min-height: 0;
             -fx-padding: 3px 5px 3px 6px;
@@ -69,13 +69,18 @@
         -fx-opacity: 1;
     }
 
+    // Day names and week numbers are in the title colour, set off by black
+    // lines (comctl32 monthcal.c: MCSC_TITLEBK text, PenText lines).
     > * > .day-name-cell {
-        -fx-border-color: transparent transparent c(button-shadow) transparent;
+        -fx-text-fill: c(active-caption);
+        -fx-border-color: transparent transparent c(window-text) transparent;
         -fx-border-width: 0 0 1px 0;
     }
 
     > * > .week-number-cell {
-        -fx-text-fill: c(gray-text);
+        -fx-text-fill: c(active-caption);
+        -fx-border-color: transparent c(window-text) transparent transparent;
+        -fx-border-width: 0 1px 0 0;
     }
 
     > * > .day-cell {
@@ -102,9 +107,10 @@
         -fx-border-color: c(today-marker);
     }
 
+    // The selected day: the title colour, with the background colour as text.
     > * > .selected {
-        @include flat(c(highlight));
-        -fx-text-fill: c(highlight-text);
+        @include flat(c(active-caption));
+        -fx-text-fill: c(window);
     }
 
     > * > .day-cell > .secondary-text {

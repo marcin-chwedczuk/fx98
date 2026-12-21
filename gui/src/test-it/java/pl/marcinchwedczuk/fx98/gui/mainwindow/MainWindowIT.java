@@ -471,6 +471,32 @@ public class MainWindowIT {
     }
 
     @Test
+    public void fx98_theme_draws_toggles_arrow_buttons_and_slider_thumbs_like_windows() {
+        robot.clickOn("Switch to fx98");
+
+        // Push-like check boxes never get the black frame: held down they are
+        // inside out; held down while on, they keep the sunken dithered look.
+        select(tree(), sampleItem(ComponentGroup.BUTTONS, "ToggleButton"));
+        assertThat(fillColors((Region) tileContent("Pressed"))).as("pressed toggle")
+                .startsWith("0xffffffff", "0x404040ff", "0xd4d0c8ff", "0x808080ff", "0xd4d0c8ff");
+        assertThat(fillColors((Region) tileContent("Pressed selected"))).as("pressed selected toggle")
+                .startsWith("0xffffffff", "0x404040ff", "0xd4d0c8ff", "0x808080ff");
+        assertThat(fillColors((Region) tileContent("Pressed selected"))).hasSizeGreaterThan(5);   // the dither
+
+        // Drop-down arrows are scroll arrows: EDGE_RAISED, the white line inside.
+        select(tree(), sampleItem(ComponentGroup.CHOOSERS_AND_PICKERS, "ComboBox"));
+        Region arrow = (Region) tileContent("Normal").lookup(".arrow-button");
+        assertThat(fillColors(arrow)).startsWith("0x404040ff", "0xd4d0c8ff", "0x808080ff", "0xffffffff");
+
+        // Slider thumbs have the push button's soft edge, the white line outside.
+        select(tree(), sampleItem(ComponentGroup.VALUE_AND_PROGRESS, "Slider"));
+        Region thumb = (Region) tileContent("Normal").lookup(".thumb");
+        assertThat(fillColors(thumb)).startsWith("0x404040ff", "0xffffffff", "0x808080ff", "0xd4d0c8ff");
+
+        robot.clickOn("Switch to Modena");
+    }
+
+    @Test
     public void every_page_styles_cleanly_with_the_fx98_theme() {
         java.util.logging.Logger cssLogger = java.util.logging.Logger.getLogger("javafx.css");
         List<String> warnings = new CopyOnWriteArrayList<>();

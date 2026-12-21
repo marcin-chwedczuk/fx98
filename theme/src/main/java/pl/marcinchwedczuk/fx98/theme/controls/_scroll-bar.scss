@@ -62,10 +62,11 @@ $scroll-bar-size: 16px;
         @include flat;
     }
 
-    // Windows darkens only the track between the thumb and the pointer;
-    // CSS can only darken all of it.
+    // Held down, Windows draws the track's dither inverted (white -> black,
+    // face -> its inverse): user32 scroll.c, PatBlt with Pn. It darkens only
+    // the track between the thumb and the pointer; CSS can only darken all of it.
     > .track:pressed {
-        @include flat(dither(black, c(button-shadow)));
+        @include flat(dither(black, c(scrollbar-pressed)));
     }
 
     > .thumb {
