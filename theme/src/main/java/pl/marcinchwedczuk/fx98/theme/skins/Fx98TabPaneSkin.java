@@ -5,6 +5,7 @@ import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.TabPane;
 import javafx.scene.control.skin.TabPaneSkin;
+import javafx.scene.shape.Rectangle;
 
 /**
  * A TabPane skin whose tabs can overlap, as Windows property sheet tabs do.
@@ -14,7 +15,9 @@ import javafx.scene.control.skin.TabPaneSkin;
  * each tab's edge 2px to the left of its own box (and the selected one
  * further out), which the default skin cuts off: it clips every tab to its
  * own bounds. This skin removes those clips and draws the selected tab over
- * the others.
+ * the others. The row of tabs is clipped too (it must not run under the
+ * overflow menu button); its clip is widened at both ends, so the first and
+ * last tabs' edges show on every side of the pane.
  *
  * <p>Set by the fx98 stylesheet ({@code -fx-skin}).
  */
@@ -25,6 +28,11 @@ public class Fx98TabPaneSkin extends TabPaneSkin {
     // dragged 0 while it is dragged. The selected tab goes in between.
     private static final double UNSELECTED_VIEW_ORDER = 1;
     private static final double SELECTED_VIEW_ORDER = 0.5;
+
+    // How far a tab's shape reaches out of its box: the selected tab's 4px.
+    private static final double OVERHANG = 4;
+
+    private static final String WIDENED_CLIP = "fx98-widened-clip";
 
     public Fx98TabPaneSkin(TabPane control) {
         super(control);
@@ -38,11 +46,29 @@ public class Fx98TabPaneSkin extends TabPaneSkin {
             if (area.getStyleClass().contains("tab-header-area") && area instanceof Parent areaParent) {
                 for (Node headers : areaParent.getChildrenUnmodifiable()) {
                     if (headers.getStyleClass().contains("headers-region") && headers instanceof Parent headersParent) {
+                        widenClip(headers);
                         headersParent.getChildrenUnmodifiable().forEach(Fx98TabPaneSkin::unclip);
                     }
                 }
             }
         }
+    }
+
+    /**
+     * Clips the row with a rectangle that follows the skin's own clip (which
+     * the skin keeps updating) with {@link #OVERHANG} more at each end.
+     */
+    private static void widenClip(Node headers) {
+        if (headers.getProperties().containsKey(WIDENED_CLIP) || !(headers.getClip() instanceof Rectangle skinClip)) {
+            return;
+        }
+        Rectangle clip = new Rectangle();
+        clip.xProperty().bind(skinClip.xProperty().subtract(OVERHANG));
+        clip.yProperty().bind(skinClip.yProperty());
+        clip.widthProperty().bind(skinClip.widthProperty().add(2 * OVERHANG));
+        clip.heightProperty().bind(skinClip.heightProperty());
+        headers.setClip(clip);
+        headers.getProperties().put(WIDENED_CLIP, clip);
     }
 
     private static void unclip(Node tab) {

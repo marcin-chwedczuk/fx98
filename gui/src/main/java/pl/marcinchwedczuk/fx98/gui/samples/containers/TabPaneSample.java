@@ -95,6 +95,10 @@ public class TabPaneSample implements ComponentSample {
 
     private static TabPane side(TabPane pane, Side side) {
         pane.setSide(side);
+        if (side.isVertical()) {
+            // Tall enough for all three tabs.
+            pane.setPrefSize(260, 200);
+        }
         return pane;
     }
 

@@ -56,6 +56,15 @@ $tab-lighting: (
     -fx-tab-min-height: 15px;
     -fx-tab-max-height: 15px;
 
+    // The tab row sits against the panel, 2px from the pane's far edge.
+    // Along the panel the first tab's shape starts 2px in (a selected first
+    // tab is flush with the panel's edge). The shapes reach out of the tabs'
+    // boxes towards the row's start in its own coordinates, which is the
+    // screen's left or top for top and right tabs (so the row starts 4px
+    // in), but the right or bottom for bottom and left tabs (so it starts at
+    // 0). TabPaneSkin takes the gap to the panel from the bottom padding for
+    // top tabs, the top for bottom tabs, the right for left tabs and the
+    // left for right tabs.
     > .tab-header-area {
         -fx-padding: 2px 2px 0 4px;
 
@@ -64,12 +73,6 @@ $tab-lighting: (
             @include flat;
             -fx-border-color: transparent transparent c(button-highlight) transparent;
             -fx-border-width: 0 0 1px 0;
-        }
-
-        // A transparent shadow widens the skin's clip of the tab row by its
-        // radius on the left, so the first tab can reach 4px to the left.
-        > .headers-region {
-            -fx-effect: dropshadow(one-pass-box, transparent, 4, 0, 0, 0);
         }
     }
 
@@ -128,6 +131,18 @@ $tab-lighting: (
         }
     }
 
+    &:bottom > .tab-header-area {
+        -fx-padding: 0 2px 2px 0;
+    }
+
+    &:left > .tab-header-area {
+        -fx-padding: 0 0 2px 2px;
+    }
+
+    &:right > .tab-header-area {
+        -fx-padding: 4px 2px 2px 0;
+    }
+
     // The panel: raised, without an edge on the tabs' side (the tab row
     // draws that line).
     > .tab-content-area {
@@ -153,8 +168,10 @@ $tab-lighting: (
 
     // Tabs, lit for their side.
     @each $side, $lit in $tab-lighting {
+        $panel-edge: if($side == bottom or $side == right, 2px, 1px);
+
         &:#{$side} > .tab-header-area > .headers-region > .tab {
-            @include tab-edge(2px, 2px, 1px, -2px, nth($lit, 1), nth($lit, 2), nth($lit, 3));
+            @include tab-edge(2px, 2px, $panel-edge, -2px, nth($lit, 1), nth($lit, 2), nth($lit, 3));
         }
 
         &:#{$side} > .tab-header-area > .headers-region > .tab:selected {
@@ -162,11 +179,38 @@ $tab-lighting: (
         }
     }
 
-    // The line under the tab row is the panel's edge on that side: white
-    // above or left of the panel, black below or right of it.
+    // The tab row's background draws the panel's edge on the tabs' side, so
+    // that the selected tab can cover it. Above or left of the panel it is
+    // one white line. Below or right of it, it is two: grey (inner) and
+    // #404040 (outer); the unselected tabs leave both uncovered. The grey
+    // line's ends are the panel's side edges running on: white at the top or
+    // left end, #404040 at the other (1px images, since the row's height is
+    // not known here). In the row's own coordinates the panel is below.
+    &:bottom > .tab-header-area > .headers-region > .tab,
+    &:right > .tab-header-area > .headers-region > .tab {
+        -fx-padding: 4px 6px 2px 6px;   // 4 + 15 + 2 = 21px
+    }
+
     &:bottom > .tab-header-area > .tab-header-background,
     &:right > .tab-header-area > .tab-header-background {
-        -fx-border-color: transparent transparent c(button-dark-shadow) transparent;
+        -fx-border-color:
+            transparent transparent c(button-shadow) transparent,
+            transparent transparent c(button-dark-shadow) transparent;
+        -fx-border-width: 0 0 1px 0, 0 0 1px 0;
+        -fx-border-insets: 0 1px 0 1px, 0 0 1px 0;
+        -fx-background-repeat: no-repeat;
+        -fx-background-size: 1px 1px;
+        -fx-background-position: left bottom, right bottom;
+    }
+
+    // (Bottom tabs are turned 180 degrees: the row's left is the screen's
+    // right. Right tabs are turned 90: its left is the screen's top.)
+    &:bottom > .tab-header-area > .tab-header-background {
+        -fx-background-image: url($image-pixel-dark), url($image-pixel-white);
+    }
+
+    &:right > .tab-header-area > .tab-header-background {
+        -fx-background-image: url($image-pixel-white), url($image-pixel-dark);
     }
 
     &.floating > .tab-content-area {

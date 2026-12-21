@@ -6,12 +6,6 @@ Things the Windows 98/Me look needs that CSS alone can't do.
 
 - **Group box.** A non-collapsible TitledPane drawn as a Windows group box:
   an etched frame whose top line runs through the caption, broken around it.
-- **Tabs at the bottom, left and right.** The panel's edge on the tabs'
-  side should be two lines (shadow and dark shadow, or white for left),
-  with the selected tab covering both. Now it is one line, and the selected
-  tab doesn't join the panel. The tab header area is clipped to its own
-  box, so Fx98TabPaneSkin would have to let the selected tab reach into the
-  panel.
 - **Dialog buttons (ButtonBar).** Buttons centred, in Windows order
   (OK, Cancel, Apply), at least 75px wide, on every OS.
 - **Pointed slider thumb.** The thumb that points at the ticks (TBS_BOTH

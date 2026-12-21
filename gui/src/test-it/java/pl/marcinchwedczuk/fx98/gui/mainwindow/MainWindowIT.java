@@ -295,6 +295,23 @@ public class MainWindowIT {
         assertThat(middle.get(0).getBackground().getFills().get(4).getInsets().getLeft())
                 .as("unselected tab's left edge, 2px left of its box").isEqualTo(-2);
 
+        // Bottom tabs: the panel's bottom edge (grey, then #404040) runs under
+        // the unselected tabs; the selected tab covers it and joins the panel.
+        TabPane bottom = (TabPane) tileContent("Tabs at the bottom");
+        Region area = (Region) bottom.lookup(".tab-header-area");
+        int edgeY = (int) area.getBoundsInParent().getMinY();
+        WritableImage image = snapshot(bottom);
+        Bounds paneBounds = bottom.localToScene(bottom.getLayoutBounds());
+        List<Node> bottomTabs = List.copyOf(bottom.lookupAll(".tab"));
+        Node selectedTab = bottomTabs.stream().filter(tab -> hasPseudoClass(tab, "selected")).findFirst().orElseThrow();
+        Node otherTab = bottomTabs.stream().filter(tab -> !hasPseudoClass(tab, "selected")).findFirst().orElseThrow();
+        int selectedX = (int) (selectedTab.localToScene(selectedTab.getLayoutBounds()).getCenterX() - paneBounds.getMinX());
+        int otherX = (int) (otherTab.localToScene(otherTab.getLayoutBounds()).getCenterX() - paneBounds.getMinX());
+        assertThat(List.of(pixel(image, otherX, edgeY), pixel(image, otherX, edgeY + 1)))
+                .as("panel edge under an unselected tab").containsExactly("0x808080ff", "0x404040ff");
+        assertThat(List.of(pixel(image, selectedX, edgeY), pixel(image, selectedX, edgeY + 1)))
+                .as("selected tab joins the panel").containsExactly("0xd4d0c8ff", "0xd4d0c8ff");
+
         robot.clickOn("Switch to Modena");
     }
 
@@ -639,6 +656,10 @@ public class MainWindowIT {
         parameters.setTransform(Transform.scale(scale, scale));
         robot.interact(() -> image[0] = node.snapshot(parameters, null));
         return image[0];
+    }
+
+    private static String pixel(WritableImage image, int x, int y) {
+        return image.getPixelReader().getColor(x, y).toString();
     }
 
     private static List<String> fillColors(Region region) {

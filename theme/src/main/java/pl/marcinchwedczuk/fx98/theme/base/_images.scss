@@ -20,6 +20,11 @@ $image-radio-ring: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAA
 $image-tree-plus: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAkAAAAJCAYAAADgkQYQAAAAF0lEQVR42mNgoCX4T7Gi/1gwDa2jDAAAyMsI+C4RbRkAAAAASUVORK5CYII=";
 $image-tree-minus: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAkAAAAJCAYAAADgkQYQAAAAEUlEQVR42mNgGNzgPxY8aAEAN0EE/PeY58sAAAAASUVORK5CYII=";
 
+// Single pixels of button-highlight (white) and button-dark-shadow
+// (#404040): the panel edge's corners under bottom and right tabs.
+$image-pixel-white: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAADklEQVR4nGP4DwUMMAYAj4IP8TylVlEAAAAASUVORK5CYII=";
+$image-pixel-dark: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAEUlEQVR4nGNwcHD4D8IMMAYAOnQG/e3tajcAAAAASUVORK5CYII=";
+
 // Grey and white 4px squares behind semi-transparent colours (the custom
 // colour dialog).
 $image-transparent-pattern: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAIElEQVR42mP4TwAcOHAAL2YYNWBYGEBIASEwasCwMAAALvidrjY3/hgAAAAASUVORK5CYII=";
