@@ -409,6 +409,12 @@ public class MainWindowIT {
         assertThat(fillColors(action)).as("action part raised").startsWith("0x808080ff", "0xffffffff");
         assertThat(fillColors(arrow)).as("arrow part pushed in").startsWith("0xffffffff", "0x808080ff");
 
+        // Pressing the action part pushes in the whole button, arrow part too.
+        SplitMenuButton pressed = (SplitMenuButton) tileContent("Split button pressed (action part)")
+                .lookup(".split-menu-button");
+        assertThat(fillColors((Region) pressed.lookup(".label"))).as("pressed action part").startsWith("0xffffffff", "0x808080ff");
+        assertThat(fillColors((Region) pressed.lookup(".arrow-button"))).as("its arrow part").startsWith("0xffffffff", "0x808080ff");
+
         // Its menu drops under the button, level with its left edge. (The tile
         // near the top of the page: JavaFX keeps menus on screen, so one opened
         // near the bottom of the small headless screen is moved up.)

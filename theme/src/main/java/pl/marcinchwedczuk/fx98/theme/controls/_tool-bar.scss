@@ -72,11 +72,16 @@
 .tool-bar .toggle-button:armed,
 .tool-bar .menu-button:showing,
 .tool-bar .split-menu-button:armed > .label,
+.tool-bar .split-menu-button:armed > .arrow-button,
 .tool-bar .split-menu-button:showing > .arrow-button {
     @include bevel-thin-sunken;
     -fx-padding: (2px + $text-line-correction) 1px -1px 3px;
 }
 
+// The drop-down part is pushed in while its menu is open, and also while the
+// action part is pressed: the whole button goes down (comctl32 draws it
+// pressed for a pressed button as well as for an open menu).
+.tool-bar .split-menu-button:armed > .arrow-button,
 .tool-bar .split-menu-button:showing > .arrow-button {
     -fx-padding: 1px 3px -1px 5px;
 }

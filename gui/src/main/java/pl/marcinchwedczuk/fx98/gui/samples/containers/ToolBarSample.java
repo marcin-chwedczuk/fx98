@@ -51,6 +51,7 @@ public class ToolBarSample implements ComponentSample {
                 .tile("Disabled", disabled(toolBar(-1, -1)))
                 .tile("Split button (Internet Explorer)", explorerBar(null))
                 .tile("Split button hover", explorerBar(ForcedState::hovered))
+                .tile("Split button pressed (action part)", explorerBar(back -> pressed((SplitMenuButton) back)))
                 .tile("Split button menu open", explorerBar(ForcedState::showing));
 
         page.variants()
