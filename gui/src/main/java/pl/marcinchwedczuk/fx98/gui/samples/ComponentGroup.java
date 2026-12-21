@@ -18,6 +18,7 @@ public enum ComponentGroup {
     CONTAINERS_AND_SCROLLING("Containers & Scrolling", FontAwesomeSolid.LAYER_GROUP),
     LABELS_AND_DECORATION("Labels & Decoration", FontAwesomeSolid.TAG),
     DIALOGS("Dialogs", FontAwesomeSolid.WINDOW_MAXIMIZE),
+    WINDOWS("Windows & MDI", FontAwesomeSolid.WINDOW_RESTORE),
     CHARTS("Charts", FontAwesomeSolid.CHART_BAR),
     WEB("Web", FontAwesomeSolid.GLOBE);
 

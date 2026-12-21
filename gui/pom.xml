@@ -27,6 +27,7 @@
             --add-opens pl.marcinchwedczuk.fx98.gui/pl.marcinchwedczuk.fx98.gui.samples.textinput=ALL-UNNAMED
             --add-opens pl.marcinchwedczuk.fx98.gui/pl.marcinchwedczuk.fx98.gui.samples.choosers=ALL-UNNAMED
             --add-opens pl.marcinchwedczuk.fx98.gui/pl.marcinchwedczuk.fx98.gui.samples.values=ALL-UNNAMED
+            --add-opens pl.marcinchwedczuk.fx98.gui/pl.marcinchwedczuk.fx98.gui.samples.windows=ALL-UNNAMED
             --add-opens pl.marcinchwedczuk.fx98.gui/pl.marcinchwedczuk.fx98.gui.samples.lists=ALL-UNNAMED
             --add-opens pl.marcinchwedczuk.fx98.gui/pl.marcinchwedczuk.fx98.gui.samples.menus=ALL-UNNAMED
             --add-opens pl.marcinchwedczuk.fx98.gui/pl.marcinchwedczuk.fx98.gui.samples.containers=ALL-UNNAMED
@@ -45,6 +46,10 @@
         <dependency>
             <groupId>pl.marcinchwedczuk.fx98</groupId>
             <artifactId>theme</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>pl.marcinchwedczuk.fx98</groupId>
+            <artifactId>controls</artifactId>
         </dependency>
 
         <!-- External -->

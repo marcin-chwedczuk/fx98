@@ -1,0 +1,191 @@
+// Window frames, captions and MDI (the fx98 controls module: WindowFrame,
+// CaptionButton, MdiDesktop, MdiMenuBar).
+//
+// Metrics from Windows (Wine's win32u defwnd.c and sysparams.c): an EDGE_RAISED
+// frame, 3px for a dialog (SM_CXDLGFRAME) and 4px when sizable (SM_CXFRAME,
+// the extra pixel is the face); an 18px caption (SM_CYCAPTION - 1) over a 1px
+// face line; 16x14 caption buttons 2px from the caption's top and right.
+
+.window-frame {
+    @include bevel-raised;
+    -fx-padding: 3px;
+
+    &:sizable {
+        -fx-padding: 4px;
+    }
+
+    // A maximized window's frame lies outside the screen (or the MDI desktop).
+    &:maximized {
+        @include flat(c(button-face));
+        -fx-padding: 0;
+    }
+}
+
+// The caption: the solid start colour behind the icon, the gradient under the
+// title and the solid end colour behind the buttons.
+.title-bar {
+    -fx-background-color: c(inactive-caption);
+
+    > .caption-gradient {
+        -fx-background-color: linear-gradient(to right, c(inactive-caption), c(inactive-caption-end));
+    }
+
+    > .caption-gradient-end {
+        -fx-background-color: c(inactive-caption-end);
+    }
+
+    > .title {
+        -fx-font-weight: bold;
+        -fx-text-fill: c(inactive-caption-text);
+        -fx-text-overrun: ellipsis;
+        -fx-padding: 0;
+    }
+
+    &:active {
+        -fx-background-color: c(active-caption);
+
+        > .caption-gradient {
+            -fx-background-color: linear-gradient(to right, c(active-caption), c(active-caption-end));
+        }
+
+        > .caption-gradient-end {
+            -fx-background-color: c(active-caption-end);
+        }
+
+        > .title {
+            -fx-text-fill: c(caption-text);
+        }
+    }
+}
+
+// Caption buttons: a push button's bevel without the black frame. The glyph
+// sits at Windows' place in the 16x14 button (the padding), and moves 1px
+// right and down while pressed.
+@mixin caption-glyph-padding($top, $right, $bottom, $left) {
+    -fx-padding: $top $right $bottom $left;
+
+    &:armed {
+        -fx-padding: ($top + 1px) ($right - 1px) ($bottom - 1px) ($left + 1px);
+    }
+}
+
+.caption-button {
+    @include bevel-button;
+    -fx-min-width: 16px;
+    -fx-pref-width: 16px;
+    -fx-max-width: 16px;
+    -fx-min-height: 14px;
+    -fx-pref-height: 14px;
+    -fx-max-height: 14px;
+    -fx-label-padding: 0;
+    -fx-opacity: 1;
+
+    &:armed {
+        @include bevel-button-pushed-unfocused;
+    }
+
+    > .glyph > .glyph-shadow {
+        -fx-translate-x: 1px;
+        -fx-translate-y: 1px;
+    }
+
+    &.close {
+        @include caption-glyph-padding(3px, 4px, 4px, 4px);
+        > .glyph > * { @include glyph(close); }
+    }
+
+    &.minimize {
+        @include caption-glyph-padding(9px, 6px, 3px, 4px);
+        > .glyph > * { @include glyph(caption-min); }
+    }
+
+    &.maximize {
+        @include caption-glyph-padding(2px, 4px, 3px, 3px);
+        > .glyph > * { @include glyph(caption-max); }
+    }
+
+    &.restore {
+        @include caption-glyph-padding(2px, 5px, 3px, 3px);
+        > .glyph > * { @include glyph(caption-restore); }
+    }
+
+    &.help {
+        @include caption-glyph-padding(2px, 5px, 3px, 5px);
+        > .glyph > * { @include glyph(caption-help); }
+    }
+
+    // The white copy shows only under a greyed glyph.
+    > .glyph > .glyph-shadow {
+        -fx-background-color: transparent;
+    }
+
+    &:disabled {
+        -fx-opacity: 1;
+
+        > .glyph > .glyph-mark {
+            -fx-background-color: c(gray-text);
+        }
+
+        > .glyph > .glyph-shadow {
+            -fx-background-color: c(button-highlight);
+        }
+    }
+}
+
+// The system menu's glyphs (Windows draws the caption glyphs there).
+.caption-glyph {
+    &.close { @include glyph(close, c(menu-text)); }
+    &.minimize { @include glyph(caption-min, c(menu-text)); }
+    &.maximize { @include glyph(caption-max, c(menu-text)); }
+    &.restore { @include glyph(caption-restore, c(menu-text)); }
+    &.help { @include glyph(caption-help, c(menu-text)); }
+}
+
+.menu-item:focused > .left-container > .caption-glyph {
+    -fx-background-color: c(highlight-text);
+}
+
+.menu-item:disabled > .left-container > .caption-glyph {
+    -fx-background-color: c(gray-text);
+}
+
+// The default command (Close) is bold.
+.menu-item.default-item > .label {
+    -fx-font-weight: bold;
+}
+
+// ---- MDI ----
+
+// The MDI client area: application-workspace grey in a sunken edge.
+.mdi-desktop {
+    @include bevel-sunken(c(app-workspace));
+    -fx-padding: 2px;
+}
+
+// The menu bar of an MDI application, with a maximized child's icon and
+// buttons at its ends.
+.mdi-menu-bar {
+    -fx-background-color: c(menu);
+    -fx-padding: 0 2px 0 0;
+
+    > .mdi-child-icon {
+        -fx-min-width: 16px;
+        -fx-min-height: 16px;
+        -fx-max-width: 16px;
+        -fx-max-height: 16px;
+        -fx-translate-x: 2px;
+        -fx-padding: 0;
+    }
+
+    > .mdi-child-buttons {
+        -fx-padding: 0;
+    }
+}
+
+// A child without an icon: a little page.
+.mdi-menu-bar > .mdi-child-icon > .default-icon {
+    -fx-background-color: c(window-text), c(window);
+    -fx-background-insets: 1px 2px 1px 2px, 2px 3px 2px 3px;
+    -fx-min-width: 16px;
+    -fx-min-height: 16px;
+}

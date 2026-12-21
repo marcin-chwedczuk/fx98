@@ -14,6 +14,7 @@
     <modules>
         <module>domain</module>
         <module>theme</module>
+        <module>controls</module>
         <module>gui</module>
     </modules>
 
@@ -72,6 +73,11 @@
             <dependency>
                 <groupId>pl.marcinchwedczuk.fx98</groupId>
                 <artifactId>theme</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>pl.marcinchwedczuk.fx98</groupId>
+                <artifactId>controls</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

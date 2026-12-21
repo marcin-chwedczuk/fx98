@@ -1,0 +1,36 @@
+// The status bar (the fx98 controls module's StatusBar): 1px sunken panes 2px
+// apart, 2px below the content, and the size grip at the bottom right.
+
+.status-bar {
+    -fx-background-color: c(button-face);
+    -fx-padding: 2px 0 0 0;
+}
+
+.status-bar-pane {
+    @include bevel-thin-sunken;
+    -fx-padding: 0 3px 0 3px;
+    -fx-min-height: 18px;
+    -fx-pref-height: 18px;
+    -fx-text-fill: c(button-text);
+    -fx-text-overrun: ellipsis;
+    -fx-graphic-text-gap: 3px;
+}
+
+// The grip covers the last pane's corner with the face, then draws its ridges.
+.size-grip {
+    -fx-background-color: c(button-face);
+    -fx-min-width: 13px;
+    -fx-min-height: 13px;
+    -fx-max-width: 13px;
+    -fx-max-height: 13px;
+
+    > .grip-light {
+        @include glyph(grip-light, c(button-highlight));
+    }
+
+    > .grip-shadow {
+        @include glyph(grip-shadow, c(button-shadow));
+        -fx-translate-x: 1px;
+        -fx-translate-y: 1px;
+    }
+}

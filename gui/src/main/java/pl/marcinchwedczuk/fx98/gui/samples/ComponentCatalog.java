@@ -54,6 +54,11 @@ import pl.marcinchwedczuk.fx98.gui.samples.textinput.TextFieldSample;
 import pl.marcinchwedczuk.fx98.gui.samples.values.ProgressBarSample;
 import pl.marcinchwedczuk.fx98.gui.samples.values.ProgressIndicatorSample;
 import pl.marcinchwedczuk.fx98.gui.samples.values.SliderSample;
+import pl.marcinchwedczuk.fx98.gui.samples.windows.DialogWindowSample;
+import pl.marcinchwedczuk.fx98.gui.samples.windows.MdiDesktopSample;
+import pl.marcinchwedczuk.fx98.gui.samples.windows.MessageBoxSample;
+import pl.marcinchwedczuk.fx98.gui.samples.windows.StatusBarSample;
+import pl.marcinchwedczuk.fx98.gui.samples.windows.WindowFrameSample;
 
 import java.util.List;
 
@@ -115,6 +120,12 @@ public final class ComponentCatalog {
                     new LabelSample(),
                     new SeparatorSample(),
                     new TooltipSample());
+            case WINDOWS -> List.of(
+                    new WindowFrameSample(),
+                    new MdiDesktopSample(),
+                    new StatusBarSample(),
+                    new MessageBoxSample(),
+                    new DialogWindowSample());
             case DIALOGS -> List.of(
                     new AlertSample(),
                     new DialogPaneSample(),

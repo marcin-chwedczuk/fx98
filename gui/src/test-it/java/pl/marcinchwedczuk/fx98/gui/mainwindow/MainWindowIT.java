@@ -62,6 +62,16 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
+import javafx.geometry.Point2D;
+import javafx.geometry.Rectangle2D;
+import javafx.stage.Screen;
+import javafx.stage.Stage;
+import javafx.stage.StageStyle;
+import javafx.stage.Modality;
+import pl.marcinchwedczuk.fx98.controls.CaptionButton;
+import pl.marcinchwedczuk.fx98.controls.MdiDesktop;
+import pl.marcinchwedczuk.fx98.controls.MdiWindow;
+import pl.marcinchwedczuk.fx98.controls.WindowFrame;
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class MainWindowIT {
@@ -630,6 +640,146 @@ public class MainWindowIT {
             assertThat(tabs).filteredOn(tab -> tab != selected).allSatisfy(tab -> assertThat(selected.getViewOrder())
                     .as("the selected tab is drawn over the others").isLessThan(tab.getViewOrder()));
         }
+
+        robot.clickOn("Switch to Modena");
+    }
+
+    @Test
+    public void fx98_draws_window_captions_like_windows() {
+        robot.clickOn("Switch to fx98");
+        select(tree(), sampleItem(ComponentGroup.WINDOWS, "WindowFrame"));
+        // A dialog frame (3px) whose maximize button is greyed; 260px wide.
+        WindowFrame frame = (WindowFrame) tileContent("Maximize not allowed");
+        scrollIntoView(frame);
+        WritableImage image = snapshot(frame);
+
+        assertThat(pixel(image, 0, 0)).as("the frame's outer lit line").isEqualTo("0xd4d0c8ff");
+        assertThat(pixel(image, 1, 1)).as("the frame's inner lit line").isEqualTo("0xffffffff");
+        assertThat(pixel(image, 3, 4)).as("the active caption's start colour").isEqualTo("0x0a246aff");
+        // The close button: 16x14, 2px from the caption's top and right.
+        assertThat(pixel(image, 239, 5)).as("close button highlight").isEqualTo("0xffffffff");
+        assertThat(pixel(image, 254, 18)).as("close button outer shadow").isEqualTo("0x404040ff");
+        assertThat(pixel(image, 243, 8)).as("close glyph").isEqualTo("0x000000ff");
+        // Minimize and maximize touch; maximize stands 2px from close.
+        assertThat(pixel(image, 220, 18)).as("maximize button's bottom right").isEqualTo("0x404040ff");
+        assertThat(pixel(image, 237, 10)).as("caption between maximize and close").isNotEqualTo("0xd4d0c8ff");
+        // The greyed maximize glyph, with its white copy 1px right and down.
+        assertThat(pixel(image, 224, 7)).as("greyed glyph").isEqualTo("0x808080ff");
+        assertThat(pixel(image, 233, 9)).as("greyed glyph's white copy").isEqualTo("0xffffffff");
+        // The 1px face line under the 18px caption.
+        assertThat(pixel(image, 100, 21)).isEqualTo("0xd4d0c8ff");
+
+        robot.clickOn("Switch to Modena");
+    }
+
+    @Test
+    public void a_decorated_window_maximizes_restores_and_closes() {
+        robot.clickOn("Switch to fx98");
+        select(tree(), sampleItem(ComponentGroup.WINDOWS, "WindowFrame"));
+        Node open = robot.lookup("_Explorer window").query();
+        scrollIntoView(open);
+        robot.clickOn(open);
+        WaitForAsyncUtils.waitForFxEvents();
+
+        Stage stage = robot.listTargetWindows().stream()
+                .filter(w -> w instanceof Stage s && "My Documents".equals(s.getTitle()))
+                .map(Stage.class::cast).findFirst().orElseThrow();
+        WindowFrame frame = (WindowFrame) stage.getScene().getRoot();
+        assertThat(stage.getStyle()).isEqualTo(StageStyle.UNDECORATED);
+        assertThat(frame.getTitle()).isEqualTo("My Documents");
+
+        double width = stage.getWidth();
+        robot.clickOn(frame.getCaptionButton(CaptionButton.Kind.MAXIMIZE));
+        WaitForAsyncUtils.waitForFxEvents();
+        Rectangle2D screen = Screen.getPrimary().getVisualBounds();
+        assertThat(frame.isMaximized()).isTrue();
+        assertThat(stage.getWidth()).isEqualTo(screen.getWidth());
+        assertThat(frame.getCaptionButton(CaptionButton.Kind.MAXIMIZE).getKind()).isEqualTo(CaptionButton.Kind.RESTORE);
+        assertThat(frame.lookup(".size-grip").isVisible()).as("no size grip while maximized").isFalse();
+
+        robot.clickOn(frame.getCaptionButton(CaptionButton.Kind.MAXIMIZE));
+        WaitForAsyncUtils.waitForFxEvents();
+        assertThat(frame.isMaximized()).isFalse();
+        assertThat(stage.getWidth()).isEqualTo(width);
+
+        // Drag the right edge 30px wider.
+        Bounds b = frame.localToScreen(frame.getLayoutBounds());
+        robot.moveTo(new Point2D(b.getMaxX() - 2, b.getMinY() + b.getHeight() / 2))
+                .press(MouseButton.PRIMARY).moveBy(30, 0).release(MouseButton.PRIMARY);
+        WaitForAsyncUtils.waitForFxEvents();
+        assertThat(stage.getWidth()).isEqualTo(width + 30);
+
+        robot.clickOn(frame.getCaptionButton(CaptionButton.Kind.CLOSE));
+        WaitForAsyncUtils.waitForFxEvents();
+        assertThat(stage.isShowing()).isFalse();
+
+        robot.clickOn("Switch to Modena");
+    }
+
+    @Test
+    public void a_maximized_mdi_child_merges_into_the_application() {
+        robot.clickOn("Switch to fx98");
+        select(tree(), sampleItem(ComponentGroup.WINDOWS, "MdiDesktop"));
+        WindowFrame app = (WindowFrame) tileContent("An MDI application inline (its own caption buttons do nothing here)");
+        scrollIntoView(app);
+        MdiDesktop desktop = (MdiDesktop) app.lookup(".mdi-desktop");
+        MdiWindow first = desktop.getWindows().get(0);
+        MdiWindow last = desktop.getWindows().get(2);
+        assertThat(desktop.getActiveWindow()).isSameAs(last);
+        assertThat(last.isActive()).isTrue();
+        assertThat(first.isActive()).isFalse();
+
+        // Minimizing the active child activates the next one.
+        robot.clickOn(last.getCaptionButton(CaptionButton.Kind.MINIMIZE));
+        WaitForAsyncUtils.waitForFxEvents();
+        assertThat(last.isMinimized()).isTrue();
+        assertThat(desktop.getActiveWindow()).isNotSameAs(last);
+        assertThat(last.getHeight()).as("a minimized child is just a caption").isLessThan(30);
+
+        MdiWindow active = desktop.getActiveWindow();
+        robot.clickOn(active.getCaptionButton(CaptionButton.Kind.MAXIMIZE));
+        WaitForAsyncUtils.waitForFxEvents();
+        assertThat(desktop.getMaximizedWindow()).isSameAs(active);
+        assertThat(app.getTitle()).isEqualTo("MDI Editor - [" + active.getTitle() + "]");
+        assertThat(app.lookup(".mdi-child-buttons").isVisible()).isTrue();
+        assertThat(active.lookup(".title-bar").isVisible()).as("the child's caption is merged").isFalse();
+        assertThat(active.getWidth()).isEqualTo(desktop.getWidth() - 4);
+
+        robot.clickOn(app.lookup(".mdi-child-buttons .restore"));
+        WaitForAsyncUtils.waitForFxEvents();
+        assertThat(desktop.getMaximizedWindow()).isNull();
+        assertThat(app.getTitle()).isEqualTo("MDI Editor");
+        assertThat(app.lookup(".mdi-child-buttons").isVisible()).isFalse();
+
+        // Ctrl+F4 closes the active child.
+        int before = desktop.getWindows().size();
+        robot.press(KeyCode.CONTROL).press(KeyCode.F4).release(KeyCode.F4).release(KeyCode.CONTROL);
+        WaitForAsyncUtils.waitForFxEvents();
+        assertThat(desktop.getWindows()).hasSize(before - 1).doesNotContain(active);
+
+        robot.clickOn("Switch to Modena");
+    }
+
+    @Test
+    public void a_message_box_answers_with_a_buttons_letter() {
+        robot.clickOn("Switch to fx98");
+        select(tree(), sampleItem(ComponentGroup.WINDOWS, "MessageBox"));
+        Node open = robot.lookup("YES NO CANCEL").query();
+        scrollIntoView(open);
+        robot.clickOn(open);
+        WaitForAsyncUtils.waitForFxEvents();
+        Stage box = robot.listTargetWindows().stream()
+                .filter(w -> w instanceof Stage s && s.isShowing() && "fx98".equals(s.getTitle()))
+                .map(Stage.class::cast).findFirst().orElseThrow();
+        assertThat(box.getModality()).isEqualTo(Modality.WINDOW_MODAL);
+        WindowFrame frame = (WindowFrame) box.getScene().getRoot();
+        assertThat(frame.getCaptionButton(CaptionButton.Kind.MINIMIZE).isVisible()).isFalse();
+        assertThat(frame.getCaptionButton(CaptionButton.Kind.CLOSE).isDisabled()).isFalse();
+
+        robot.type(KeyCode.N);
+        WaitForAsyncUtils.waitForFxEvents();
+        assertThat(box.isShowing()).isFalse();
+        assertThat(robot.lookup("Answer: NO").tryQuery()).isPresent();
 
         robot.clickOn("Switch to Modena");
     }

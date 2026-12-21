@@ -16,7 +16,16 @@ $glyphs: (
     arrow-left-small: ("M2 0h1v1h-1zM1 1h2v1h-2zM0 2h3v1h-3zM1 3h2v1h-2zM2 4h1v1h-1z", 3px, 5px),
     arrow-right-small: ("M0 0h1v1h-1zM0 1h2v1h-2zM0 2h3v1h-3zM0 3h2v1h-2zM0 4h1v1h-1z", 3px, 5px),
     chevron: ("M0 0h2v1h-2zM4 0h2v1h-2zM1 1h2v1h-2zM5 1h2v1h-2zM2 2h2v1h-2zM6 2h2v1h-2zM1 3h2v1h-2zM5 3h2v1h-2zM0 4h2v1h-2zM4 4h2v1h-2z", 8px, 5px),
-    chevron-down: ("M0 0h1v1h-1zM4 0h1v1h-1zM0 1h2v1h-2zM3 1h2v1h-2zM1 2h3v1h-3zM2 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM0 5h2v1h-2zM3 5h2v1h-2zM1 6h3v1h-3zM2 7h1v1h-1z", 5px, 8px)
+    chevron-down: ("M0 0h1v1h-1zM4 0h1v1h-1zM0 1h2v1h-2zM3 1h2v1h-2zM1 2h3v1h-3zM2 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM0 5h2v1h-2zM3 5h2v1h-2zM1 6h3v1h-3zM2 7h1v1h-1z", 5px, 8px),
+    // Caption buttons (Marlett 0-3 and s at the caption button size).
+    caption-min: ("M0 0h6v1h-6zM0 1h6v1h-6z", 6px, 2px),
+    caption-max: ("M0 0h9v1h-9zM0 1h9v1h-9zM0 2h1v1h-1zM8 2h1v1h-1zM0 3h1v1h-1zM8 3h1v1h-1zM0 4h1v1h-1zM8 4h1v1h-1zM0 5h1v1h-1zM8 5h1v1h-1zM0 6h1v1h-1zM8 6h1v1h-1zM0 7h1v1h-1zM8 7h1v1h-1zM0 8h9v1h-9z", 9px, 9px),
+    caption-restore: ("M2 0h6v1h-6zM2 1h6v1h-6zM2 2h1v1h-1zM7 2h1v1h-1zM0 3h6v1h-6zM7 3h1v1h-1zM0 4h6v1h-6zM7 4h1v1h-1zM0 5h1v1h-1zM5 5h3v1h-3zM0 6h1v1h-1zM5 6h1v1h-1zM0 7h1v1h-1zM5 7h1v1h-1zM0 8h6v1h-6z", 8px, 9px),
+    caption-help: ("M1 0h4v1h-4zM0 1h2v1h-2zM4 1h2v1h-2zM0 2h2v1h-2zM4 2h2v1h-2zM3 3h2v1h-2zM2 4h2v1h-2zM2 5h2v1h-2zM2 7h2v1h-2zM2 8h2v1h-2z", 6px, 9px),
+    // The status bar's size grip: three ridges, white (light) over grey
+    // (shadow; drawn 1px right and down of the light's 12x12 box).
+    grip-light: ("M11 0h1v1h-1zM10 1h1v1h-1zM9 2h1v1h-1zM8 3h1v1h-1zM7 4h1v1h-1zM11 4h1v1h-1zM6 5h1v1h-1zM10 5h1v1h-1zM5 6h1v1h-1zM9 6h1v1h-1zM4 7h1v1h-1zM8 7h1v1h-1zM3 8h1v1h-1zM7 8h1v1h-1zM11 8h1v1h-1zM2 9h1v1h-1zM6 9h1v1h-1zM10 9h1v1h-1zM1 10h1v1h-1zM5 10h1v1h-1zM9 10h1v1h-1zM0 11h1v1h-1zM4 11h1v1h-1zM8 11h1v1h-1z", 12px, 12px),
+    grip-shadow: ("M10 0h1v1h-1zM9 1h2v1h-2zM8 2h2v1h-2zM7 3h2v1h-2zM6 4h2v1h-2zM10 4h1v1h-1zM5 5h2v1h-2zM9 5h2v1h-2zM4 6h2v1h-2zM8 6h2v1h-2zM3 7h2v1h-2zM7 7h2v1h-2zM2 8h2v1h-2zM6 8h2v1h-2zM10 8h1v1h-1zM1 9h2v1h-2zM5 9h2v1h-2zM9 9h2v1h-2zM0 10h2v1h-2zM4 10h2v1h-2zM8 10h2v1h-2z", 11px, 11px)
 );
 
 // Draws a glyph from $glyphs in the given colour, at its natural size.

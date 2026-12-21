@@ -1,0 +1,56 @@
+// Dialog boxes and message boxes (the fx98 controls module's DialogWindow and
+// MessageBox): 11px margins, 75x23 buttons 6px apart.
+
+.dialog-window {
+    -fx-background-color: c(button-face);
+
+    > .dialog-content {
+        -fx-padding: 11px;
+    }
+
+    > .dialog-buttons {
+        -fx-spacing: 6px;
+        -fx-padding: 0 11px 11px 11px;
+        -fx-alignment: center-right;
+
+        > .button {
+            -fx-min-width: 75px;
+        }
+    }
+}
+
+// A message box: the icon left of the text, the buttons centred.
+.dialog-window.message-box {
+    > .dialog-content {
+        -fx-padding: 11px 11px 12px 11px;
+    }
+
+    > .dialog-buttons {
+        -fx-alignment: center;
+    }
+}
+
+.message-box-body {
+    -fx-spacing: 15px;
+    -fx-min-height: 32px;
+}
+
+.message-box-text {
+    -fx-text-fill: c(window-text);
+    -fx-padding: 0 7px 0 0;
+}
+
+// A group box (the controls module's GroupBox): an etched frame, its title on
+// the face over the top line.
+.group-box {
+    -fx-padding: 4px 9px 9px 9px;
+
+    > .frame {
+        @include bevel-etched;
+    }
+
+    > .title {
+        -fx-background-color: c(button-face);
+        -fx-padding: 0 2px;
+    }
+}

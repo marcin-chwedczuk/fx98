@@ -1,6 +1,7 @@
 module pl.marcinchwedczuk.fx98.gui {
     requires pl.marcinchwedczuk.fx98.domain;
     requires pl.marcinchwedczuk.fx98.theme;
+    requires pl.marcinchwedczuk.fx98.controls;
 
     requires javafx.controls;
     requires javafx.fxml;
@@ -21,6 +22,7 @@ module pl.marcinchwedczuk.fx98.gui {
     exports pl.marcinchwedczuk.fx98.gui.samples.charts;
     exports pl.marcinchwedczuk.fx98.gui.samples.dialogs;
     exports pl.marcinchwedczuk.fx98.gui.samples.labels;
+    exports pl.marcinchwedczuk.fx98.gui.samples.windows;
 
     // Allow @FXML injection to private fields.
     opens pl.marcinchwedczuk.fx98.gui.mainwindow;

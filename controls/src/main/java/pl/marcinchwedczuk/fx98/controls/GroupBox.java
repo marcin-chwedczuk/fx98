@@ -1,0 +1,98 @@
+package pl.marcinchwedczuk.fx98.controls;
+
+import javafx.beans.property.ObjectProperty;
+import javafx.beans.property.SimpleObjectProperty;
+import javafx.beans.property.StringProperty;
+import javafx.geometry.Insets;
+import javafx.scene.Node;
+import javafx.scene.control.Label;
+import javafx.scene.layout.Region;
+
+/**
+ * A group box: an etched frame with a title over its top edge, around
+ * related controls (Notepad's Find dialog's "Direction"). The title sits 8px
+ * from the left, the line passing through its middle.
+ *
+ * <p>Style class {@code group-box}, with {@code frame} (the etched edge) and
+ * {@code title}; the padding is the room between the frame and the content.
+ */
+public class GroupBox extends Region {
+    private static final double TITLE_X = 6;
+
+    private final Label title = new Label();
+    private final Region frame = new Region();
+    private final ObjectProperty<Node> content = new SimpleObjectProperty<>(this, "content");
+
+    public GroupBox() {
+        this("", null);
+    }
+
+    public GroupBox(String title, Node content) {
+        getStyleClass().add("group-box");
+        frame.getStyleClass().add("frame");
+        this.title.getStyleClass().add("title");
+        this.title.setMnemonicParsing(true);
+        this.title.setText(title);
+        getChildren().addAll(frame, this.title);
+        this.content.addListener((obs, old, now) -> {
+            if (old != null) getChildren().remove(old);
+            if (now != null) getChildren().add(now);
+        });
+        setContent(content);
+    }
+
+    public final StringProperty titleProperty() { return title.textProperty(); }
+    public final String getTitle() { return title.getText(); }
+    public final void setTitle(String value) { title.setText(value); }
+
+    public final ObjectProperty<Node> contentProperty() { return content; }
+    public final Node getContent() { return content.get(); }
+    public final void setContent(Node value) { content.set(value); }
+
+    /** The title label, e.g. for {@link Label#setLabelFor}. */
+    public Label getTitleLabel() {
+        return title;
+    }
+
+    private double titleHeight() {
+        return title.getText() == null || title.getText().isEmpty() ? 0 : title.prefHeight(-1);
+    }
+
+    @Override
+    protected void layoutChildren() {
+        double th = titleHeight();
+        double lineY = Math.floor(th / 2);
+        frame.resizeRelocate(0, lineY, getWidth(), Math.max(0, getHeight() - lineY));
+        double tw = Math.min(title.prefWidth(-1), Math.max(0, getWidth() - 2 * TITLE_X));
+        title.resizeRelocate(TITLE_X, 0, tw, th);
+        title.setVisible(th > 0);
+        Node c = getContent();
+        if (c != null) {
+            Insets in = getInsets();
+            c.resizeRelocate(in.getLeft(), th + in.getTop(),
+                    Math.max(0, getWidth() - in.getLeft() - in.getRight()),
+                    Math.max(0, getHeight() - th - in.getTop() - in.getBottom()));
+        }
+    }
+
+    @Override
+    protected double computePrefWidth(double height) {
+        Insets in = getInsets();
+        Node c = getContent();
+        double cw = c == null ? 0 : c.prefWidth(-1);
+        return Math.max(in.getLeft() + cw + in.getRight(), title.prefWidth(-1) + 2 * TITLE_X);
+    }
+
+    @Override
+    protected double computePrefHeight(double width) {
+        Insets in = getInsets();
+        Node c = getContent();
+        double ch = c == null ? 0 : c.prefHeight(-1);
+        return titleHeight() + in.getTop() + ch + in.getBottom();
+    }
+
+    @Override
+    protected double computeMinHeight(double width) {
+        return computePrefHeight(width);
+    }
+}

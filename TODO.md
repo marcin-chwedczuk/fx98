@@ -6,6 +6,8 @@ Things the Windows 98/Me look needs that CSS alone can't do.
 
 - **Group box.** A non-collapsible TitledPane drawn as a Windows group box:
   an etched frame whose top line runs through the caption, broken around it.
+  (The controls module now has a GroupBox control; a skin would still let
+  plain TitledPanes look like one.)
 - **Dialog buttons (ButtonBar).** Buttons centred, in Windows order
   (OK, Cancel, Apply), at least 75px wide, on every OS.
 - **Pointed slider thumb.** The thumb that points at the ticks (TBS_BOTH
@@ -31,3 +33,17 @@ it was unclear or our reading of it disagreed.
 - Disabled static label emboss.
 - Column header sort arrow and text inset.
 - Push button focus rectangle inset (3px or 4px).
+
+## Controls module (window frames, MDI, status bar, dialogs)
+
+- Check in PCjs: the message box margins, icon-to-text gap and button
+  spacing (taken from Wine's MSGBOX_OnInit and memory), the restore glyph,
+  and the caption text's vertical position (ours is 1px lower than Explorer's,
+  likely the font).
+- The Window menu lists every child; Windows stops at 9 and adds
+  "More Windows...".
+- System menu Move/Size: the keyboard mode ends on Enter or Esc only; Windows
+  also ends it on a mouse click and lets the mouse drag the outline.
+- A maximized top-level window doesn't follow a screen change (resolution,
+  moving between monitors) until it is restored and maximized again.
+- Placeholder message box icons; swap in the icon library's when it comes.
