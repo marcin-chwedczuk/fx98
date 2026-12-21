@@ -4,11 +4,11 @@
 // the selected tab's text while the tab pane has keyboard focus.
 //
 // Windows draws the selected tab 2px wider on each side, over both
-// neighbours. The skin fixes every tab's view order, so a tab is always
-// drawn over the one before it: each tab's shape is shifted 2px left (its
-// last 2px are left to the next tab), and the selected tab reaches 2px
-// further left, over the previous tab. On the right it ends where the next
-// tab begins.
+// neighbours. Each tab's shape is shifted 2px left (its last 2px are left to
+// the next tab, whose left edge they hold), and the selected tab reaches 2px
+// further out on both sides. Fx98TabPaneSkin lets the shapes leave the
+// tabs' boxes (the default skin clips each tab to its box, which cut off
+// every left edge) and draws the selected tab over the others.
 
 // A tab's edge, open at the bottom of its own (unrotated) box. For top
 // tabs: white left and top (with a cut corner pixel), dark grey and black
@@ -52,6 +52,7 @@ $tab-lighting: (
 );
 
 .tab-pane {
+    -fx-skin: "pl.marcinchwedczuk.fx98.theme.skins.Fx98TabPaneSkin";
     -fx-tab-min-height: 15px;
     -fx-tab-max-height: 15px;
 
@@ -157,7 +158,7 @@ $tab-lighting: (
         }
 
         &:#{$side} > .tab-header-area > .headers-region > .tab:selected {
-            @include tab-edge(0, 2px, 0, -4px, nth($lit, 1), nth($lit, 2), nth($lit, 3));
+            @include tab-edge(0, 0, 0, -4px, nth($lit, 1), nth($lit, 2), nth($lit, 3));
         }
     }
 

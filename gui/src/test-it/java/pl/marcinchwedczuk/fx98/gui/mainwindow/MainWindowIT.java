@@ -281,6 +281,19 @@ public class MainWindowIT {
         assertThat(tabs.get(0).getBackground().getFills().get(0).getInsets().getLeft())
                 .as("selected tab reaches 2px over the previous one").isEqualTo(-4);
 
+        // The tabs' edges reach out of their boxes, so they must not be
+        // clipped to them (the default skin's clip cut off every left edge),
+        // and the selected tab is drawn over its neighbours.
+        List<Region> middle = tileContent("Middle tab selected").lookupAll(".tab").stream()
+                .map(Region.class::cast).toList();
+        assertThat(middle).allSatisfy(tab -> assertThat(tab.getClip()).isNull());
+        assertThat(middle.get(1).getViewOrder()).isLessThan(middle.get(0).getViewOrder());
+        assertThat(middle.get(1).getViewOrder()).isLessThan(middle.get(2).getViewOrder());
+        assertThat(middle.get(1).getBackground().getFills().get(0).getInsets().getRight())
+                .as("selected tab reaches over the next one").isEqualTo(0);
+        assertThat(middle.get(0).getBackground().getFills().get(4).getInsets().getLeft())
+                .as("unselected tab's left edge, 2px left of its box").isEqualTo(-2);
+
         robot.clickOn("Switch to Modena");
     }
 
