@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.logging.Handler;
 import java.util.logging.LogRecord;
 import javafx.scene.Node;
+import javafx.scene.paint.ImagePattern;
 import javafx.scene.input.MouseButton;
 import javafx.geometry.Bounds;
 import javafx.scene.Parent;
@@ -527,6 +528,29 @@ public class MainWindowIT {
         Node check = checkRow.lookup(".check");
         assertThat(check.localToScene(check.getLayoutBounds()).getMinX()
                 - checkRow.localToScene(checkRow.getLayoutBounds()).getMinX()).as("check x").isEqualTo(3);
+
+        robot.clickOn("Switch to Modena");
+    }
+
+    @Test
+    public void fx98_theme_draws_tool_bar_details_like_windows() {
+        robot.clickOn("Switch to fx98");
+        select(tree(), sampleItem(ComponentGroup.CONTAINERS_AND_SCROLLING, "ToolBar"));
+
+        // Toggled on: a 1px face ring between the edge and the dither.
+        Region toggled = (Region) tileContent("Normal").lookup(".toggle-button");
+        assertThat(fillColors(toggled).subList(0, 4)).containsExactly(
+                "0xffffffff", "0x808080ff", "0xd4d0c8ff", "0xd4d0c8ff");
+        assertThat(toggled.getBackground().getFills().get(4).getFill()).isInstanceOf(ImagePattern.class);
+        assertThat(toggled.getBackground().getFills().get(4).getInsets().getTop()).as("dither inset").isEqualTo(2);
+
+        // The chevron: 10px wide, as tall as the icon buttons, inside the bar.
+        Node tile = tileContent("Overflow button pressed");
+        Region chevron = (Region) tile.lookup(".tool-bar-overflow-button");
+        assertThat(List.of(chevron.getWidth(), chevron.getHeight())).containsExactly(10.0, 20.0);
+        Bounds bar = tile.localToScene(tile.getLayoutBounds());
+        assertThat(chevron.localToScene(chevron.getLayoutBounds()).getMaxY()).isLessThan(bar.getMaxY());
+        assertThat(fillColors(chevron)).as("pushed in").containsExactly("0xffffffff", "0x808080ff", "0xd4d0c8ff");
 
         robot.clickOn("Switch to Modena");
     }

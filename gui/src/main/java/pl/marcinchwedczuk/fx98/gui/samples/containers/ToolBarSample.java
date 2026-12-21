@@ -48,6 +48,8 @@ public class ToolBarSample implements ComponentSample {
                 .tile("Too narrow (overflow button)", narrow(toolBar(-1, -1)))
                 .tile("Overflow button hover", onDescendant(narrow(toolBar(-1, -1)),
                         ".tool-bar-overflow-button", ForcedState::hovered))
+                .tile("Overflow button pressed", onDescendant(narrow(toolBar(-1, -1)),
+                        ".tool-bar-overflow-button", ForcedState::pressedPart))
                 .tile("Disabled", disabled(toolBar(-1, -1)))
                 .tile("Split button (Internet Explorer)", explorerBar(null))
                 .tile("Split button hover", explorerBar(ForcedState::hovered))
