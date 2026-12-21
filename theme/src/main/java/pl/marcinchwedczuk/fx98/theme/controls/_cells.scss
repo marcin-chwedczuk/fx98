@@ -15,14 +15,10 @@
         @include bevel-sunken;
     }
 
-    // Selected rows are grey while the control has no focus...
-    -fx98-row-selection: c(button-face);
-    -fx98-row-selection-text: c(button-text);
-    // ...and highlighted while it has.
-    &:focused {
-        -fx98-row-selection: c(highlight);
-        -fx98-row-selection-text: c(highlight-text);
-    }
+    // Selected rows stay highlighted when the control loses focus, as in a
+    // list box; only the focus rectangle goes away.
+    -fx98-row-selection: c(highlight);
+    -fx98-row-selection-text: c(highlight-text);
 
     > .virtual-flow > .clipped-container > .sheet {
         @include flat;

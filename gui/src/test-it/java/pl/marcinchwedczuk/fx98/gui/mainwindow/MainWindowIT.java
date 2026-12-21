@@ -240,7 +240,7 @@ public class MainWindowIT {
         assertThat(((Labeled) focusedRow).getTextFill().toString()).isEqualTo("0xffffffff");
         assertThat(focusedRow.getHeight()).as("list box row: the text height").isEqualTo(13);
         Region unfocusedRow = selectedCell(tileContent("Selection, list not focused"), ".list-cell");
-        assertThat(fillColors(unfocusedRow)).as("grey without focus").containsExactly("0xd4d0c8ff");
+        assertThat(fillColors(unfocusedRow)).as("still highlighted without focus").containsExactly("0x0a246aff");
 
         select(tree(), sampleItem(ComponentGroup.LISTS_TREES_AND_TABLES, "TreeView"));
         Region box = (Region) robot.lookup(".tree-disclosure-node > .arrow").match(MainWindowIT::isInsidePreview).query();
@@ -540,6 +540,10 @@ public class MainWindowIT {
     public void fx98_theme_draws_tool_bar_details_like_windows() {
         robot.clickOn("Switch to fx98");
         select(tree(), sampleItem(ComponentGroup.CONTAINERS_AND_SCROLLING, "ToolBar"));
+
+        // Explorer's etched divider along the top, no other edges.
+        assertThat(fillColors((Region) tileContent("Normal")))
+                .containsExactly("0x808080ff", "0xffffffff", "0xd4d0c8ff");
 
         // Toggled on: a 1px face ring between the edge and the dither.
         Region toggled = (Region) tileContent("Normal").lookup(".toggle-button");

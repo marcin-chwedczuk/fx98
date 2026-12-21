@@ -1,14 +1,21 @@
 // Tool bars: a face-coloured band with flat buttons that rise while hovered
 // and push in while pressed (or while toggled on, over a dither), etched
 // separators, and a chevron for buttons that don't fit.
+//
+// As in Explorer, the band has no box around it, only an etched divider
+// along its top (comctl32 toolbar.c, EDGE_ETCHED on BF_TOP). Vertical bars
+// have none.
 
 .tool-bar {
-    @include bevel-thin-raised;
-    -fx-padding: 2px 4px;
+    -fx-background-color: c(button-shadow), c(button-highlight), c(button-face);
+    -fx-background-insets: 0, 1px 0 0 0, 2px 0 0 0;
+    -fx-background-radius: 0;
+    -fx-padding: 4px 4px 2px;
     -fx-spacing: 0;
     -fx-alignment: center-left;
 
     &:vertical {
+        @include flat(c(button-face));
         -fx-padding: 4px 2px;
         -fx-alignment: top-center;
     }
