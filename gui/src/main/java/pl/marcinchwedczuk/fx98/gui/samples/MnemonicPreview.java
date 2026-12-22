@@ -40,6 +40,11 @@ public final class MnemonicPreview {
                 update(control, underline);
             }
         });
+        // Already laid out (a menu bar's buttons are when the bar's skin is
+        // set): now, a later layout may not come.
+        if (control.getSkin() != null && !control.isNeedsLayout()) {
+            update(control, underline);
+        }
         return control;
     }
 

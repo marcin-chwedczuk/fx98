@@ -67,7 +67,7 @@ final class DemoMenus {
      */
     /** What the Sails menu's items open. */
     record StartActions(Runnable displayProperties, Runnable wordPad, Runnable explorer,
-                        Runnable calculator, Runnable run, Runnable shutDown) { }
+                        Runnable calculator, Runnable paint, Runnable run, Runnable shutDown) { }
 
     static ContextMenu startMenu(StartActions actions) {
         MenuItem display = item("_Display");
@@ -86,6 +86,8 @@ final class DemoMenus {
         wordPadItem.setOnAction(e -> actions.wordPad().run());
         MenuItem calculatorItem = new MenuItem("Calculator");
         calculatorItem.setOnAction(e -> actions.calculator().run());
+        MenuItem paintItem = new MenuItem("Paint");
+        paintItem.setOnAction(e -> actions.paint().run());
         MenuItem run = item("_Run...");
         run.setOnAction(e -> actions.run().run());
         MenuItem shutDown = item("Sh_ut Down...");
@@ -99,7 +101,7 @@ final class DemoMenus {
                 calculatorItem,
                 new MenuItem("Imaging"),
                 new MenuItem("Notepad"),
-                new MenuItem("Paint"),
+                paintItem,
                 new MenuItem("Synchronize"),
                 explorerItem,
                 wordPadItem);

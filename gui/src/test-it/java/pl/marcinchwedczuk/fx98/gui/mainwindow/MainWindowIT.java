@@ -1243,6 +1243,36 @@ public class MainWindowIT {
         assertThat(((Labeled) backspace).lookup(".text") instanceof javafx.scene.text.Text t && t.getText().equals("Backspace"))
                 .as("Backspace not cut short").isTrue();
 
+        // Paint (Programs > Accessories): sixteen tools, the pencil chosen,
+        // 28 colours, the picture's three active handles, menus with mnemonics.
+        robot.clickOn(screen.lookup(".start-button"));
+        WaitForAsyncUtils.waitForFxEvents();
+        robot.clickOn(menuRow("Programs"));
+        WaitForAsyncUtils.waitForFxEvents();
+        Node paintAccessories = menuRow("Accessories");
+        robot.clickOn(paintAccessories);
+        WaitForAsyncUtils.waitForFxEvents();
+        Bounds paintRow = menuRow("Paint").localToScreen(menuRow("Paint").getLayoutBounds());
+        robot.moveTo(new Point2D(paintRow.getCenterX(), paintAccessories.localToScreen(paintAccessories.getLayoutBounds()).getCenterY()));
+        robot.moveTo(new Point2D(paintRow.getCenterX(), paintRow.getCenterY()));
+        robot.clickOn(MouseButton.PRIMARY);
+        WaitForAsyncUtils.waitForFxEvents();
+        WindowFrame paint = window.apply("untitled - Paint");
+        assertThat(bounds.apply(paint)).containsExactly(16.0, 10.0, 760.0, 548.0);
+        List<javafx.scene.control.ToggleButton> tools = paint.lookupAll(".tool").stream()
+                .map(javafx.scene.control.ToggleButton.class::cast).toList();
+        assertThat(tools).hasSize(16);
+        assertThat(tools.stream().filter(javafx.scene.control.ToggleButton::isSelected).map(tools::indexOf).toList())
+                .as("the pencil chosen").containsExactly(6);
+        assertThat(List.of(tools.get(0).getWidth(), tools.get(0).getHeight())).containsExactly(25.0, 25.0);
+        assertThat(paint.lookupAll(".color-well")).hasSize(28);
+        assertThat(paint.lookupAll(".picture-handle.active")).hasSize(3);
+        Region picture = (Region) paint.lookup(".paint-picture");
+        assertThat(List.of(picture.getWidth(), picture.getHeight())).containsExactly(470.0, 342.0);
+        assertThat(paint.lookupAll(".status-bar-pane").stream().map(p -> ((Labeled) p).getText()).toList())
+                .contains("For Help, click Help Topics on the Help Menu.");
+        assertThat(paint.lookupAll(".menu-bar .mnemonic-underline")).as("menu mnemonics shown").hasSize(6);
+
         robot.interact(demo::close);
         robot.clickOn("Switch to Modena");
     }

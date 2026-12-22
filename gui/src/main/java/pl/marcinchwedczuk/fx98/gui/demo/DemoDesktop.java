@@ -43,7 +43,7 @@ public final class DemoDesktop {
         desktopMenu = MenuMnemonics.alwaysShown(DemoMenus.desktopMenu(this::openDisplayProperties));
         ContextMenu startMenu = MenuMnemonics.alwaysShown(DemoMenus.startMenu(new DemoMenus.StartActions(
                 this::openDisplayProperties, this::openWordPad, this::openExplorer,
-                this::openCalculator, this::openRun, this::openShutDown)));
+                this::openCalculator, this::openPaint, this::openRun, this::openShutDown)));
         taskbar = new Taskbar(startMenu);
 
         // Right-clicks on the desktop itself, not on its windows. Windows opens
@@ -128,6 +128,11 @@ public final class DemoDesktop {
     /** Opens Calculator, or brings the open one to the front. */
     private void openCalculator() {
         openOnce(Calculator.TITLE, Calculator::create);
+    }
+
+    /** Opens Paint, or brings the open one to the front. */
+    private void openPaint() {
+        openOnce(Paint.TITLE, Paint::create);
     }
 
     /** Opens the Run dialog, or brings the open one to the front. */

@@ -199,3 +199,73 @@
 .system-modal-layer > .mdi-desktop.desktop {
     -fx-background-color: transparent;
 }
+
+// ---- Paint ----
+
+.paint {
+    // The tool box: etched lines along its top and bottom, the tools plain
+    // 25x25 toggle buttons, the chosen one's icon 1px down and right.
+    .tool-box {
+        -fx-background-color: -fx98-button-shadow, -fx98-button-highlight, -fx98-button-shadow, -fx98-button-face;
+        -fx-background-insets: 0, 1px 0 0 0, 2px 0 1px 0, 2px 0 2px 0;
+    }
+
+    .tool {
+        -fx-padding: 0;
+    }
+
+    .tool:selected {
+        -fx-padding: 2px 0 0 2px;
+    }
+
+    // The tool options well (empty for the pencil): a thin sunken edge.
+    .tool-options {
+        -fx-background-color: -fx98-button-highlight, -fx98-button-shadow, -fx98-button-face;
+        -fx-background-insets: 0, 0 1px 1px 0, 1px;
+    }
+
+    // The workspace: app-workspace grey in a sunken edge.
+    .paint-workspace {
+        -fx-background-color: -fx98-button-highlight, -fx98-button-shadow, -fx98-button-face,
+            -fx98-button-dark-shadow, -fx98-app-workspace;
+        -fx-background-insets: 0, 0 1px 1px 0, 1px, 1px 2px 2px 1px, 2px;
+    }
+
+    .paint-picture {
+        -fx-background-color: -fx98-window;
+    }
+
+    .picture-handle.active {
+        -fx-background-color: -fx98-highlight;
+    }
+
+    .picture-handle.inactive {
+        -fx-background-color: -fx98-window;
+    }
+
+    // The colour box: wells sunken with a black inner edge, the current
+    // colours in thin raised frames over a dither.
+    .current-colors {
+        -fx-background-color: -fx98-button-highlight, -fx98-button-shadow, -fx98-button-face, black,
+            -fx98-button-face;
+        -fx-background-insets: 0, 0 1px 1px 0, 1px, 1px 2px 2px 1px, 2px;
+    }
+
+    .current-color {
+        -fx-background-color: -fx98-button-shadow, -fx98-button-highlight, -fx98-button-face, -paint-color;
+        -fx-background-insets: 0, 0 1px 1px 0, 1px, 2px 2px 3px 3px;
+    }
+
+    .color-well {
+        -fx-background-color: -fx98-button-highlight, -fx98-button-shadow, -fx98-button-face, black,
+            -paint-color;
+        -fx-background-insets: 0, 0 1px 1px 0, 1px, 1px 2px 2px 1px, 2px;
+    }
+
+    .etched-line {
+        -fx-background-color: -fx98-button-shadow, -fx98-button-highlight;
+        -fx-background-insets: 0, 1px 0 0 0;
+        -fx-min-height: 2px;
+        -fx-pref-height: 2px;
+    }
+}
