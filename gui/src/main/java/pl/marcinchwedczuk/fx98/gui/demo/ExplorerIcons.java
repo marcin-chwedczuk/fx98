@@ -156,6 +156,74 @@ final class ExplorerIcons {
         return p;
     }
 
+    // ---- 16x16 files (the folder in Details view) ----
+
+    /** A small sheet of paper, its top right corner folded over. */
+    private static Pix page16() {
+        Pix p = new Pix(16, 16);
+        for (int y = 1; y < 15; y++) {
+            for (int x = 3; x < 13; x++) {
+                if (x - 10 < y) p.dot(x, y, W);
+            }
+        }
+        // The fold: a grey triangle under the cut corner.
+        p.dot(11, 2, S).hl(11, 3, 2, S);
+        p.hl(2, 0, 9, K).line(10, 0, 13, 3, K).vl(13, 3, 13, K).hl(2, 15, 12, K).vl(2, 0, 16, K)
+                .vl(10, 0, 4, K).hl(10, 3, 3, K);
+        return p;
+    }
+
+    static Pix textPage16() {
+        Pix p = page16();
+        for (int y = 5; y < 14; y += 2) p.hl(4, y, y == 13 ? 5 : 8, G);
+        return p;
+    }
+
+    /** A file of no known type: a window on a page. */
+    static Pix settingsPage16() {
+        Pix p = page16();
+        p.fill(4, 6, 8, 6, S).box(4, 5, 8, 7, K).hl(5, 6, 6, N).dot(6, 9, R).dot(8, 9, B).dot(10, 9, DG);
+        return p;
+    }
+
+    static Pix systemPage16() {
+        Pix p = page16();
+        p.disc(7, 9, 3, Y, K).dot(7, 9, W).dot(7, 4, K).dot(7, 14, K).dot(2 + 1, 9, K).dot(11, 9, K)
+                .dot(4, 6, K).dot(10, 6, K).dot(4, 12, K).dot(10, 12, K);
+        return p;
+    }
+
+    /** A batch file: a page with a window and a gear. */
+    static Pix batchPage16() {
+        Pix p = page16();
+        p.fill(4, 5, 8, 2, N).box(4, 5, 8, 7, K).disc(8, 9, 2, Y, K);
+        return p;
+    }
+
+    /** A program without its own icon: a plain window. */
+    static Pix program16() {
+        Pix p = new Pix(16, 16);
+        p.fill(1, 2, 14, 12, W).box(0, 1, 16, 14, K).fill(1, 2, 14, 2, N).dot(13, 2, W).box(1, 4, 14, 10, S);
+        return p;
+    }
+
+    /** The MS-DOS prompt's shortcut: a black screen with a prompt, the shortcut arrow over it. */
+    static Pix dosShortcut16() {
+        Pix p = new Pix(16, 16);
+        p.fill(0, 1, 16, 11, S).box(0, 1, 16, 11, K).fill(2, 3, 12, 7, K)
+                .hl(3, 5, 2, W).dot(5, 6, W).hl(3, 7, 2, W).hl(7, 7, 3, W);
+        p.fill(0, 10, 7, 6, W).box(0, 10, 7, 6, K).line(2, 14, 5, 11, K).hl(3, 11, 3, K).vl(5, 11, 3, K);
+        return p;
+    }
+
+    /** A drive, as in the address bar's list and the web view's picture. */
+    static Pix drive32() {
+        Pix p = new Pix(32, 16);
+        p.fill(1, 3, 30, 10, S).box(0, 2, 32, 12, K).hl(1, 3, 30, W).vl(1, 3, 10, W).hl(1, 12, 30, G).vl(30, 3, 10, G)
+                .hl(4, 7, 22, G).hl(4, 9, 22, G).fill(26, 5, 3, 2, LG);
+        return p;
+    }
+
     // ---- 16x16, Internet Explorer's toolbar (grey until hovered) ----
 
     static Pix back16(boolean enabled) {

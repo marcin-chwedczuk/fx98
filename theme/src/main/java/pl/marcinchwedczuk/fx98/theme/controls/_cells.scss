@@ -232,7 +232,8 @@
 }
 
 // Column headers are drawn like push buttons (Windows header controls): a
-// raised edge, pushed in while pressed. No bold text.
+// raised edge, pushed in while pressed. No bold text. The text is 6px in
+// (comctl32's margin, 3 * SM_CXEDGE).
 .table-view .column-header-background,
 .tree-table-view .column-header-background {
     @include flat(c(button-face));
@@ -245,7 +246,7 @@
 .table-view > .column-header-background > .show-hide-columns-button,
 .tree-table-view > .column-header-background > .show-hide-columns-button {
     @include bevel-button;
-    -fx-padding: 1px 4px ($text-line-correction + 1px);
+    -fx-padding: 1px 6px ($text-line-correction + 1px);
     -fx-size: 17px;
     -fx-font-weight: normal;
     -fx-text-fill: c(button-text);
@@ -255,7 +256,7 @@
 .table-view .column-header:pressed,
 .tree-table-view .column-header:pressed {
     @include frames((c(button-shadow)), c(button-face));
-    -fx-padding: 2px 3px $text-line-correction 5px;
+    -fx-padding: 2px 5px $text-line-correction 7px;
 }
 
 .table-view .column-header .label,

@@ -29,6 +29,10 @@ Things the Windows 98/Me look needs that CSS alone can't do.
   boxes and text-only highlight from Fx98TreeCellSkin; TreeTableView's tree
   column (TreeTableRowCellSkin and its disclosure node) still has only the
   boxes.
+- **Table column headers' sort arrow.** Windows draws it right after the
+  text (3 margins = 18px on), as an etched outline triangle (Explorer's
+  Details view, Name sorted up). JavaFX's TableColumnHeader puts it at the
+  header's right end, and the theme's glyph is a small filled grey one.
 
 ## Colour schemes
 

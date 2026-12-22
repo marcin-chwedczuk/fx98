@@ -153,6 +153,77 @@
     -fx-background-color: #3f73b8;
 }
 
+// The folder in Details view: a plain table on the white page (no well of
+// its own), 17px rows for the 16px icons, starting 2px under the header,
+// and no focus rectangle on the rows.
+// Explorer highlights only the chosen item's name, not its row.
+.file-list {
+    -fx-fixed-cell-size: 17px;
+    -fx-background-color: -fx98-window;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+
+    // (The flow ignores padding: the header row is 2px taller, white below.)
+    > .column-header-background {
+        -fx-background-color: -fx98-button-face, -fx98-window;
+        -fx-background-insets: 0, 17px 0 0 0;
+        -fx-padding: 0 0 2px 0;
+    }
+
+    .table-row-cell,
+    .table-row-cell:filled:selected,
+    .table-row-cell:focused {
+        -fx-background-color: transparent;
+        -fx-border-width: 0;
+        -fx-padding: 0;
+        -fx-cell-size: 17px;
+        -fx-text-fill: -fx98-window-text;
+        -fx-text-base-color: -fx98-window-text;
+    }
+
+    .table-cell {
+        -fx-cell-size: 17px;
+        -fx-padding: 0 6px;
+    }
+
+    .size-column {
+        -fx-alignment: center-right;
+    }
+
+    .column-header.size-column > .label {
+        -fx-alignment: center-right;
+    }
+
+    .table-cell.name-column {
+        -fx-padding: 0 0 0 2px;
+    }
+
+    .name-text {
+        -fx-padding: 0 2px 0 3px;
+        -fx-border-color: transparent;
+        -fx-border-width: 1px;
+        -fx-border-style: segments(1px, 1px) phase 0.5;
+    }
+
+    .table-row-cell:selected .name-text {
+        -fx-background-color: -fx98-row-selection;
+        -fx-text-fill: -fx98-row-selection-text;
+    }
+
+    &:focused .table-row-cell:focused .name-text {
+        -fx-border-color: -fx98-button-text;
+    }
+
+    &:focused .table-row-cell:focused:selected .name-text {
+        -fx-border-color: -fx98-focus-on-highlight;
+    }
+}
+
+// The chosen item's name in the web view's panel.
+.item-name {
+    -fx-font-weight: bold;
+}
+
 .legend-swatch {
     -fx-border-color: -fx98-window-text;
     -fx-border-width: 1px;

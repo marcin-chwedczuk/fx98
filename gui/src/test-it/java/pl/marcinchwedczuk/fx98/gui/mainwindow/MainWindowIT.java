@@ -1163,6 +1163,45 @@ public class MainWindowIT {
                 .map(p -> ((Labeled) p).getText()).toList())
                 .containsExactly("21 object(s) (Disk free space: 15,1 GB)", "1,21 MB", "My Computer");
 
+        // Folders off, then Views > Details: the folder in a table beside the
+        // web view's panel, at Windows Me's pixels.
+        robot.clickOn(explorer.lookupAll(".toggle-button").stream()
+                .filter(b -> "Folders".equals(((Labeled) b).getText())).findFirst().orElseThrow());
+        WaitForAsyncUtils.waitForFxEvents();
+        assertThat(explorer.lookup(".folders-bar")).as("Folders bar hidden").isNull();
+        robot.clickOn(explorer.lookup(".views-button"));
+        WaitForAsyncUtils.waitForFxEvents();
+        robot.clickOn(menuRow("Details"));
+        WaitForAsyncUtils.waitForFxEvents();
+        javafx.scene.control.TableView<?> table = (javafx.scene.control.TableView<?>) explorer.lookup(".file-list");
+        assertThat(table.isFocused()).as("table focused").isTrue();
+        Bounds tableBounds = in.apply(table);
+        assertThat(List.of(tableBounds.getMinX(), tableBounds.getMinY())).containsExactly(206.0, 102.0);
+        assertThat(table.getColumns().stream().map(c -> List.<Object>of(c.getText(), c.getWidth())).toList()).containsExactly(
+                List.of("Name", 120.0), List.of("Size", 96.0), List.of("Type", 120.0), List.of("Modified", 120.0));
+        assertThat(table.getItems()).hasSize(22);
+        Node nameHeader = explorer.lookup(".file-list .column-header .label .text");
+        assertThat(in.apply(nameHeader).getMinX()).as("header text 6px in").isBetween(212.0, 213.0);
+
+        // Choosing CONFIG.BAK: only its name highlighted, 17px rows from 121;
+        // the panel and the status bar describe it.
+        Labeled config = (Labeled) table.lookupAll(".name-text").stream()
+                .filter(l -> "CONFIG.BAK".equals(((Labeled) l).getText())).findFirst().orElseThrow();
+        robot.clickOn(config);
+        WaitForAsyncUtils.waitForFxEvents();
+        Bounds box = in.apply(config);
+        assertThat(List.of(box.getMinX(), box.getMinY(), box.getHeight())).containsExactly(224.0, 291.0, 17.0);
+        assertThat(fillColors((Region) config)).as("name highlighted").containsExactly("0x0a246aff");
+        assertThat(fillColors((Region) config.getParent().getParent().getParent())).as("row not highlighted")
+                .doesNotContain("0x0a246aff");
+        assertThat(explorer.lookupAll(".item-name").stream().map(l -> ((Labeled) l).getText()).toList())
+                .containsExactly("CONFIG.BAK");
+        assertThat(explorer.lookupAll(".label").stream().map(l -> ((Labeled) l).getText()).toList())
+                .contains("BAK File", "Modified: 2024-06-17 18:10", "Size: 0 KB", "Attributes: (normal)");
+        assertThat(explorer.lookupAll(".status-bar-pane").stream().filter(Node::isVisible)
+                .map(p -> ((Labeled) p).getText()).toList())
+                .containsExactly("Type: BAK File Size: 0 bytes", "0 bytes", "My Computer");
+
         robot.interact(demo::close);
         robot.clickOn("Switch to Modena");
     }
