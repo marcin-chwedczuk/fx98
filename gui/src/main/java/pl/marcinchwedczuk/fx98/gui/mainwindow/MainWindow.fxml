@@ -19,6 +19,7 @@
             <children>
                 <Label fx:id="themeLabel" />
                 <Button fx:id="themeSwitch" onAction="#switchTheme" />
+                <Button fx:id="demoButton" onAction="#openDemo" text="Demo desktop..." mnemonicParsing="false" />
             </children>
         </HBox>
     </top>

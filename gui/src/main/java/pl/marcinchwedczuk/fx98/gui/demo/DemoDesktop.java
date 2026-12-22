@@ -1,0 +1,98 @@
+package pl.marcinchwedczuk.fx98.gui.demo;
+
+import javafx.scene.Node;
+import javafx.scene.control.ContextMenu;
+import javafx.scene.input.ContextMenuEvent;
+import javafx.scene.input.MouseButton;
+import javafx.scene.input.MouseEvent;
+import javafx.scene.layout.BorderPane;
+import javafx.stage.Stage;
+import pl.marcinchwedczuk.fx98.controls.MdiDesktop;
+import pl.marcinchwedczuk.fx98.controls.WindowFrame;
+
+import java.util.Objects;
+
+/**
+ * A simulated OpenSails (Windows Me) desktop, to compare the theme with the
+ * real thing side by side: an 800x600 desktop (an {@link MdiDesktop} in
+ * desktop mode) with a {@link Taskbar}. Look only, no logic.
+ */
+public final class DemoDesktop {
+    /** The simulated screen, the size of a Windows Me desktop in a PCjs machine. */
+    public static final double SCREEN_WIDTH = 800;
+    public static final double SCREEN_HEIGHT = 600;
+
+    private final Stage stage = new Stage();
+    private final MdiDesktop desktop = new MdiDesktop();
+    private final ContextMenu desktopMenu;
+    private final Taskbar taskbar;
+
+    private DemoDesktop() {
+        desktop.setDesktopMode(true);
+        desktopMenu = DemoMenus.desktopMenu(this::openDisplayProperties);
+        taskbar = new Taskbar(DemoMenus.startMenu(this::openDisplayProperties));
+
+        // Right-clicks on the desktop itself, not on its windows. Windows opens
+        // the menu when the button comes up; Shift+F10 opens it from the keyboard.
+        desktop.addEventHandler(MouseEvent.MOUSE_RELEASED, e -> {
+            if (e.getButton() == MouseButton.SECONDARY && e.getTarget() == desktop) {
+                desktopMenu.show(desktop, e.getScreenX(), e.getScreenY());
+                e.consume();
+            }
+        });
+        desktop.addEventHandler(ContextMenuEvent.CONTEXT_MENU_REQUESTED, e -> {
+            if (e.isKeyboardTrigger() && e.getTarget() == desktop) {
+                desktopMenu.show(desktop, e.getScreenX(), e.getScreenY());
+            }
+            e.consume();
+        });
+
+        BorderPane screen = new BorderPane(desktop);
+        screen.setBottom(taskbar);
+        screen.getStyleClass().add("demo-screen");
+        screen.getStylesheets().add(Objects.requireNonNull(
+                DemoDesktop.class.getResource("DemoDesktop.css"), "DemoDesktop.css not found, was SCSS compiled?")
+                .toExternalForm());
+        screen.setPrefSize(SCREEN_WIDTH, SCREEN_HEIGHT);
+        screen.setMinSize(SCREEN_WIDTH, SCREEN_HEIGHT);
+        screen.setMaxSize(SCREEN_WIDTH, SCREEN_HEIGHT);
+
+        stage.setTitle("OpenSails Desktop");
+        WindowFrame frame = WindowFrame.decorate(stage, screen);
+        frame.setIcon(SailsLogo.create(16));
+        frame.setSizable(false);
+        frame.setMaximizable(false);
+    }
+
+    /** Opens a new demo desktop window. */
+    public static DemoDesktop open() {
+        DemoDesktop demo = new DemoDesktop();
+        demo.stage.sizeToScene();
+        demo.stage.show();
+        return demo;
+    }
+
+    public Stage getStage() {
+        return stage;
+    }
+
+    public MdiDesktop getDesktop() {
+        return desktop;
+    }
+
+    public ContextMenu getDesktopMenu() {
+        return desktopMenu;
+    }
+
+    public Taskbar getTaskbar() {
+        return taskbar;
+    }
+
+    /** The desktop's Properties: Display Properties comes in the next step. */
+    private void openDisplayProperties() {
+    }
+
+    Node root() {
+        return stage.getScene().getRoot();
+    }
+}

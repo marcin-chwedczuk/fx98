@@ -23,6 +23,7 @@ module pl.marcinchwedczuk.fx98.gui {
     exports pl.marcinchwedczuk.fx98.gui.samples.dialogs;
     exports pl.marcinchwedczuk.fx98.gui.samples.labels;
     exports pl.marcinchwedczuk.fx98.gui.samples.windows;
+    exports pl.marcinchwedczuk.fx98.gui.demo;
 
     // Allow @FXML injection to private fields.
     opens pl.marcinchwedczuk.fx98.gui.mainwindow;

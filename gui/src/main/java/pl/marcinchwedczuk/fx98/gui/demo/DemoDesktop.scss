@@ -1,0 +1,47 @@
+// The demo desktop's own parts (not in the fx98 controls): the task bar and
+// the Sails button. Colours are the fx98 theme's looked-up colours.
+
+// Windows Me's task bar: 28px, a light and a white line along the top, the
+// buttons 22px high, 2px in from the ends.
+.taskbar {
+    -fx-background-color: -fx98-button-light, -fx98-button-highlight, -fx98-button-face;
+    -fx-background-insets: 0, 1px 0 0 0, 2px 0 0 0;
+    -fx-padding: 4px 2px 2px 2px;
+    -fx-min-height: 28px;
+    -fx-pref-height: 28px;
+    -fx-max-height: 28px;
+}
+
+// The clock: a 1px sunken box.
+.taskbar > .tray {
+    -fx-background-color: -fx98-button-highlight, -fx98-button-shadow, -fx98-button-face;
+    -fx-background-insets: 0, 0 1px 1px 0, 1px;
+    -fx-padding: 0 11px 0 11px;
+    -fx-min-height: 22px;
+    -fx-pref-height: 22px;
+    -fx-max-height: 22px;
+    -fx-text-fill: -fx98-button-text;
+}
+
+// The Sails button: a raised push button with bold text; pushed in (no
+// dither) while its menu is open.
+.start-button {
+    -fx-background-color: -fx98-button-dark-shadow, -fx98-button-highlight, -fx98-button-shadow,
+                          -fx98-button-light, -fx98-button-face;
+    -fx-background-insets: 0, 0 1px 1px 0, 1px, 1px 2px 2px 1px, 2px;
+    -fx-background-radius: 0;
+    -fx-padding: 0 4px 0 3px;
+    -fx-graphic-text-gap: 3px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -fx98-button-text;
+    -fx-min-width: 54px;
+    -fx-min-height: 22px;
+    -fx-pref-height: 22px;
+    -fx-max-height: 22px;
+
+    &:selected {
+        -fx-background-color: -fx98-button-highlight, -fx98-button-dark-shadow, -fx98-button-light,
+                              -fx98-button-shadow, -fx98-button-face;
+        -fx-padding: 1px 3px 0 4px;
+    }
+}

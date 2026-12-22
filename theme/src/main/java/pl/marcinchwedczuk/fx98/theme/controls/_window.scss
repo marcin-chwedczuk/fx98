@@ -189,3 +189,9 @@
     -fx-min-width: 16px;
     -fx-min-height: 16px;
 }
+
+// An MDI desktop in desktop mode: the desktop colour, edge to edge.
+.mdi-desktop.desktop {
+    @include flat(c(desktop));
+    -fx-padding: 0;
+}

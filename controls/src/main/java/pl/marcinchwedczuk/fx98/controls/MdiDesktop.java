@@ -61,6 +61,7 @@ public class MdiDesktop extends Region {
     private int opened;
     private boolean maximizedMode;
     private boolean windowFocused = true;
+    private boolean desktopMode;
 
     private final ChangeListener<Boolean> focusListener = (obs, old, now) -> {
         windowFocused = now;
@@ -97,6 +98,30 @@ public class MdiDesktop extends Region {
                 windowListener.changed(null, null, now.getWindow());
             }
         });
+    }
+
+    /**
+     * Makes this a desktop rather than an application's MDI workspace: the
+     * desktop colour with no sunken edge, and children behave like top-level
+     * windows. A maximized child keeps its caption (nothing merges into a menu
+     * bar, other children don't follow it into maximized), and a minimized
+     * one is hidden rather than shown as a caption at the bottom (a task bar
+     * can list {@link #getWindows()} and {@link MdiWindow#restore()} them).
+     * Set it before opening children.
+     *
+     * <p>Adds the style class {@code desktop}.
+     */
+    public void setDesktopMode(boolean value) {
+        desktopMode = value;
+        if (value) {
+            if (!getStyleClass().contains("desktop")) getStyleClass().add("desktop");
+        } else {
+            getStyleClass().remove("desktop");
+        }
+    }
+
+    public boolean isDesktopMode() {
+        return desktopMode;
     }
 
     /** The children, in the order they were opened (the Window menu's order). */
@@ -253,6 +278,10 @@ public class MdiDesktop extends Region {
     }
 
     private void updateMaximized() {
+        if (desktopMode) {
+            maximizedWindow.set(null);
+            return;
+        }
         MdiWindow active = activeWindow.get();
         maximizedWindow.set(active != null && active.isMaximized() && !active.isMinimized() ? active : null);
         if (maximizedWindow.get() == null) {
@@ -556,7 +585,8 @@ public class MdiDesktop extends Region {
             w.maximizeOnRestore = w.isMaximized();
             if (w.isMaximized()) w.setMaximizedState(false);
             w.setMinimizedState(true);
-            minimizedOrder.add(w);
+            if (desktopMode) w.setVisible(false);
+            else minimizedOrder.add(w);
             // Windows activates the next child that isn't minimized.
             List<MdiWindow> order = zOrder();
             for (int i = order.size() - 1; i >= 0; i--) {
@@ -575,12 +605,13 @@ public class MdiDesktop extends Region {
         @Override
         public void restoreFromMinimized(WindowFrame frame) {
             w.setMinimizedState(false);
+            w.setVisible(true);
             minimizedOrder.remove(w);
-            if (w.maximizeOnRestore || maximizedMode) {
+            if (w.maximizeOnRestore || (maximizedMode && !desktopMode)) {
                 w.maximizeOnRestore = false;
                 w.setRestoreBounds(normalBounds.get(w));
                 w.setMaximizedState(true);
-                maximizedMode = true;
+                maximizedMode = !desktopMode;
             }
             MdiDesktop.this.activate(w);
         }
@@ -602,12 +633,12 @@ public class MdiDesktop extends Region {
 
         @Override
         public boolean captionWhenMaximized() {
-            return false;
+            return desktopMode;
         }
 
         @Override
         public void maximizedChanged(WindowFrame frame) {
-            maximizedMode = w.isMaximized();
+            maximizedMode = !desktopMode && w.isMaximized();
             if (!maximizedMode) {
                 for (MdiWindow other : windows) {
                     if (other != w && other.isMaximized() && !other.isMinimized()) other.setMaximizedState(false);

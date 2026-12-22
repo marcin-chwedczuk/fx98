@@ -28,6 +28,7 @@
             --add-opens pl.marcinchwedczuk.fx98.gui/pl.marcinchwedczuk.fx98.gui.samples.choosers=ALL-UNNAMED
             --add-opens pl.marcinchwedczuk.fx98.gui/pl.marcinchwedczuk.fx98.gui.samples.values=ALL-UNNAMED
             --add-opens pl.marcinchwedczuk.fx98.gui/pl.marcinchwedczuk.fx98.gui.samples.windows=ALL-UNNAMED
+            --add-opens pl.marcinchwedczuk.fx98.gui/pl.marcinchwedczuk.fx98.gui.demo=ALL-UNNAMED
             --add-opens pl.marcinchwedczuk.fx98.gui/pl.marcinchwedczuk.fx98.gui.samples.lists=ALL-UNNAMED
             --add-opens pl.marcinchwedczuk.fx98.gui/pl.marcinchwedczuk.fx98.gui.samples.menus=ALL-UNNAMED
             --add-opens pl.marcinchwedczuk.fx98.gui/pl.marcinchwedczuk.fx98.gui.samples.containers=ALL-UNNAMED

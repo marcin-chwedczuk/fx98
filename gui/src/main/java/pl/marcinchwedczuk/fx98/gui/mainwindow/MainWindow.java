@@ -17,6 +17,7 @@ import pl.marcinchwedczuk.fx98.controls.StatusBar;
 import pl.marcinchwedczuk.fx98.controls.StatusBarPane;
 import pl.marcinchwedczuk.fx98.controls.WindowFrame;
 import pl.marcinchwedczuk.fx98.gui.Theme;
+import pl.marcinchwedczuk.fx98.gui.demo.DemoDesktop;
 import pl.marcinchwedczuk.fx98.gui.samples.ComponentCatalog;
 import pl.marcinchwedczuk.fx98.gui.samples.ComponentGroup;
 import pl.marcinchwedczuk.fx98.gui.samples.ComponentSample;
@@ -69,6 +70,10 @@ public class MainWindow {
 
     @FXML
     private Button themeSwitch;
+
+    /** Opens the simulated desktop; fx98 only (the demo compares fx98 with Windows Me). */
+    @FXML
+    private Button demoButton;
 
     @FXML
     private StatusBar statusBar;
@@ -125,6 +130,11 @@ public class MainWindow {
         MainWindow reopened = showOn(next);
         reopened.select(componentTree.getSelectionModel().getSelectedItem(), scroll);
         stage.hide();
+    }
+
+    @FXML
+    private void openDemo() {
+        DemoDesktop.open();
     }
 
     /** Selects the item with the same value as {@code item} from another browser window. */
@@ -184,6 +194,7 @@ public class MainWindow {
         Theme theme = Theme.current();
         themeLabel.setText("Theme: " + theme.displayName());
         themeSwitch.setText("Switch to " + theme.other().displayName());
+        demoButton.setDisable(theme != Theme.FX98);
     }
 
     private void showSelection(TreeItem<Object> item) {

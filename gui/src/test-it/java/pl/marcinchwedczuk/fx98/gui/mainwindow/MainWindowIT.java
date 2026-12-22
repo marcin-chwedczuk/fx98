@@ -72,6 +72,8 @@ import pl.marcinchwedczuk.fx98.controls.CaptionButton;
 import pl.marcinchwedczuk.fx98.controls.MdiDesktop;
 import pl.marcinchwedczuk.fx98.controls.MdiWindow;
 import pl.marcinchwedczuk.fx98.controls.WindowFrame;
+import javafx.scene.control.MenuItem;
+import javafx.scene.control.ToggleButton;
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class MainWindowIT {
@@ -559,15 +561,15 @@ public class MainWindowIT {
         assertThat(bar.getHeight()).as("menu bar").isEqualTo(19);
         assertThat(item.getHeight()).as("menu bar item").isEqualTo(18);
 
-        // Popup items: text 17px in, the check mark at x 3..9 of the item, a
-        // 15px right margin holding the submenu arrow 3px from the edge.
+        // Popup items (Windows Me): text 20px in, the check mark at x 3..9 of
+        // the item, a 23px right margin holding the submenu arrow 6px from the edge.
         select(tree(), sampleItem(ComponentGroup.MENUS, "Menu"));
         Region row = (Region) tileContent("Submenu, highlighted").lookup(".menu");
         Node label = row.lookup(".label");
         Node arrow = row.lookup(".arrow");
         Bounds rowBounds = row.localToScene(row.getLayoutBounds());
-        assertThat(label.localToScene(label.getLayoutBounds()).getMinX() - rowBounds.getMinX()).as("text x").isEqualTo(17);
-        assertThat(rowBounds.getMaxX() - arrow.localToScene(arrow.getLayoutBounds()).getMaxX()).as("arrow from the edge").isEqualTo(3);
+        assertThat(label.localToScene(label.getLayoutBounds()).getMinX() - rowBounds.getMinX()).as("text x").isEqualTo(20);
+        assertThat(rowBounds.getMaxX() - arrow.localToScene(arrow.getLayoutBounds()).getMaxX()).as("arrow from the edge").isEqualTo(6);
 
         select(tree(), sampleItem(ComponentGroup.MENUS, "CheckMenuItem"));
         Region checkRow = (Region) tileContent("Highlighted, checked").lookup(".check-menu-item");
@@ -857,6 +859,46 @@ public class MainWindowIT {
                 .map(Stage.class::cast).toList();
         assertThat(stages).hasSize(1);
         return stages.get(0);
+    }
+
+    @Test
+    public void the_demo_desktop_opens_with_fx98_and_shows_the_desktop_menu() {
+        assertThat(robot.lookup("Demo desktop...").queryButton().isDisabled()).as("Modena: no demo").isTrue();
+        robot.clickOn("Switch to fx98");
+        robot.clickOn("Demo desktop...");
+        WaitForAsyncUtils.waitForFxEvents();
+
+        Stage demo = robot.listTargetWindows().stream()
+                .filter(w -> w instanceof Stage s && s.isShowing() && "OpenSails Desktop".equals(s.getTitle()))
+                .map(Stage.class::cast).findFirst().orElseThrow();
+        Parent screen = (Parent) ((WindowFrame) demo.getScene().getRoot()).getContent();
+        assertThat(screen.getLayoutBounds().getWidth()).isEqualTo(800);
+        assertThat(screen.getLayoutBounds().getHeight()).isEqualTo(600);
+        Region taskbar = (Region) screen.lookup(".taskbar");
+        assertThat(taskbar.getHeight()).isEqualTo(28);
+
+        // The desktop menu opens when the right button comes up, as on Windows.
+        robot.moveTo(screen.lookup(".mdi-desktop")).clickOn(MouseButton.SECONDARY);
+        WaitForAsyncUtils.waitForFxEvents();
+        ContextMenu menu = (ContextMenu) robot.listTargetWindows().stream()
+                .filter(w -> w instanceof ContextMenu c && c.isShowing()).findFirst().orElseThrow();
+        assertThat(menu.getItems()).extracting(MenuItem::getText).containsExactly(
+                "Active _Desktop", null, "Arrange _Icons", "_Line Up Icons", "R_efresh", null,
+                "_Paste", "Paste _Shortcut", null, "Ne_w", null, "P_roperties");
+        assertThat(menu.getItems().get(6).isDisable()).as("Paste").isTrue();
+        robot.type(KeyCode.ESCAPE);
+
+        // The Sails button stays in while its menu is open.
+        ToggleButton sails = (ToggleButton) screen.lookup(".start-button");
+        robot.clickOn(sails);
+        WaitForAsyncUtils.waitForFxEvents();
+        assertThat(sails.isSelected()).isTrue();
+        robot.type(KeyCode.ESCAPE);
+        WaitForAsyncUtils.waitForFxEvents();
+        assertThat(sails.isSelected()).isFalse();
+
+        robot.interact(demo::close);
+        robot.clickOn("Switch to Modena");
     }
 
     @Test

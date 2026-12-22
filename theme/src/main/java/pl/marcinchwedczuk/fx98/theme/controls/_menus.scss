@@ -3,12 +3,15 @@
 // disabled items, and etched separators. The menu bar's items are flat,
 // raised while hovered and pushed in while their menu shows.
 //
-// Item metrics follow user32's menus (Wine win32u menu.c): text after 4px
-// and the 13px check column; the mark at x 3; after the text (or the
-// accelerator) a 15px margin, which always holds room for a submenu arrow.
+// Item metrics follow Windows Me's menus (measured on its desktop menu; Wine's
+// user32 is narrower: a 17px gutter and a 15px margin): text after a 20px
+// gutter (the check column); the mark at x 3; after the text (or the
+// accelerator) a 23px margin, which always holds room for a submenu arrow,
+// drawn 6px from the item's right edge.
 
-$menu-gutter: 17px;
-$menu-right-margin: 15px;
+$menu-gutter: 20px;
+$menu-right-margin: 23px;
+$menu-arrow-inset: 6px;
 
 .context-menu {
     @include bevel-raised;
@@ -39,8 +42,9 @@ $menu-right-margin: 15px;
     // The check column takes no width: its mark is drawn back in the
     // gutter, so every menu's labels start at the same x (Windows always
     // reserves the gutter).
+    // The mark is 7px wide at x 3; the padding nets the column to 0px.
     > .left-container {
-        -fx-padding: 0 7px 0 (-$menu-gutter + 3px);
+        -fx-padding: 0 ($menu-gutter - 3px - 7px) 0 (-$menu-gutter + 3px);
     }
 
     > .graphic-container {
@@ -87,12 +91,12 @@ $menu-right-margin: 15px;
     -fx98-emboss: c(button-highlight);
 }
 
-// The submenu arrow sits in the right margin, 3px from the item's edge: it
+// The submenu arrow sits in the right margin, 6px from the item's edge: it
 // takes no width of its own (the right column is right-aligned, so it is
 // moved out of it).
 .menu > .right-container {
     -fx-padding: 0 0 0 -4px;
-    -fx-translate-x: $menu-right-margin - 3px;
+    -fx-translate-x: $menu-right-margin - $menu-arrow-inset;
 }
 
 .menu > .right-container > .arrow {
@@ -122,9 +126,10 @@ $menu-right-margin: 15px;
 }
 
 // Separators (put straight into the menu, without an item): an etched
-// line in the middle of 9px (grey row 4, white row 5).
+// line in 9px, grey row 3 and white row 4 (Windows Me; Wine draws it a row
+// lower).
 .context-menu .separator {
-    -fx-padding: 4px 1px 3px 1px;
+    -fx-padding: 3px 1px 4px 1px;
 }
 
 // The menu bar: flat, 19px high: a 1px top row, then 18px items (flat
