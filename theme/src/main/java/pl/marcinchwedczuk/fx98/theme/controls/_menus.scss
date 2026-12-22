@@ -3,15 +3,18 @@
 // disabled items, and etched separators. The menu bar's items are flat,
 // raised while hovered and pushed in while their menu shows.
 //
-// Item metrics follow Windows Me's menus (measured on its desktop menu; Wine's
-// user32 is narrower: a 17px gutter and a 15px margin): text after a 20px
-// gutter (the check column); the mark at x 3; after the text (or the
-// accelerator) a 23px margin, which always holds room for a submenu arrow,
-// drawn 6px from the item's right edge.
+// Item metrics follow Windows Me's menus (measured on its desktop menu and
+// Explorer's Edit menu; Wine's user32 is narrower: a 17px gutter and a 15px
+// margin): text after a 21px gutter (the check column); the mark at x 3;
+// after the text a 22px margin, which always holds room for a submenu arrow,
+// drawn 6px from the item's right edge. Accelerators make a left-aligned
+// column 9px after the longest text, with an 18px margin after them.
 
-$menu-gutter: 20px;
-$menu-right-margin: 23px;
+$menu-gutter: 21px;
+$menu-right-margin: 22px;
 $menu-arrow-inset: 6px;
+$menu-accelerator-gap: 9px;
+$menu-accelerator-margin: 18px;
 
 .context-menu {
     @include bevel-raised;
@@ -55,11 +58,11 @@ $menu-arrow-inset: 6px;
         -fx-padding: 0;
     }
 
-    // Accelerators (a label of the item itself) and the submenu arrow,
-    // right-aligned after a gap.
-    > .right-container,
+    // Accelerators (a label of the item itself), in a column after the
+    // text column (whose width is rounded up: 2px of the gap). The negative
+    // right padding narrows the item's right margin to the accelerator's.
     > .accelerator-text {
-        -fx-padding: 0 0 0 16px;
+        -fx-padding: 0 ($menu-accelerator-margin - $menu-right-margin) 0 ($menu-accelerator-gap - 2px);
     }
 
     &:focused {
@@ -81,6 +84,13 @@ $menu-arrow-inset: 6px;
     // The mnemonic underline follows the text colour.
     &:focused :show-mnemonics > .mnemonic-underline {
         -fx-stroke: c(highlight-text);
+    }
+
+    // In a disabled row (its label isn't disabled itself) it is grey and
+    // embossed like the text; highlighted, just grey.
+    &:disabled > .label:show-mnemonics > .mnemonic-underline {
+        -fx-stroke: c(gray-text);
+        @include embossed;
     }
 }
 

@@ -74,6 +74,8 @@ import pl.marcinchwedczuk.fx98.controls.MdiWindow;
 import pl.marcinchwedczuk.fx98.controls.WindowFrame;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.ToggleButton;
+import javafx.scene.shape.Shape;
+import javafx.scene.paint.Color;
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class MainWindowIT {
@@ -561,14 +563,14 @@ public class MainWindowIT {
         assertThat(bar.getHeight()).as("menu bar").isEqualTo(19);
         assertThat(item.getHeight()).as("menu bar item").isEqualTo(18);
 
-        // Popup items (Windows Me): text 20px in, the check mark at x 3..9 of
-        // the item, a 23px right margin holding the submenu arrow 6px from the edge.
+        // Popup items (Windows Me): text 21px in, the check mark at x 3..9 of
+        // the item, a 22px right margin holding the submenu arrow 6px from the edge.
         select(tree(), sampleItem(ComponentGroup.MENUS, "Menu"));
         Region row = (Region) tileContent("Submenu, highlighted").lookup(".menu");
         Node label = row.lookup(".label");
         Node arrow = row.lookup(".arrow");
         Bounds rowBounds = row.localToScene(row.getLayoutBounds());
-        assertThat(label.localToScene(label.getLayoutBounds()).getMinX() - rowBounds.getMinX()).as("text x").isEqualTo(20);
+        assertThat(label.localToScene(label.getLayoutBounds()).getMinX() - rowBounds.getMinX()).as("text x").isEqualTo(21);
         assertThat(rowBounds.getMaxX() - arrow.localToScene(arrow.getLayoutBounds()).getMaxX()).as("arrow from the edge").isEqualTo(6);
 
         select(tree(), sampleItem(ComponentGroup.MENUS, "CheckMenuItem"));
@@ -886,19 +888,37 @@ public class MainWindowIT {
                 "Active _Desktop", null, "Arrange _Icons", "_Line Up Icons", "R_efresh", null,
                 "_Paste", "Paste _Shortcut", null, "Ne_w", null, "P_roperties");
         assertThat(menu.getItems().get(6).isDisable()).as("Paste").isTrue();
+
+        // As in Windows Me, the mnemonics are underlined without Alt.
+        Node underline = menu.getScene().getRoot().lookup(".mnemonic-underline");
+        assertThat(underline).as("underline").isNotNull();
+        assertThat(((Shape) underline).getStroke()).isNotEqualTo(Color.TRANSPARENT);
+
+        // A right-click elsewhere on the desktop only closes the menu.
+        robot.moveBy(-150, -150).clickOn(MouseButton.SECONDARY);
+        WaitForAsyncUtils.waitForFxEvents();
+        assertThat(menu.isShowing()).as("closed by a right-click").isFalse();
+        robot.clickOn(MouseButton.SECONDARY);
+        WaitForAsyncUtils.waitForFxEvents();
+        assertThat(menu.isShowing()).as("reopened").isTrue();
         robot.type(KeyCode.ESCAPE);
 
-        // The Sails button stays in while its menu is open.
+        // The Sails button stays in while its menu is open; clicking it again closes it.
         ToggleButton sails = (ToggleButton) screen.lookup(".start-button");
         robot.clickOn(sails);
         WaitForAsyncUtils.waitForFxEvents();
         assertThat(sails.isSelected()).isTrue();
-        robot.type(KeyCode.ESCAPE);
+        robot.clickOn(sails);
         WaitForAsyncUtils.waitForFxEvents();
         assertThat(sails.isSelected()).isFalse();
+        assertThat(anyMenuShowing()).as("Sails menu closed").isFalse();
 
         robot.interact(demo::close);
         robot.clickOn("Switch to Modena");
+    }
+
+    private boolean anyMenuShowing() {
+        return robot.listTargetWindows().stream().anyMatch(w -> w instanceof ContextMenu && w.isShowing());
     }
 
     @Test

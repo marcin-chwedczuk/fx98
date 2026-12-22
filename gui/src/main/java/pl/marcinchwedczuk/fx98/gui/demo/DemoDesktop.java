@@ -29,8 +29,9 @@ public final class DemoDesktop {
 
     private DemoDesktop() {
         desktop.setDesktopMode(true);
-        desktopMenu = DemoMenus.desktopMenu(this::openDisplayProperties);
-        taskbar = new Taskbar(DemoMenus.startMenu(this::openDisplayProperties));
+        desktopMenu = MenuMnemonics.alwaysShown(DemoMenus.desktopMenu(this::openDisplayProperties));
+        ContextMenu startMenu = MenuMnemonics.alwaysShown(DemoMenus.startMenu(this::openDisplayProperties));
+        taskbar = new Taskbar(startMenu);
 
         // Right-clicks on the desktop itself, not on its windows. Windows opens
         // the menu when the button comes up; Shift+F10 opens it from the keyboard.
@@ -62,6 +63,7 @@ public final class DemoDesktop {
         frame.setIcon(SailsLogo.create(16));
         frame.setSizable(false);
         frame.setMaximizable(false);
+        MenuDismissal.install(stage.getScene(), desktopMenu, startMenu);
     }
 
     /** Opens a new demo desktop window. */
