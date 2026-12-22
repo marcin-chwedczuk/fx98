@@ -77,6 +77,8 @@ import javafx.scene.control.ToggleButton;
 import javafx.scene.shape.Shape;
 import javafx.scene.paint.Color;
 import javafx.scene.control.Tab;
+import javafx.scene.control.ColorPicker;
+import java.util.function.Supplier;
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class MainWindowIT {
@@ -967,6 +969,28 @@ public class MainWindowIT {
         Node selectedTab = tabs.lookup(".tab:selected");
         assertThat(client.sceneToLocal(selectedTab.localToScene(selectedTab.getLayoutBounds())).getMinY())
                 .as("selected tab top").isEqualTo(7);
+
+        // The colour button: a 22x13 swatch; pressed or open, the swatch and
+        // the arrow move 1px down and right together.
+        robot.interact(() -> tabs.getSelectionModel().select(2));
+        WaitForAsyncUtils.waitForFxEvents();
+        ColorPicker picker = (ColorPicker) tabs.getTabs().get(2).getContent().lookup(".color-picker");
+        Node swatch = picker.lookup(".picker-color-rect");
+        Node arrow = picker.lookup(".arrow-button > .arrow");
+        Supplier<List<Double>> parts = () -> {
+            Bounds sw = picker.sceneToLocal(swatch.localToScene(swatch.getLayoutBounds()));
+            Bounds ar = picker.sceneToLocal(arrow.localToScene(arrow.getLayoutBounds()));
+            return List.of(sw.getMinX(), sw.getMinY(), sw.getWidth(), sw.getHeight(), ar.getMinX(), ar.getMinY());
+        };
+        assertThat(parts.get()).as("at rest").containsExactly(5.0, 4.0, 22.0, 13.0, 33.0, 9.0);
+        robot.interact(picker::arm);
+        WaitForAsyncUtils.waitForFxEvents();
+        assertThat(parts.get()).as("pressed").containsExactly(6.0, 5.0, 22.0, 13.0, 34.0, 10.0);
+        robot.interact(() -> { picker.show(); picker.disarm(); });
+        WaitForAsyncUtils.waitForFxEvents();
+        assertThat(parts.get()).as("open").containsExactly(6.0, 5.0, 22.0, 13.0, 34.0, 10.0);
+        robot.interact(picker::hide);
+        WaitForAsyncUtils.waitForFxEvents();
 
         // OK closes it (the dialog's own: the Appearance preview has one too).
         Button ok = ((Parent) client).getChildrenUnmodifiable().stream()

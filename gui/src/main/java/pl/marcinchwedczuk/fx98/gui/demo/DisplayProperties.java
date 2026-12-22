@@ -227,7 +227,8 @@ final class DisplayProperties {
         ForcedState.onDescendant(menu, ".menu-button", 2, ForcedState::showing);
         TextArea document = new TextArea("Window Text\n\n\n\n\n\n\n");
         document.setFont(Font.font("Tahoma", FontWeight.BOLD, 13));
-        document.setEditable(false);
+        // Editable (read-only text areas are grey); the preview takes no input anyway.
+        document.setFocusTraversable(false);
         WindowFrame active = previewWindow("Active Window", new BorderPane(document, menu, null, null, null), true);
         active.setActive(true);
         active.resizeRelocate(13, 31, 334, 132);

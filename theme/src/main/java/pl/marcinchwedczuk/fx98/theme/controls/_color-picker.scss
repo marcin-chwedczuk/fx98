@@ -1,31 +1,52 @@
-// Color pickers have no Windows 2000 counterpart; they look like the colour
-// buttons of Office 97: a push button showing a swatch, with a drop-down
-// arrow. The palette is a raised panel of swatches.
+// Color pickers look like Windows Me's colour buttons (Display Properties,
+// Appearance): a push button holding a 22x13 swatch framed in black, an
+// etched separator and the drop-down arrow. The palette is a raised panel
+// of swatches.
+//
+// In a 42x21 button: the swatch at 5, 4; the separator at x 30 (grey) and
+// 31 (white), as high as the swatch; the 5x3 arrow at x 33. Pressed or
+// open, all of it moves 1px down and right, as one.
 
 .color-picker {
     @include push-button;
-    -fx-padding: $text-line-correction 4px 0 6px;
+    // The focus rectangle's border (5px) is the rest of the room.
+    -fx-padding: -1px -1px -1px 0;
+    -fx-color-label-visible: false;
+    -fx-color-rect-width: 22px;
+    -fx-color-rect-height: 13px;
 
     > .color-picker-label {
-        -fx-padding: 0;
+        -fx-padding: 0 3px 0 0;
+        -fx-alignment: center-left;
         -fx-text-fill: c(button-text);
 
         > .picker-color > .picker-color-rect {
             -fx-stroke: c(window-frame);
+            -fx-stroke-type: inside;
         }
     }
 
+    // The separator lines are its borders (2px of insets), then 1px to the arrow.
     > .arrow-button {
-        -fx-padding: 0 0 0 6px;
+        -fx-padding: 0 0 0 1px;
+        -fx-background-color: null;
+        -fx-border-color: transparent transparent transparent c(button-shadow),
+                          transparent transparent transparent c(button-highlight);
+        -fx-border-width: 0 0 0 1px, 0 0 0 1px;
+        -fx-border-insets: 0, 0 0 0 1px;
 
         > .arrow {
-            @include glyph(arrow-down);
+            @include glyph(arrow-down-small);
         }
+    }
+
+    &:armed,
+    &:showing {
+        -fx-padding: 0 -2px -2px 1px;
     }
 
     &:showing {
         @include bevel-button-pushed;
-        -fx-padding: (1px + $text-line-correction) 3px -1px 7px;
     }
 
     &:disabled > .arrow-button > .arrow {
