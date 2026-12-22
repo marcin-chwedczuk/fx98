@@ -70,7 +70,7 @@ final class Paint {
 
     // ---- Tool box ----
 
-    /** Two columns of tools, between etched lines, and the tool options well. */
+    /** Two columns of tools under an etched line, and the tool options well. */
     private static Node toolBox() {
         DialogPage box = new DialogPage();
         box.getStyleClass().add("tool-box");
@@ -86,6 +86,12 @@ final class Paint {
             tool.setSelected(i == PENCIL);
             box.at(tool, 4 + (i % 2) * TOOL, (i / 2) * TOOL, TOOL, TOOL);
         }
+        // As in Paint, the menu bar's etched line is drawn over the first
+        // row of tools: their top two rows are hidden under it.
+        Region line = new Region();
+        line.getStyleClass().add("etched-line");
+        line.setMouseTransparent(true);
+        box.at(line, 0, 0, 57, 2);
         Region options = new Region();
         options.getStyleClass().add("tool-options");
         box.at(options, 8, 203, 42, 67);

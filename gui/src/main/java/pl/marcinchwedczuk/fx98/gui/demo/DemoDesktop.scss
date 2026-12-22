@@ -203,11 +203,10 @@
 // ---- Paint ----
 
 .paint {
-    // The tool box: etched lines along its top and bottom, the tools plain
-    // 25x25 toggle buttons, the chosen one's icon 1px down and right.
+    // The tool box: the tools are plain 25x25 toggle buttons, the chosen
+    // one's icon 1px down and right.
     .tool-box {
-        -fx-background-color: -fx98-button-shadow, -fx98-button-highlight, -fx98-button-shadow, -fx98-button-face;
-        -fx-background-insets: 0, 1px 0 0 0, 2px 0 1px 0, 2px 0 2px 0;
+        -fx-background-color: -fx98-button-face;
     }
 
     .tool {
