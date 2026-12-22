@@ -98,3 +98,20 @@
         -fx-font-size: 16px;
     }
 }
+
+// ---- Display Properties ----
+// Its look is the fx98 controls'; only its two pictures need colours.
+
+// The Appearance page's preview: the desktop behind the sample windows.
+.preview-desktop {
+    -fx-background-color: -fx98-desktop;
+}
+
+// The Settings page's colour sample: the palette in a thin sunken frame.
+.color-bar {
+    -fx-background-color: -fx98-button-shadow, -fx98-button-highlight,
+        linear-gradient(to right, #0000ff 0%, #ff00ff 12%, #ff0000 21%, #ffff00 29%, #00ff00 35%,
+                        #00ffff 41%, #0000ff 50%, #ff00ff 62%, #ff0000 71%, #ffff00 79%, #00ff00 85%,
+                        #00ffff 91%, #ffff00 100%);
+    -fx-background-insets: 0, 1px 0 0 1px, 1px;
+}

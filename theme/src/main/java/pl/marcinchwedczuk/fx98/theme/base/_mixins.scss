@@ -100,8 +100,10 @@
     @include edge(c(button-shadow), c(button-highlight), c(button-dark-shadow), c(button-light), $face);
 }
 
-// EDGE_ETCHED: group boxes and separators.
-@mixin bevel-etched($face: transparent) {
+// EDGE_ETCHED: group boxes and separators. The edges are stacked fills, so
+// the face must be opaque: a transparent one would show the inner white edge
+// across the whole inside.
+@mixin bevel-etched($face: c(button-face)) {
     @include edge(c(button-shadow), c(button-highlight), c(button-highlight), c(button-shadow), $face);
 }
 

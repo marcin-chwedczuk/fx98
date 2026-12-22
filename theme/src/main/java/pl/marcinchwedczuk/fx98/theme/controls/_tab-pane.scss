@@ -53,10 +53,14 @@ $tab-lighting: (
 
 .tab-pane {
     -fx-skin: "pl.marcinchwedczuk.fx98.theme.skins.Fx98TabPaneSkin";
-    -fx-tab-min-height: 15px;
-    -fx-tab-max-height: 15px;
+    // Tabs are 18px (Tahoma's 13px line + 2 + 3, as in Windows Me and Wine's
+    // tab.c); the selected one 2px more, up to the pane's far edge.
+    -fx-tab-min-height: 16px;
+    -fx-tab-max-height: 16px;
 
-    // The tab row sits against the panel, 2px from the pane's far edge.
+    // The tab row sits against the panel; the selected tab reaches the
+    // pane's far edge (Wine: items start SELECTED_TAB_OFFSET in, the selected
+    // one grows by it).
     // Along the panel the first tab's shape starts 2px in (a selected first
     // tab is flush with the panel's edge). The shapes reach out of the tabs'
     // boxes towards the row's start in its own coordinates, which is the
@@ -66,7 +70,7 @@ $tab-lighting: (
     // top tabs, the top for bottom tabs, the right for left tabs and the
     // left for right tabs.
     > .tab-header-area {
-        -fx-padding: 2px 2px 0 4px;
+        -fx-padding: 0 2px 0 4px;
 
         // The panel's top white line runs under the tabs.
         > .tab-header-background {
@@ -77,7 +81,7 @@ $tab-lighting: (
     }
 
     > .tab-header-area > .headers-region > .tab {
-        -fx-padding: 4px 6px 1px 6px;   // 4 + 15 + 1 = 20px
+        -fx-padding: 4px 6px 1px 6px;   // 4 + 16 + 1 = 21px
 
         > .tab-container > .tab-label {
             -fx-alignment: center;
@@ -132,15 +136,15 @@ $tab-lighting: (
     }
 
     &:bottom > .tab-header-area {
-        -fx-padding: 0 2px 2px 0;
+        -fx-padding: 0 2px 0 0;
     }
 
     &:left > .tab-header-area {
-        -fx-padding: 0 0 2px 2px;
+        -fx-padding: 0 0 2px 0;
     }
 
     &:right > .tab-header-area {
-        -fx-padding: 4px 2px 2px 0;
+        -fx-padding: 4px 0 2px 0;
     }
 
     // The panel: raised, without an edge on the tabs' side (the tab row

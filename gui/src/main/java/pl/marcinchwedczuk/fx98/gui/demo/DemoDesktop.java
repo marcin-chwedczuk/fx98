@@ -8,6 +8,7 @@ import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.BorderPane;
 import javafx.stage.Stage;
 import pl.marcinchwedczuk.fx98.controls.MdiDesktop;
+import pl.marcinchwedczuk.fx98.controls.MdiWindow;
 import pl.marcinchwedczuk.fx98.controls.WindowFrame;
 
 import java.util.Objects;
@@ -90,8 +91,15 @@ public final class DemoDesktop {
         return taskbar;
     }
 
-    /** The desktop's Properties: Display Properties comes in the next step. */
+    /** Opens Display Properties, or brings the open one to the front. */
     private void openDisplayProperties() {
+        for (MdiWindow w : desktop.getWindows()) {
+            if ("Display Properties".equals(w.getTitle())) {
+                desktop.activate(w);
+                return;
+            }
+        }
+        desktop.open(DisplayProperties.create(desktop.getWidth(), desktop.getHeight()));
     }
 
     Node root() {

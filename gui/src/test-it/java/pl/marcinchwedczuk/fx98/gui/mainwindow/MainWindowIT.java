@@ -76,6 +76,7 @@ import javafx.scene.control.MenuItem;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.shape.Shape;
 import javafx.scene.paint.Color;
+import javafx.scene.control.Tab;
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class MainWindowIT {
@@ -292,7 +293,8 @@ public class MainWindowIT {
         select(tree(), sampleItem(ComponentGroup.CONTAINERS_AND_SCROLLING, "TabPane"));
         List<Region> tabs = tileContent("First tab selected").lookupAll(".tab").stream()
                 .map(Region.class::cast).toList();
-        assertThat(tabs.get(0).getHeight()).as("tab row height").isEqualTo(20);
+        // Windows Me: tabs 18px, the selected one 2px taller and over the panel's line.
+        assertThat(tabs.get(0).getHeight()).as("tab row height").isEqualTo(21);
         assertThat(tabs.get(0).getBackground().getFills().get(0).getInsets().getLeft())
                 .as("selected tab reaches 2px over the previous one").isEqualTo(-4);
 
@@ -929,6 +931,53 @@ public class MainWindowIT {
 
     private boolean anyMenuShowing() {
         return robot.listTargetWindows().stream().anyMatch(w -> w instanceof ContextMenu && w.isShowing());
+    }
+
+    @Test
+    public void the_demo_opens_display_properties_from_the_desktop_menu() {
+        robot.clickOn("Switch to fx98");
+        robot.clickOn("Demo desktop...");
+        WaitForAsyncUtils.waitForFxEvents();
+        Stage demo = robot.listTargetWindows().stream()
+                .filter(w -> w instanceof Stage s && s.isShowing() && "OpenSails Desktop".equals(s.getTitle()))
+                .map(Stage.class::cast).findFirst().orElseThrow();
+        Parent screen = (Parent) ((WindowFrame) demo.getScene().getRoot()).getContent();
+        robot.moveTo(screen.lookup(".mdi-desktop")).moveBy(-300, -200).clickOn(MouseButton.SECONDARY);
+        WaitForAsyncUtils.waitForFxEvents();
+        robot.clickOn("Properties");
+        WaitForAsyncUtils.waitForFxEvents();
+
+        // A fixed dialog frame of Windows Me's size, with ? and close only.
+        WindowFrame dialog = (WindowFrame) screen.lookup(".mdi-window");
+        assertThat(dialog.getTitle()).isEqualTo("Display Properties");
+        assertThat(dialog.getWidth()).isEqualTo(404);
+        assertThat(dialog.getHeight()).isEqualTo(448);
+        assertThat(dialog.isSizable() || dialog.isMinimizable() || dialog.isMaximizable()).isFalse();
+        assertThat(dialog.isHelpButton()).isTrue();
+
+        // Six pages; controls where Windows Me puts them (dialog client coordinates).
+        TabPane tabs = (TabPane) dialog.lookup(".tab-pane");
+        assertThat(tabs.getTabs()).extracting(Tab::getText).containsExactly(
+                "Background", "Screen Saver", "Appearance", "Effects", "Web", "Settings");
+        Node client = dialog.getContent();
+        Button browse = (Button) tabs.getTabs().get(0).getContent().lookup(".button");
+        Bounds b = client.sceneToLocal(browse.localToScene(browse.getLayoutBounds()));
+        assertThat(List.of(b.getMinX(), b.getMinY(), b.getWidth(), b.getHeight()))
+                .as("Browse...").containsExactly(303.0, 260.0, 75.0, 23.0);
+        Node selectedTab = tabs.lookup(".tab:selected");
+        assertThat(client.sceneToLocal(selectedTab.localToScene(selectedTab.getLayoutBounds())).getMinY())
+                .as("selected tab top").isEqualTo(7);
+
+        // OK closes it (the dialog's own: the Appearance preview has one too).
+        Button ok = ((Parent) client).getChildrenUnmodifiable().stream()
+                .filter(n -> n instanceof Button bt && "OK".equals(bt.getText()))
+                .map(Button.class::cast).findFirst().orElseThrow();
+        robot.clickOn(ok);
+        WaitForAsyncUtils.waitForFxEvents();
+        assertThat(screen.lookup(".mdi-window")).isNull();
+
+        robot.interact(demo::close);
+        robot.clickOn("Switch to Modena");
     }
 
     @Test

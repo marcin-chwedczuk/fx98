@@ -15,7 +15,12 @@ $edge: 2px;
 // default-button frame, 2px of bevel and a 1px gap.
 $button-height: 23px;
 $button-focus-inset: 4px;
+// Text room from each side: 6px (Windows centres the text on the whole
+// button and lets it run over the edges, so labels only need to fit). The
+// focus rectangle is a border, which JavaFX counts in the insets (4px inset
+// + 1px), so the padding is what is left: 1px.
 $button-padding-x: 6px;
+$button-text-padding-x: $button-padding-x - $button-focus-inset - 1px;
 
 // Text fields and combo boxes: 21px high (12 dialog units).
 $field-padding-y: 2px;

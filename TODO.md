@@ -28,6 +28,11 @@ Things the Windows 98/Me look needs that CSS alone can't do.
   (#d4d0c8 shows as #d6cfc6, #808080 as #7b7d7b, #3a6ea5 as #316da5).
   Retake them at True Color before comparing colours pixel for pixel.
 
+- **List views (icons).** Windows' list view (SysListView32) differs from
+  a list box: in icon views only the item's text is highlighted, and a
+  disabled list view has a grey background with black text. Seen in
+  Display Properties' Effects and Web pages; fx98 lists draw list boxes.
+
 ## To compare with Windows 98/Me in PCjs
 
 Wine is close to Windows but not pixel-perfect; these are the places where
@@ -39,8 +44,8 @@ it was unclear or our reading of it disagreed.
 - Scroll bar up/left arrows: 1px offset of the glyph.
 - Check box and radio button text x and focus rectangle.
 - Tool bar toggle button label offset when toggled on.
-- Tab height and the selected tab's text position (Wine reads 1px taller
-  than ours; the audit agent read it the other way).
+- The selected tab's text position (tab heights now follow Windows Me's
+  Display Properties: 18px tabs, the selected one reaching the pane's edge).
 - Menu accelerator gap, radio bullet size, menu bar text shift while open.
 - Disabled static label emboss.
 - Column header sort arrow and text inset.
