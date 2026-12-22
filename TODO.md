@@ -16,6 +16,14 @@ Things the Windows 98/Me look needs that CSS alone can't do.
 - **Mnemonic underlines.** Exactly as long as the letter's advance - 1px
   (JavaFX's are fractional), and drawn on macOS too.
 
+## Colour schemes
+
+- **Windows 98 and Windows Me palettes.** The two differ: Windows 98's
+  "Windows Standard" has a #c0c0c0 face and a teal (#008080) desktop; Windows
+  Me's has the #d4d0c8 face of Windows 2000 and a blue desktop. The palette
+  now is Me's (its desktop taken from Me screenshots). Provide both as
+  switchable schemes, each checked against its system in PCjs.
+
 ## To compare with Windows 98/Me in PCjs
 
 Wine is close to Windows but not pixel-perfect; these are the places where
