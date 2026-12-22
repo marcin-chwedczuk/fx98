@@ -41,8 +41,15 @@
 .tool-bar .split-menu-button > .arrow-button {
     @include flat;
     @include focus-rect(3px);
-    -fx-padding: (1px + $text-line-correction) 2px 0;   // 22px with the focus rectangle's 4px
-    -fx-min-height: 0;
+    // comctl32: buttons are the image's height + 6, 22px for 16px images
+    // (Explorer's), the image 3px from the top: the content overlaps the
+    // (never shown) focus rectangle's border by 1px. Text alone is
+    // centred in the same 22px. All of a bar's buttons are this high (as in
+    // comctl32); the pref too, as ToolBar sizes itself from its items' prefs.
+    // Bars with larger images set their own.
+    -fx-padding: -1px 2px;
+    -fx-min-height: 22px;
+    -fx-pref-height: 22px;
 }
 
 .tool-bar .split-menu-button {
@@ -93,7 +100,7 @@
 .tool-bar .split-menu-button:armed > .arrow-button,
 .tool-bar .split-menu-button:showing > .arrow-button {
     @include bevel-thin-sunken;
-    -fx-padding: (2px + $text-line-correction) 1px -1px 3px;
+    -fx-padding: 0 1px -2px 3px;
 }
 
 // The drop-down part is pushed in while its menu is open, and also while the
@@ -110,7 +117,7 @@
     -fx-background-color: c(button-highlight), c(button-shadow), c(button-face), dither(white, c(button-face));
     -fx-background-insets: 0, 0 1px 1px 0, 1px, 2px, 2px;
     -fx-background-radius: 0;
-    -fx-padding: (2px + $text-line-correction) 1px -1px 3px;
+    -fx-padding: 0 1px -2px 3px;
 }
 
 .tool-bar .toggle-button:selected:hover,
@@ -128,9 +135,9 @@
     -fx-min-width: 10px;
     -fx-pref-width: 10px;
     -fx-max-width: 10px;
-    -fx-min-height: 20px;   // as tall as an icon button
-    -fx-pref-height: 20px;
-    -fx-max-height: 20px;
+    -fx-min-height: 22px;   // as tall as an icon button
+    -fx-pref-height: 22px;
+    -fx-max-height: 22px;
 
     > .arrow {
         @include glyph(chevron);

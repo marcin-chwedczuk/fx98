@@ -35,48 +35,60 @@ final class PixelIcon extends ImageView {
     private final Image embossed;
 
     PixelIcon(String... rows) {
-        normal = draw(rows);
-        embossed = emboss(rows);
+        this(rows[0].length(), rows.length, pixels(rows));
+    }
+
+    /** From painted pixels, row by row (0 transparent). */
+    PixelIcon(int width, int height, int[] argb) {
+        normal = draw(width, height, argb);
+        embossed = emboss(width, height, argb);
         setSmooth(false);
         setImage(normal);
         // A node is disabled with its button.
         disabledProperty().addListener((o, was, is) -> setImage(is ? embossed : normal));
     }
 
-    private static Image draw(String[] rows) {
-        WritableImage image = new WritableImage(rows[0].length(), rows.length);
-        PixelWriter pixels = image.getPixelWriter();
+    private static int[] pixels(String[] rows) {
+        int w = rows[0].length();
+        int[] argb = new int[w * rows.length];
         for (int y = 0; y < rows.length; y++) {
-            for (int x = 0; x < rows[y].length(); x++) {
+            for (int x = 0; x < w; x++) {
                 char c = rows[y].charAt(x);
-                pixels.setArgb(x, y, c == '.' ? 0 : color(c));
+                argb[y * w + x] = c == '.' ? 0 : color(c);
             }
         }
-        return image;
+        return argb;
     }
 
-    private static Image emboss(String[] rows) {
-        int w = rows[0].length(), h = rows.length;
+    private static Image draw(int w, int h, int[] argb) {
         WritableImage image = new WritableImage(w, h);
         PixelWriter pixels = image.getPixelWriter();
         for (int y = 0; y < h; y++) {
             for (int x = 0; x < w; x++) {
-                if (dark(rows, x - 1, y - 1)) pixels.setArgb(x, y, HIGHLIGHT);
-            }
-        }
-        for (int y = 0; y < h; y++) {
-            for (int x = 0; x < w; x++) {
-                if (dark(rows, x, y)) pixels.setArgb(x, y, SHADOW);
+                pixels.setArgb(x, y, argb[y * w + x]);
             }
         }
         return image;
     }
 
-    private static boolean dark(String[] rows, int x, int y) {
-        if (y < 0 || x < 0 || y >= rows.length || x >= rows[y].length() || rows[y].charAt(x) == '.') {
-            return false;
+    private static Image emboss(int w, int h, int[] argb) {
+        WritableImage image = new WritableImage(w, h);
+        PixelWriter pixels = image.getPixelWriter();
+        for (int y = 1; y < h; y++) {
+            for (int x = 1; x < w; x++) {
+                if (dark(argb[(y - 1) * w + x - 1])) pixels.setArgb(x, y, HIGHLIGHT);
+            }
         }
-        int argb = color(rows[y].charAt(x));
+        for (int y = 0; y < h; y++) {
+            for (int x = 0; x < w; x++) {
+                if (dark(argb[y * w + x])) pixels.setArgb(x, y, SHADOW);
+            }
+        }
+        return image;
+    }
+
+    private static boolean dark(int argb) {
+        if ((argb >>> 24) == 0) return false;
         int r = (argb >> 16) & 0xff, g = (argb >> 8) & 0xff, b = argb & 0xff;
         return 0.299 * r + 0.587 * g + 0.114 * b < 220;
     }

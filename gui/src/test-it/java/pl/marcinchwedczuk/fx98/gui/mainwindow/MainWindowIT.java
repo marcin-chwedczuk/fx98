@@ -81,6 +81,7 @@ import javafx.scene.control.ColorPicker;
 import java.util.function.Supplier;
 import javafx.scene.control.ToolBar;
 import java.util.function.Function;
+import javafx.scene.control.TreeCell;
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class MainWindowIT {
@@ -607,7 +608,7 @@ public class MainWindowIT {
         // The chevron: 10px wide, as tall as the icon buttons, inside the bar.
         Node tile = tileContent("Overflow button pressed");
         Region chevron = (Region) tile.lookup(".tool-bar-overflow-button");
-        assertThat(List.of(chevron.getWidth(), chevron.getHeight())).containsExactly(10.0, 20.0);
+        assertThat(List.of(chevron.getWidth(), chevron.getHeight())).containsExactly(10.0, 22.0);
         Bounds bar = tile.localToScene(tile.getLayoutBounds());
         assertThat(chevron.localToScene(chevron.getLayoutBounds()).getMaxY()).isLessThan(bar.getMaxY());
         assertThat(fillColors(chevron)).as("pushed in").containsExactly("0xffffffff", "0x808080ff", "0xd4d0c8ff");
@@ -1069,6 +1070,75 @@ public class MainWindowIT {
                         List.of(686.0, 517.0, 27.0, 16.0),
                         List.of(715.0, 517.0, 31.0, 16.0),
                         List.of(748.0, 517.0, 16.0, 16.0));
+
+        robot.interact(demo::close);
+        robot.clickOn("Switch to Modena");
+    }
+
+    @Test
+    public void the_demo_opens_explorer_from_the_sails_menu() {
+        robot.clickOn("Switch to fx98");
+        robot.clickOn("Demo desktop...");
+        WaitForAsyncUtils.waitForFxEvents();
+        Stage demo = robot.listTargetWindows().stream()
+                .filter(w -> w instanceof Stage s && s.isShowing() && "OpenSails Desktop".equals(s.getTitle()))
+                .map(Stage.class::cast).findFirst().orElseThrow();
+        Parent screen = (Parent) ((WindowFrame) demo.getScene().getRoot()).getContent();
+
+        // Sails > Programs > Accessories > OpenSails Explorer.
+        robot.clickOn(screen.lookup(".start-button"));
+        WaitForAsyncUtils.waitForFxEvents();
+        robot.clickOn(menuRow("Programs"));
+        WaitForAsyncUtils.waitForFxEvents();
+        Node accessories = menuRow("Accessories");
+        robot.clickOn(accessories);
+        WaitForAsyncUtils.waitForFxEvents();
+        Bounds row = menuRow("OpenSails Explorer").localToScreen(menuRow("OpenSails Explorer").getLayoutBounds());
+        robot.moveTo(new Point2D(row.getCenterX(),
+                accessories.localToScreen(accessories.getLayoutBounds()).getCenterY()));
+        robot.moveTo(new Point2D(row.getCenterX(), row.getCenterY()));
+        robot.clickOn(MouseButton.PRIMARY);
+        WaitForAsyncUtils.waitForFxEvents();
+
+        WindowFrame explorer = (WindowFrame) screen.lookup(".mdi-window");
+        assertThat(explorer.getTitle()).isEqualTo("C:\\");
+        assertThat(List.of(explorer.getLayoutX(), explorer.getLayoutY(), explorer.getWidth(), explorer.getHeight()))
+                .containsExactly(5.0, 8.0, 745.0, 549.0);
+        Function<Node, Bounds> in = n -> explorer.sceneToLocal(n.localToScene(n.getLayoutBounds()));
+
+        // Windows Me's rebar: three 22px rows between 2px etched lines, a
+        // gripper 2px into each band, the logo band 38px at the end of the first.
+        List<Bounds> bands = explorer.lookupAll(".rebar-band").stream().map(in).toList();
+        assertThat(bands.stream().map(b -> List.of(b.getMinY(), b.getHeight())).toList()).containsExactly(
+                List.of(25.0, 22.0), List.of(25.0, 22.0), List.of(49.0, 22.0), List.of(73.0, 22.0));
+        assertThat(List.of(bands.get(1).getMinX(), bands.get(1).getWidth())).as("logo band").containsExactly(701.0, 38.0);
+        Bounds gripper = in.apply(explorer.lookup(".rebar-band > .gripper"));
+        assertThat(List.of(gripper.getMinX(), gripper.getMinY(), gripper.getWidth(), gripper.getHeight()))
+                .containsExactly(8.0, 27.0, 3.0, 18.0);
+        Node file = explorer.lookup(".rebar-band .menu-bar > .container > .menu-button .text");
+        assertThat(in.apply(file).getMinX()).as("File, 8px into its button").isBetween(23.0, 25.0);
+        Bounds folders = in.apply(explorer.lookup(".rebar-band .toggle-button"));
+        assertThat(folders.getHeight()).as("toolbar button: 16px image + 6").isEqualTo(22);
+
+        // The Folders bar and the tree: Desktop without a box, My Computer's
+        // children a level in, WIN (C:) selected.
+        Bounds bar = in.apply(explorer.lookup(".folders-bar"));
+        assertThat(List.of(bar.getMinX(), bar.getMinY(), bar.getWidth())).containsExactly(4.0, 100.0, 200.0);
+        @SuppressWarnings("unchecked")
+        TreeView<String> tree = (TreeView<String>) explorer.lookup(".tree-view");
+        assertThat(tree.getSelectionModel().getSelectedItem().getValue()).isEqualTo("WIN (C:)");
+        List<Node> cells = tree.lookupAll(".lined-tree-cell").stream()
+                .filter(c -> ((TreeCell<?>) c).getItem() != null)
+                .sorted(java.util.Comparator.comparingDouble(c -> in.apply(c).getMinY())).toList();
+        assertThat(cells.getFirst().lookup(".expander")).as("Desktop's box").isNull();
+        Node myDocumentsBox = cells.get(1).lookup(".expander");
+        assertThat(in.apply(myDocumentsBox).getMinX()).as("level 1 box, 4px into the tree").isEqualTo(10.0);
+        assertThat(cells.get(1).lookupAll(".tree-line")).as("dotted lines").isNotEmpty();
+
+        // The status bar: Explorer's three panes.
+        assertThat(explorer.lookupAll(".status-bar-pane").stream().filter(Node::isVisible)
+                .map(p -> ((Labeled) p).getText()).toList())
+                .containsExactly("21 object(s) (Disk free space: 15,1 GB)", "1,21 MB", "My Computer");
 
         robot.interact(demo::close);
         robot.clickOn("Switch to Modena");

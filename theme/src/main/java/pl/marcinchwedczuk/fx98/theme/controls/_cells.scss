@@ -91,7 +91,8 @@
 
 // Trees: 19px indent per level and 9px expand boxes (a grey frame around
 // a white box with a black + or -), at x 5..13 of the level's 19px; the text
-// starts at x 21. Windows' dotted connecting lines can't be drawn with CSS.
+// starts at x 21. Windows' dotted connecting lines can't be drawn with CSS:
+// the controls module's LinedTreeCell draws them (styled below).
 .tree-cell {
     -fx-indent: 19px;
 }
@@ -290,4 +291,67 @@
 .check-box-table-cell {
     -fx-alignment: center;
     -fx-padding: 0;
+}
+
+// LinedTreeCell (the fx98 controls module): Windows' tree rows with dotted
+// lines, the +/- box drawn with the lines, and the selection on the text
+// only (2px around it, as comctl32 highlights the item's label).
+.tree-cell.lined-tree-cell {
+    -fx-indent: 0;
+    -fx-padding: 0;
+    -fx-border-width: 0;
+    -fx-border-insets: 0;
+
+    &:filled:selected {
+        @include flat;
+    }
+
+    > .tree-disclosure-node {
+        -fx-padding: 0;
+    }
+
+    .tree-line {
+        -fx-stroke: c(button-shadow);
+        -fx-stroke-width: 1;
+        -fx-stroke-dash-array: 1 1;
+        -fx-stroke-type: centered;
+        -fx-stroke-line-cap: butt;
+    }
+
+    .expander {
+        -fx-background-color: c(button-shadow), c(window);
+        -fx-background-insets: 0, 1px;
+        -fx-background-radius: 0;
+        -fx-background-image: url($image-tree-plus);
+        -fx-background-repeat: no-repeat;
+        -fx-background-position: center;
+    }
+
+    &:expanded .expander {
+        -fx-background-image: url($image-tree-minus);
+    }
+
+    .item-text {
+        @include flat;
+        @include focus-rect(0);
+        -fx-padding: 0 2px;
+        -fx-text-fill: c(window-text);
+    }
+
+    &:filled:selected .item-text {
+        @include flat(-fx98-row-selection);
+        -fx-text-fill: -fx98-row-selection-text;
+    }
+}
+
+.tree-view:focused > .virtual-flow > .clipped-container > .sheet > .tree-cell.lined-tree-cell:focused {
+    -fx-border-color: transparent;
+
+    .item-text {
+        @include focus-rect-shown;
+    }
+}
+
+.tree-view:focused > .virtual-flow > .clipped-container > .sheet > .tree-cell.lined-tree-cell:focused:selected .item-text {
+    -fx-border-color: c(focus-on-highlight);
 }

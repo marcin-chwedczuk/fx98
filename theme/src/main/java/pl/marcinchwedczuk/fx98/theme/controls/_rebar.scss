@@ -1,0 +1,50 @@
+// Rebars (the fx98 controls module's Rebar and RebarBand), as at the top of
+// Explorer: an etched frame, 2px etched lines between rows and between the
+// bands of a row, and a 3px raised gripper at the start of each band
+// (comctl32 rebar.c: RBS_BANDBORDERS, GRIPPER_WIDTH).
+
+.rebar {
+    @include bevel-etched;
+    -fx-padding: 2px;
+}
+
+.rebar-divider {
+    &.horizontal {
+        -fx-background-color: c(button-highlight), c(button-shadow);
+        -fx-background-insets: 0, 0 0 1px 0;
+    }
+
+    &.vertical {
+        -fx-background-color: c(button-highlight), c(button-shadow);
+        -fx-background-insets: 0, 0 1px 0 0;
+    }
+}
+
+.rebar-band {
+    > .gripper {
+        @include bevel-thin-raised;
+    }
+
+    > .label {
+        -fx-text-fill: c(button-text);
+    }
+
+    // Children sit straight on the band: tool bars without their divider
+    // and padding (also inside the child, as the address band's Go
+    // button), menu bars without their face.
+    .tool-bar {
+        @include flat;
+        -fx-padding: 0;
+    }
+
+    > .menu-bar {
+        @include flat;
+        -fx-padding: 0;
+    }
+
+    // Explorer's menu band is a tool bar of text buttons: 8px a side around
+    // each item's text (the focus rectangle's 1px and 7px).
+    > .menu-bar > .container > .menu-button > .label {
+        -fx-padding: (1px + $text-line-correction) 7px 2px;
+    }
+}

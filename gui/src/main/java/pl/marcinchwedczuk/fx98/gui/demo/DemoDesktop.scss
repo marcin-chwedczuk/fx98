@@ -115,3 +115,43 @@
                         #00ffff 91%, #ffff00 100%);
     -fx-background-insets: 0, 1px 0 0 1px, 1px;
 }
+
+// ---- Explorer ----
+
+// The Folders bar: an etched frame around its title and the tree (the tree
+// without its own well).
+.folders-bar {
+    -fx-background-color: -fx98-button-highlight, -fx98-button-shadow, -fx98-button-shadow, -fx98-button-highlight, -fx98-button-face;
+    -fx-background-insets: 0, 0 1px 1px 0, 1px, 1px 2px 2px 1px, 2px;
+    -fx-padding: 2px;
+
+    > .tree-view {
+        -fx-background-color: -fx98-window;
+        -fx-background-insets: 0;
+        -fx-padding: 0;
+    }
+}
+
+.folders-header {
+    -fx-padding: 0 4px 0 7px;
+    -fx-min-height: 20px;
+    -fx-pref-height: 20px;
+}
+
+// The folder in web view: a white page; the rule under the drive's name.
+.folder-view > .viewport,
+.folder-page {
+    -fx-background-color: -fx98-window;
+}
+
+.folder-rule {
+    -fx-background-color: #3f73b8;
+}
+
+.legend-swatch {
+    -fx-border-color: -fx98-window-text;
+    -fx-border-width: 1px;
+
+    &.used { -fx-background-color: -fx98-button-face; }
+    &.free { -fx-background-color: -fx98-window; }
+}

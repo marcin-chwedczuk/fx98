@@ -65,7 +65,7 @@ final class DemoMenus {
      * The Sails menu, like Windows Me's Start menu: 32px rows with large
      * icons (placeholders) next to a band with the product name.
      */
-    static ContextMenu startMenu(Runnable displayProperties, Runnable wordPad) {
+    static ContextMenu startMenu(Runnable displayProperties, Runnable wordPad, Runnable explorer) {
         MenuItem display = item("_Display");
         display.setOnAction(e -> displayProperties.run());
         Menu settings = menu("_Settings",
@@ -76,6 +76,8 @@ final class DemoMenus {
                 item("_Folder Options..."),
                 new SeparatorMenuItem(),
                 display);
+        MenuItem explorerItem = new MenuItem("OpenSails Explorer");
+        explorerItem.setOnAction(e -> explorer.run());
         MenuItem wordPadItem = new MenuItem("WordPad");
         wordPadItem.setOnAction(e -> wordPad.run());
         Menu accessories = new Menu("Accessories", null,
@@ -89,7 +91,7 @@ final class DemoMenus {
                 new MenuItem("Notepad"),
                 new MenuItem("Paint"),
                 new MenuItem("Synchronize"),
-                new MenuItem("OpenSails Explorer"),
+                explorerItem,
                 wordPadItem);
         ContextMenu menu = new ContextMenu(
                 large(item("OpenSails Update"), SailsLogo.create(32)),

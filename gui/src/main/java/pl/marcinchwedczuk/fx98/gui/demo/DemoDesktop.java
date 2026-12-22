@@ -31,7 +31,7 @@ public final class DemoDesktop {
     private DemoDesktop() {
         desktop.setDesktopMode(true);
         desktopMenu = MenuMnemonics.alwaysShown(DemoMenus.desktopMenu(this::openDisplayProperties));
-        ContextMenu startMenu = MenuMnemonics.alwaysShown(DemoMenus.startMenu(this::openDisplayProperties, this::openWordPad));
+        ContextMenu startMenu = MenuMnemonics.alwaysShown(DemoMenus.startMenu(this::openDisplayProperties, this::openWordPad, this::openExplorer));
         taskbar = new Taskbar(startMenu);
 
         // Right-clicks on the desktop itself, not on its windows. Windows opens
@@ -100,6 +100,17 @@ public final class DemoDesktop {
             }
         }
         desktop.open(DisplayProperties.create(desktop.getWidth(), desktop.getHeight()));
+    }
+
+    /** Opens Explorer on C:, or brings the open one to the front. */
+    private void openExplorer() {
+        for (MdiWindow w : desktop.getWindows()) {
+            if (Explorer.TITLE.equals(w.getTitle())) {
+                desktop.activate(w);
+                return;
+            }
+        }
+        desktop.open(Explorer.create());
     }
 
     /** Opens WordPad, or brings the open one to the front. */
