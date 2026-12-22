@@ -4,8 +4,9 @@
 // of swatches.
 //
 // In a 42x21 button: the swatch at 5, 4; the separator at x 30 (grey) and
-// 31 (white), as high as the swatch; the 5x3 arrow at x 33. Pressed or
-// open, all of it moves 1px down and right, as one.
+// 31 (white), as high as the swatch; the 5x3 arrow at x 33. Pressed,
+// all of it moves 1px down and right, as one; while the palette is open
+// the button is drawn as at rest.
 
 .color-picker {
     @include push-button;
@@ -40,13 +41,9 @@
         }
     }
 
-    &:armed,
-    &:showing {
+    // Pressed, it is pushed in; open, it is back up (Windows Me).
+    &:armed {
         -fx-padding: 0 -2px -2px 1px;
-    }
-
-    &:showing {
-        @include bevel-button-pushed;
     }
 
     &:disabled > .arrow-button > .arrow {

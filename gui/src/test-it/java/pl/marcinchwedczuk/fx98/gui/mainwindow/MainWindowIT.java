@@ -970,8 +970,8 @@ public class MainWindowIT {
         assertThat(client.sceneToLocal(selectedTab.localToScene(selectedTab.getLayoutBounds())).getMinY())
                 .as("selected tab top").isEqualTo(7);
 
-        // The colour button: a 22x13 swatch; pressed or open, the swatch and
-        // the arrow move 1px down and right together.
+        // The colour button: a 22x13 swatch; pressed, the swatch and the arrow
+        // move 1px down and right together; open, the button is back up.
         robot.interact(() -> tabs.getSelectionModel().select(2));
         WaitForAsyncUtils.waitForFxEvents();
         ColorPicker picker = (ColorPicker) tabs.getTabs().get(2).getContent().lookup(".color-picker");
@@ -988,7 +988,7 @@ public class MainWindowIT {
         assertThat(parts.get()).as("pressed").containsExactly(6.0, 5.0, 22.0, 13.0, 34.0, 10.0);
         robot.interact(() -> { picker.show(); picker.disarm(); });
         WaitForAsyncUtils.waitForFxEvents();
-        assertThat(parts.get()).as("open").containsExactly(6.0, 5.0, 22.0, 13.0, 34.0, 10.0);
+        assertThat(parts.get()).as("open").containsExactly(5.0, 4.0, 22.0, 13.0, 33.0, 9.0);
         robot.interact(picker::hide);
         WaitForAsyncUtils.waitForFxEvents();
 
