@@ -31,7 +31,9 @@ public final class DemoDesktop {
     private DemoDesktop() {
         desktop.setDesktopMode(true);
         desktopMenu = MenuMnemonics.alwaysShown(DemoMenus.desktopMenu(this::openDisplayProperties));
-        ContextMenu startMenu = MenuMnemonics.alwaysShown(DemoMenus.startMenu(this::openDisplayProperties, this::openWordPad, this::openExplorer));
+        ContextMenu startMenu = MenuMnemonics.alwaysShown(DemoMenus.startMenu(new DemoMenus.StartActions(
+                this::openDisplayProperties, this::openWordPad, this::openExplorer,
+                this::openCalculator, this::openRun, this::openShutDown)));
         taskbar = new Taskbar(startMenu);
 
         // Right-clicks on the desktop itself, not on its windows. Windows opens
@@ -93,35 +95,42 @@ public final class DemoDesktop {
 
     /** Opens Display Properties, or brings the open one to the front. */
     private void openDisplayProperties() {
-        for (MdiWindow w : desktop.getWindows()) {
-            if ("Display Properties".equals(w.getTitle())) {
-                desktop.activate(w);
-                return;
-            }
-        }
-        desktop.open(DisplayProperties.create(desktop.getWidth(), desktop.getHeight()));
+        openOnce("Display Properties", () -> DisplayProperties.create(desktop.getWidth(), desktop.getHeight()));
     }
 
     /** Opens Explorer on C:, or brings the open one to the front. */
     private void openExplorer() {
+        openOnce(Explorer.TITLE, Explorer::create);
+    }
+
+    /** Opens Calculator, or brings the open one to the front. */
+    private void openCalculator() {
+        openOnce(Calculator.TITLE, Calculator::create);
+    }
+
+    /** Opens the Run dialog, or brings the open one to the front. */
+    private void openRun() {
+        openOnce(RunDialog.TITLE, () -> RunDialog.create(desktop.getHeight()));
+    }
+
+    /** Opens the Shut Down dialog, or brings the open one to the front. */
+    private void openShutDown() {
+        openOnce(ShutDownDialog.TITLE, () -> ShutDownDialog.create(desktop.getWidth(), desktop.getHeight()));
+    }
+
+    private void openOnce(String title, java.util.function.Supplier<MdiWindow> create) {
         for (MdiWindow w : desktop.getWindows()) {
-            if (Explorer.TITLE.equals(w.getTitle())) {
+            if (title.equals(w.getTitle())) {
                 desktop.activate(w);
                 return;
             }
         }
-        desktop.open(Explorer.create());
+        desktop.open(create.get());
     }
 
     /** Opens WordPad, or brings the open one to the front. */
     private void openWordPad() {
-        for (MdiWindow w : desktop.getWindows()) {
-            if (WordPad.TITLE.equals(w.getTitle())) {
-                desktop.activate(w);
-                return;
-            }
-        }
-        desktop.open(WordPad.create());
+        openOnce(WordPad.TITLE, WordPad::create);
     }
 
     Node root() {

@@ -65,9 +65,13 @@ final class DemoMenus {
      * The Sails menu, like Windows Me's Start menu: 32px rows with large
      * icons (placeholders) next to a band with the product name.
      */
-    static ContextMenu startMenu(Runnable displayProperties, Runnable wordPad, Runnable explorer) {
+    /** What the Sails menu's items open. */
+    record StartActions(Runnable displayProperties, Runnable wordPad, Runnable explorer,
+                        Runnable calculator, Runnable run, Runnable shutDown) { }
+
+    static ContextMenu startMenu(StartActions actions) {
         MenuItem display = item("_Display");
-        display.setOnAction(e -> displayProperties.run());
+        display.setOnAction(e -> actions.displayProperties().run());
         Menu settings = menu("_Settings",
                 item("_Control Panel"),
                 item("Dial-Up _Networking"),
@@ -77,16 +81,22 @@ final class DemoMenus {
                 new SeparatorMenuItem(),
                 display);
         MenuItem explorerItem = new MenuItem("OpenSails Explorer");
-        explorerItem.setOnAction(e -> explorer.run());
+        explorerItem.setOnAction(e -> actions.explorer().run());
         MenuItem wordPadItem = new MenuItem("WordPad");
-        wordPadItem.setOnAction(e -> wordPad.run());
+        wordPadItem.setOnAction(e -> actions.wordPad().run());
+        MenuItem calculatorItem = new MenuItem("Calculator");
+        calculatorItem.setOnAction(e -> actions.calculator().run());
+        MenuItem run = item("_Run...");
+        run.setOnAction(e -> actions.run().run());
+        MenuItem shutDown = item("Sh_ut Down...");
+        shutDown.setOnAction(e -> actions.shutDown().run());
         Menu accessories = new Menu("Accessories", null,
                 emptyFolder("Accessibility"),
                 emptyFolder("Communications"),
                 emptyFolder("Entertainment"),
                 emptyFolder("System Tools"),
                 new MenuItem("Address Book"),
-                new MenuItem("Calculator"),
+                calculatorItem,
                 new MenuItem("Imaging"),
                 new MenuItem("Notepad"),
                 new MenuItem("Paint"),
@@ -101,10 +111,10 @@ final class DemoMenus {
                 large(settings),
                 large(menu("Sear_ch", item("For _Files or Folders..."), item("On the _Internet..."))),
                 large(item("_Help")),
-                large(item("_Run...")),
+                large(run),
                 new SeparatorMenuItem(),
                 large(item("_Log Off Sailor...")),
-                large(item("Sh_ut Down...")));
+                large(shutDown));
         return StartMenuStrip.install(menu);
     }
 

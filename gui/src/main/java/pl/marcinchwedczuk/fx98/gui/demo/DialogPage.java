@@ -3,9 +3,13 @@ package pl.marcinchwedczuk.fx98.gui.demo;
 import javafx.geometry.Point2D;
 import javafx.scene.Node;
 import javafx.scene.control.CheckBox;
+import javafx.scene.Parent;
 import javafx.scene.control.Label;
+import javafx.scene.control.Labeled;
+import javafx.scene.control.TabPane;
 import javafx.scene.layout.Pane;
 import pl.marcinchwedczuk.fx98.controls.GroupBox;
+import pl.marcinchwedczuk.fx98.gui.samples.MnemonicPreview;
 
 /**
  * A dialog page laid out like a Windows dialog template: every control at a
@@ -31,6 +35,25 @@ class DialogPage extends Pane {
     /** @param client the dialog's client area, whose coordinates the page uses */
     DialogPage(Node client) {
         this.client = client;
+    }
+
+    /** A page that is the dialog's whole client area. */
+    DialogPage() {
+        this.client = this;
+    }
+
+    /** Underlines every mnemonic in the dialog, as Windows Me does without Alt. */
+    static void showMnemonics(Node node) {
+        if (node instanceof Labeled labeled && labeled.isMnemonicParsing()
+                && labeled.getText() != null && labeled.getText().contains("_")) {
+            MnemonicPreview.showingMnemonics(labeled);
+        }
+        if (node instanceof TabPane tabPane) {
+            tabPane.getTabs().forEach(t -> showMnemonics(t.getContent()));
+        }
+        if (node instanceof Parent parent) {
+            parent.getChildrenUnmodifiable().forEach(DialogPage::showMnemonics);
+        }
     }
 
     /** Puts a node at x, y in client coordinates; a negative width or height means the preferred one. */

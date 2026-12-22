@@ -160,3 +160,41 @@
     &.used { -fx-background-color: -fx98-button-face; }
     &.free { -fx-background-color: -fx98-window; }
 }
+
+// ---- Calculator ----
+
+// Windows colours the keys: numbers and functions blue, operators and
+// memory red.
+.calculator {
+    // Labels centred in the whole key: "Backspace" fills its 62px.
+    .blue-key, .red-key {
+        -fx-padding: 0;
+    }
+
+    .blue-key {
+        -fx-text-fill: #0000ff;
+    }
+
+    .red-key {
+        -fx-text-fill: #ff0000;
+    }
+
+    // The memory indicator: a sunken box, "M" in it when a number is stored.
+    .memory-indicator {
+        -fx-background-color: -fx98-button-shadow, -fx98-button-highlight, -fx98-button-face;
+        -fx-background-insets: 0, 1px 0 0 1px, 1px;
+    }
+}
+
+// ---- Shut Down ----
+
+// In place of Me's banner picture.
+.shut-down-banner {
+    -fx-background-color: -fx98-window;
+    -fx-padding: 0 0 0 16px;
+
+    > .banner-name {
+        -fx-font-size: 20px;
+        -fx-font-weight: bold;
+    }
+}

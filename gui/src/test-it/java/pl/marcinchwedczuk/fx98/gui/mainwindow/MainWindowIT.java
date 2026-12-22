@@ -1167,6 +1167,79 @@ public class MainWindowIT {
         robot.clickOn("Switch to Modena");
     }
 
+    @Test
+    public void the_demo_opens_run_shut_down_and_calculator_from_the_sails_menu() {
+        robot.clickOn("Switch to fx98");
+        robot.clickOn("Demo desktop...");
+        WaitForAsyncUtils.waitForFxEvents();
+        Stage demo = robot.listTargetWindows().stream()
+                .filter(w -> w instanceof Stage s && s.isShowing() && "OpenSails Desktop".equals(s.getTitle()))
+                .map(Stage.class::cast).findFirst().orElseThrow();
+        Parent screen = (Parent) ((WindowFrame) demo.getScene().getRoot()).getContent();
+        Function<String, WindowFrame> window = title -> screen.lookupAll(".mdi-window").stream()
+                .map(WindowFrame.class::cast).filter(w -> title.equals(w.getTitle())).findFirst().orElseThrow();
+        Function<WindowFrame, List<Double>> bounds = w -> List.of(w.getLayoutX(), w.getLayoutY(), w.getWidth(), w.getHeight());
+
+        // Run: at the bottom left above the taskbar, the Open box focused.
+        robot.clickOn(screen.lookup(".start-button"));
+        WaitForAsyncUtils.waitForFxEvents();
+        robot.clickOn(menuRow("Run..."));
+        WaitForAsyncUtils.waitForFxEvents();
+        WindowFrame run = window.apply("Run");
+        assertThat(bounds.apply(run)).containsExactly(12.0, 400.0, 347.0, 160.0);
+        assertThat(run.lookup(".combo-box").isFocusWithin()).as("Open box focused").isTrue();
+        assertThat(run.lookupAll(".button").stream().map(b -> ((Labeled) b).getText()).toList())
+                .contains("OK", "Cancel", "_Browse...");
+        robot.clickOn(run.lookupAll(".button").stream().filter(b -> "Cancel".equals(((Labeled) b).getText())).findFirst().orElseThrow());
+        WaitForAsyncUtils.waitForFxEvents();
+        assertThat(screen.lookupAll(".mdi-window")).as("Cancel closes Run").isEmpty();
+
+        // Shut Down: centred; the description follows the choice.
+        robot.clickOn(screen.lookup(".start-button"));
+        WaitForAsyncUtils.waitForFxEvents();
+        robot.clickOn(menuRow("Shut Down..."));
+        WaitForAsyncUtils.waitForFxEvents();
+        WindowFrame shutDown = window.apply("Shut Down OpenSails");
+        assertThat(bounds.apply(shutDown)).containsExactly(241.0, 171.0, 318.0, 231.0);
+        @SuppressWarnings("unchecked")
+        ComboBox<String> action = (ComboBox<String>) shutDown.lookup(".combo-box");
+        assertThat(action.getValue()).isEqualTo("Shut down");
+        robot.interact(() -> action.setValue("Restart"));
+        assertThat(shutDown.lookupAll(".label").stream().map(l -> ((Labeled) l).getText()).toList())
+                .contains("Ends your session, shuts down OpenSails, and starts OpenSails again.");
+
+        // Calculator (Programs > Accessories): 27 keys, coloured as Windows does.
+        robot.clickOn(screen.lookup(".start-button"));
+        WaitForAsyncUtils.waitForFxEvents();
+        robot.clickOn(menuRow("Programs"));
+        WaitForAsyncUtils.waitForFxEvents();
+        Node accessories = menuRow("Accessories");
+        robot.clickOn(accessories);
+        WaitForAsyncUtils.waitForFxEvents();
+        Bounds row = menuRow("Calculator").localToScreen(menuRow("Calculator").getLayoutBounds());
+        robot.moveTo(new Point2D(row.getCenterX(), accessories.localToScreen(accessories.getLayoutBounds()).getCenterY()));
+        robot.moveTo(new Point2D(row.getCenterX(), row.getCenterY()));
+        robot.clickOn(MouseButton.PRIMARY);
+        WaitForAsyncUtils.waitForFxEvents();
+        WindowFrame calculator = window.apply("Calculator");
+        assertThat(bounds.apply(calculator)).containsExactly(120.0, 90.0, 266.0, 250.0);
+        Function<String, Labeled> key = text -> calculator.lookupAll(".button").stream().map(Labeled.class::cast)
+                .filter(b -> text.equals(b.getText())).findFirst().orElseThrow();
+        assertThat(List.of(calculator.lookupAll(".blue-key").size(), calculator.lookupAll(".red-key").size()))
+                .as("blue and red keys").containsExactly(15, 12);
+        assertThat(List.of(key.apply("7").getTextFill(), key.apply("sqrt").getTextFill()))
+                .as("numbers and functions").containsOnly(javafx.scene.paint.Color.BLUE);
+        assertThat(List.of(key.apply("MC").getTextFill(), key.apply("+").getTextFill(), key.apply("=").getTextFill(),
+                key.apply("Backspace").getTextFill())).as("operators and memory").containsOnly(javafx.scene.paint.Color.RED);
+        Region backspace = (Region) key.apply("Backspace");
+        assertThat(List.of(backspace.getWidth(), backspace.getHeight())).containsExactly(62.0, 29.0);
+        assertThat(((Labeled) backspace).lookup(".text") instanceof javafx.scene.text.Text t && t.getText().equals("Backspace"))
+                .as("Backspace not cut short").isTrue();
+
+        robot.interact(demo::close);
+        robot.clickOn("Switch to Modena");
+    }
+
     /** A tree's rows with items, top to bottom. */
     private static List<TreeCell<?>> treeRows(TreeView<?> tree) {
         return tree.lookupAll(".tree-cell").stream()

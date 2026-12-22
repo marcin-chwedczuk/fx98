@@ -7,13 +7,11 @@ import javafx.geometry.Insets;
 import javafx.geometry.Orientation;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
-import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.ColorPicker;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.Label;
-import javafx.scene.control.Labeled;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.scene.control.Menu;
@@ -38,7 +36,6 @@ import javafx.scene.text.TextAlignment;
 import pl.marcinchwedczuk.fx98.controls.MdiWindow;
 import pl.marcinchwedczuk.fx98.controls.WindowFrame;
 import pl.marcinchwedczuk.fx98.gui.samples.ForcedState;
-import pl.marcinchwedczuk.fx98.gui.samples.MnemonicPreview;
 
 /**
  * Windows Me's Display Properties, look only: its six pages with their
@@ -92,7 +89,7 @@ final class DisplayProperties {
         window.setMinimizable(false);
         window.setMaximizable(false);
         window.setHelpButton(true);
-        showMnemonics(client);
+        DialogPage.showMnemonics(client);
     }
 
     /** A new Display Properties window, for the given desktop size, centred. */
@@ -402,20 +399,6 @@ final class DisplayProperties {
             super.updateItem(item, empty);
             setText(empty ? null : item);
             setGraphic(empty || item == null ? null : StartMenuIcon.placeholder());
-        }
-    }
-
-    /** Underlines every mnemonic in the dialog, as Windows Me does without Alt. */
-    private static void showMnemonics(Node node) {
-        if (node instanceof Labeled labeled && labeled.isMnemonicParsing()
-                && labeled.getText() != null && labeled.getText().contains("_")) {
-            MnemonicPreview.showingMnemonics(labeled);
-        }
-        if (node instanceof TabPane tabPane) {
-            tabPane.getTabs().forEach(t -> showMnemonics(t.getContent()));
-        }
-        if (node instanceof Parent parent) {
-            parent.getChildrenUnmodifiable().forEach(DisplayProperties::showMnemonics);
         }
     }
 }
