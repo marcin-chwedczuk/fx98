@@ -1,10 +1,13 @@
 package pl.marcinchwedczuk.fx98.gui.demo;
 
+import javafx.scene.Group;
+import javafx.scene.Node;
 import javafx.scene.control.CheckMenuItem;
 import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Menu;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.SeparatorMenuItem;
+import javafx.scene.layout.Pane;
 
 /** The demo desktop's menus, as in Windows Me (with OpenSails for Windows). Look only. */
 final class DemoMenus {
@@ -57,7 +60,10 @@ final class DemoMenus {
         return menu;
     }
 
-    /** The Sails (Start) menu. */
+    /**
+     * The Sails menu, like Windows Me's Start menu: 32px rows with large
+     * icons (placeholders) next to a band with the product name.
+     */
     static ContextMenu startMenu(Runnable displayProperties) {
         MenuItem display = item("_Display");
         display.setOnAction(e -> displayProperties.run());
@@ -70,18 +76,38 @@ final class DemoMenus {
                 new SeparatorMenuItem(),
                 display);
         ContextMenu menu = new ContextMenu(
-                item("OpenSails Update"),
+                large(item("OpenSails Update"), SailsLogo.create(32)),
                 new SeparatorMenuItem(),
-                menu("_Programs", item("Accessories"), item("Internet Explorer"), item("Outlook Express")),
-                menu("_Documents", item("My Documents")),
-                settings,
-                menu("S_earch", item("For _Files or Folders..."), item("On the _Internet...")),
-                item("_Help"),
-                item("_Run..."),
+                large(menu("_Programs", item("Accessories"), item("Internet Explorer"), item("Outlook Express"))),
+                large(menu("_Documents", item("My Documents"))),
+                large(settings),
+                large(menu("Sear_ch", item("For _Files or Folders..."), item("On the _Internet..."))),
+                large(item("_Help")),
+                large(item("_Run...")),
                 new SeparatorMenuItem(),
-                item("Sh_ut Down..."));
-        menu.getStyleClass().add("start-menu");
-        return menu;
+                large(item("_Log Off Sailor...")),
+                large(item("Sh_ut Down...")));
+        return StartMenuStrip.install(menu);
+    }
+
+    private static <T extends MenuItem> T large(T item) {
+        return large(item, StartMenuIcon.placeholder());
+    }
+
+    /**
+     * The icon in a 32x32 box: its column is exactly 32px (strokes may
+     * overhang). The group, put at the box's top left, keeps an icon's own transforms
+     * (a scale about its centre) inside the box.
+     */
+    private static <T extends MenuItem> T large(T item, Node icon) {
+        Group drawn = new Group(icon);
+        drawn.relocate(0, 0);
+        Pane box = new Pane(drawn);
+        box.setMinSize(32, 32);
+        box.setPrefSize(32, 32);
+        box.setMaxSize(32, 32);
+        item.setGraphic(box);
+        return item;
     }
 
     private static Menu menu(String text, MenuItem... items) {

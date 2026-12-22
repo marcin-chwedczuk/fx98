@@ -908,6 +908,16 @@ public class MainWindowIT {
         robot.clickOn(sails);
         WaitForAsyncUtils.waitForFxEvents();
         assertThat(sails.isSelected()).isTrue();
+
+        // Like Windows Me's Start menu: a 21px band down the left, 32px rows.
+        ContextMenu startMenu = (ContextMenu) robot.listTargetWindows().stream()
+                .filter(w -> w instanceof ContextMenu c && c.isShowing()).findFirst().orElseThrow();
+        Region strip = (Region) startMenu.getScene().getRoot().lookup(".start-menu-strip");
+        assertThat(strip.getWidth()).as("band").isEqualTo(21);
+        Region row = (Region) startMenu.getScene().getRoot().lookup(".menu-item");
+        assertThat(row.getHeight()).as("row").isEqualTo(32);
+        assertThat(row.localToScene(row.getLayoutBounds()).getMinX()).as("rows after the band").isEqualTo(24);
+
         robot.clickOn(sails);
         WaitForAsyncUtils.waitForFxEvents();
         assertThat(sails.isSelected()).isFalse();
