@@ -59,27 +59,30 @@
 .list-cell,
 .tree-cell {
     @include list-row;
+}
 
-    &:filled:selected {
-        @include list-row-selected;
-    }
+.list-cell:filled:selected {
+    @include list-row-selected;
 }
 
 .list-cell {
     -fx-padding: -1px 0 -2px 0;
 }
 
+// The focus rectangle is the text box's (the skin's): rows are at least
+// 16px, as high as a 16px icon. 2px in: the box's centre 9px into a level
+// (comctl32: half the indent).
 .tree-cell {
-    -fx-padding: 0 1px;
+    -fx-padding: 0 1px 0 2px;
+    -fx-border-width: 0;
+    -fx-min-height: 16px;
 }
 
-.list-view:focused > .virtual-flow > .clipped-container > .sheet > .list-cell:focused,
-.tree-view:focused > .virtual-flow > .clipped-container > .sheet > .tree-cell:focused {
+.list-view:focused > .virtual-flow > .clipped-container > .sheet > .list-cell:focused {
     @include focus-rect-shown;
 }
 
-.list-view:focused > .virtual-flow > .clipped-container > .sheet > .list-cell:focused:selected,
-.tree-view:focused > .virtual-flow > .clipped-container > .sheet > .tree-cell:focused:selected {
+.list-view:focused > .virtual-flow > .clipped-container > .sheet > .list-cell:focused:selected {
     -fx-border-color: c(focus-on-highlight);
 }
 
@@ -91,10 +94,42 @@
 
 // Trees: 19px indent per level and 9px expand boxes (a grey frame around
 // a white box with a black + or -), at x 5..13 of the level's 19px; the text
-// starts at x 21. Windows' dotted connecting lines can't be drawn with CSS:
-// the controls module's LinedTreeCell draws them (styled below).
+// starts at x 21, an icon at x 20 with the text 5px after it. The skin draws
+// the dotted lines and puts a box behind the text: only the text is
+// highlighted, the focus rectangle around it (comctl32 treeview.c).
 .tree-cell {
+    -fx-skin: "pl.marcinchwedczuk.fx98.theme.skins.Fx98TreeCellSkin";
     -fx-indent: 19px;
+    -fx-graphic-text-gap: 5px;
+
+    &:filled:selected {
+        -fx-text-fill: -fx98-row-selection-text;
+        -fx-text-base-color: -fx98-row-selection-text;
+    }
+
+    > .tree-lines {
+        -fx-stroke: c(button-shadow);
+        -fx-stroke-width: 1;
+        -fx-stroke-type: centered;
+        -fx-stroke-line-cap: butt;
+    }
+
+    > .text-box {
+        @include flat;
+        @include focus-rect(0);
+    }
+
+    &:filled:selected > .text-box {
+        @include flat(-fx98-row-selection);
+    }
+}
+
+.tree-view:focused > .virtual-flow > .clipped-container > .sheet > .tree-cell:focused > .text-box {
+    @include focus-rect-shown;
+}
+
+.tree-view:focused > .virtual-flow > .clipped-container > .sheet > .tree-cell:focused:selected > .text-box {
+    -fx-border-color: c(focus-on-highlight);
 }
 
 .tree-cell > .tree-disclosure-node,
@@ -291,67 +326,4 @@
 .check-box-table-cell {
     -fx-alignment: center;
     -fx-padding: 0;
-}
-
-// LinedTreeCell (the fx98 controls module): Windows' tree rows with dotted
-// lines, the +/- box drawn with the lines, and the selection on the text
-// only (2px around it, as comctl32 highlights the item's label).
-.tree-cell.lined-tree-cell {
-    -fx-indent: 0;
-    -fx-padding: 0;
-    -fx-border-width: 0;
-    -fx-border-insets: 0;
-
-    &:filled:selected {
-        @include flat;
-    }
-
-    > .tree-disclosure-node {
-        -fx-padding: 0;
-    }
-
-    .tree-line {
-        -fx-stroke: c(button-shadow);
-        -fx-stroke-width: 1;
-        -fx-stroke-dash-array: 1 1;
-        -fx-stroke-type: centered;
-        -fx-stroke-line-cap: butt;
-    }
-
-    .expander {
-        -fx-background-color: c(button-shadow), c(window);
-        -fx-background-insets: 0, 1px;
-        -fx-background-radius: 0;
-        -fx-background-image: url($image-tree-plus);
-        -fx-background-repeat: no-repeat;
-        -fx-background-position: center;
-    }
-
-    &:expanded .expander {
-        -fx-background-image: url($image-tree-minus);
-    }
-
-    .item-text {
-        @include flat;
-        @include focus-rect(0);
-        -fx-padding: 0 2px;
-        -fx-text-fill: c(window-text);
-    }
-
-    &:filled:selected .item-text {
-        @include flat(-fx98-row-selection);
-        -fx-text-fill: -fx98-row-selection-text;
-    }
-}
-
-.tree-view:focused > .virtual-flow > .clipped-container > .sheet > .tree-cell.lined-tree-cell:focused {
-    -fx-border-color: transparent;
-
-    .item-text {
-        @include focus-rect-shown;
-    }
-}
-
-.tree-view:focused > .virtual-flow > .clipped-container > .sheet > .tree-cell.lined-tree-cell:focused:selected .item-text {
-    -fx-border-color: c(focus-on-highlight);
 }

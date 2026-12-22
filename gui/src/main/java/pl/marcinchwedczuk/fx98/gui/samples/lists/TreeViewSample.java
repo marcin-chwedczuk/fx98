@@ -26,9 +26,11 @@ public class TreeViewSample implements ComponentSample {
     @Override
     public Node createPreview() {
         SamplePage page = new SamplePage(name(), TreeView.class)
-                .note("Windows 2000 trees draw dotted lines between items and +/- boxes. "
-                        + "JavaFX has no CSS for connector lines; the +/- boxes can be styled "
-                        + "through the .tree-disclosure-node > .arrow shape.");
+                .note("Windows 2000 trees draw dotted lines between items and +/- boxes, "
+                        + "and highlight only the selected item's text. The fx98 theme gives "
+                        + "tree cells a skin that draws them (.tree-lines, .text-box); the "
+                        + "style class no-root-lines leaves the top level without lines and "
+                        + "boxes, as in Explorer's folder tree.");
 
         page.states()
                 .tile("Selection, tree not focused", selected(tree(), 2))
@@ -41,7 +43,8 @@ public class TreeViewSample implements ComponentSample {
                 .tile("Disabled", disabled(selected(tree(), 2)));
 
         page.variants()
-                .tile("Check box tree (parent indeterminate)", checkBoxTree());
+                .tile("Check box tree (parent indeterminate)", checkBoxTree())
+                .tile("No lines at the root (no-root-lines)", noRootLines());
 
         page.interactive()
                 .tile("Expand/collapse, double-click to rename", interactiveTree());
@@ -73,6 +76,12 @@ public class TreeViewSample implements ComponentSample {
         TreeView<String> tree = tree();
         tree.setShowRoot(false);
         return selected(tree, 1);
+    }
+
+    private static TreeView<String> noRootLines() {
+        TreeView<String> tree = tree();
+        tree.getStyleClass().add("no-root-lines");
+        return selected(tree, 2);
     }
 
     private static TreeView<String> collapsed() {

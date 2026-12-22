@@ -130,6 +130,11 @@
         -fx-background-insets: 0;
         -fx-padding: 0;
     }
+
+    // Explorer's boxes are 1px left of comctl32's usual place.
+    > .tree-view .tree-cell {
+        -fx-padding: 0 1px;
+    }
 }
 
 .folders-header {

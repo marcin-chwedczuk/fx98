@@ -271,6 +271,14 @@ public class MainWindowIT {
         Bounds rowBounds = treeRow.localToScene(treeRow.getLayoutBounds());
         assertThat(box.localToScene(box.getLayoutBounds()).getMinX() - rowBounds.getMinX()).as("expand box x").isEqualTo(5);
         assertThat(box.localToScene(box.getLayoutBounds()).getMinY() - rowBounds.getMinY()).as("expand box y").isEqualTo(4);
+        // Only the text highlighted (the skin's text box); dotted lines.
+        TreeCell<?> selectedRow = treeRows((TreeView<?>) tileContent("Selection, tree focused")).stream()
+                .filter(TreeCell::isSelected).findFirst().orElseThrow();
+        assertThat(selectedRow.getSkin().getClass().getSimpleName()).isEqualTo("Fx98TreeCellSkin");
+        assertThat(selectedRow.getBackground() == null || selectedRow.getBackground().getFills().stream()
+                .allMatch(f -> f.getFill().equals(javafx.scene.paint.Color.TRANSPARENT))).as("row not highlighted").isTrue();
+        assertThat(fillColors((Region) selectedRow.lookup(".text-box"))).as("text highlighted").containsExactly("0x0a246aff");
+        assertThat(((javafx.scene.shape.Path) selectedRow.lookup(".tree-lines")).getElements()).as("dotted lines").isNotEmpty();
 
         select(tree(), sampleItem(ComponentGroup.LISTS_TREES_AND_TABLES, "TableView"));
         Region header = (Region) firstColumnHeader(tileContent("Selection, table focused"));
@@ -1127,13 +1135,28 @@ public class MainWindowIT {
         @SuppressWarnings("unchecked")
         TreeView<String> tree = (TreeView<String>) explorer.lookup(".tree-view");
         assertThat(tree.getSelectionModel().getSelectedItem().getValue()).isEqualTo("WIN (C:)");
-        List<Node> cells = tree.lookupAll(".lined-tree-cell").stream()
-                .filter(c -> ((TreeCell<?>) c).getItem() != null)
-                .sorted(java.util.Comparator.comparingDouble(c -> in.apply(c).getMinY())).toList();
-        assertThat(cells.getFirst().lookup(".expander")).as("Desktop's box").isNull();
-        Node myDocumentsBox = cells.get(1).lookup(".expander");
-        assertThat(in.apply(myDocumentsBox).getMinX()).as("level 1 box, 4px into the tree").isEqualTo(10.0);
-        assertThat(cells.get(1).lookupAll(".tree-line")).as("dotted lines").isNotEmpty();
+        // Windows Me's pixels: Desktop without a box, level 1's box 4px into
+        // the tree and 4px down its row, only the selected text highlighted.
+        List<TreeCell<?>> cells = treeRows(tree);
+        assertThat(cells.getFirst().lookup(".tree-disclosure-node").isVisible()).as("Desktop's box").isFalse();
+        Node myDocumentsBox = cells.get(1).lookup(".tree-disclosure-node > .arrow");
+        assertThat(List.of(in.apply(myDocumentsBox).getMinX(), in.apply(myDocumentsBox).getMinY() - in.apply(cells.get(1)).getMinY()))
+                .as("level 1 box").containsExactly(10.0, 4.0);
+        TreeCell<?> drive = cells.stream().filter(c -> "WIN (C:)".equals(c.getItem())).findFirst().orElseThrow();
+        assertThat(fillColors((Region) drive.lookup(".text-box"))).as("highlight").containsExactly("0x0a246aff");
+        assertTreeRowsAtTheirLevels(tree);
+
+        // Expanding folders reuses rows (two are named My Documents): every
+        // row's icon and lines still at its own level.
+        for (String folder : List.of("My Documents", "Program Files")) {
+            TreeCell<?> folderRow = treeRows(tree).stream()
+                    .filter(c -> folder.equals(c.getItem()) && "WIN (C:)".equals(c.getTreeItem().getParent().getValue()))
+                    .findFirst().orElseThrow();
+            robot.clickOn(folderRow.lookup(".tree-disclosure-node"));
+            WaitForAsyncUtils.waitForFxEvents();
+        }
+        assertThat(treeRows(tree).stream().map(c -> (Object) c.getItem()).toList()).contains("My Music", "Accessories");
+        assertTreeRowsAtTheirLevels(tree);
 
         // The status bar: Explorer's three panes.
         assertThat(explorer.lookupAll(".status-bar-pane").stream().filter(Node::isVisible)
@@ -1142,6 +1165,37 @@ public class MainWindowIT {
 
         robot.interact(demo::close);
         robot.clickOn("Switch to Modena");
+    }
+
+    /** A tree's rows with items, top to bottom. */
+    private static List<TreeCell<?>> treeRows(TreeView<?> tree) {
+        return tree.lookupAll(".tree-cell").stream()
+                .<TreeCell<?>>map(c -> (TreeCell<?>) c)
+                .filter(c -> !c.isEmpty() && c.isVisible())
+                .sorted(java.util.Comparator.comparingInt(TreeCell::getIndex))
+                .toList();
+    }
+
+    /**
+     * In Explorer's folder tree (no-root-lines, icons): each row shows the
+     * item at its index, its icon at its level's column (Windows Me), and
+     * dotted lines up to the icon from level 1 on.
+     */
+    private static void assertTreeRowsAtTheirLevels(TreeView<?> tree) {
+        for (TreeCell<?> row : treeRows(tree)) {
+            int level = tree.getTreeItemLevel((TreeItem) row.getTreeItem());
+            String what = row.getItem() + " (level " + level + ")";
+            assertThat(row.getTreeItem()).as(what).isSameAs(tree.getTreeItem(row.getIndex()));
+            double iconX = row.getGraphic().getBoundsInParent().getMinX();
+            assertThat(iconX).as(what + " icon").isEqualTo(19.0 * level);
+            javafx.scene.shape.Path lines = (javafx.scene.shape.Path) row.lookup(".tree-lines");
+            if (level == 0) {
+                assertThat(lines.getElements()).as(what + " lines").isEmpty();
+            } else {
+                assertThat(lines.getElements()).as(what + " lines").isNotEmpty();
+                assertThat(lines.getBoundsInParent().getMaxX()).as(what + " lines' end").isBetween(iconX - 2, iconX + 0.5);
+            }
+        }
     }
 
     /** A showing menu's row with the given text (mnemonic marks ignored). */

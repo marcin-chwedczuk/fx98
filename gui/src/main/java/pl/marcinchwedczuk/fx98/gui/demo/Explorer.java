@@ -39,7 +39,6 @@ import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.scene.text.TextAlignment;
 import javafx.scene.text.TextFlow;
-import pl.marcinchwedczuk.fx98.controls.LinedTreeCell;
 import pl.marcinchwedczuk.fx98.controls.MdiWindow;
 import pl.marcinchwedczuk.fx98.controls.Rebar;
 import pl.marcinchwedczuk.fx98.controls.RebarBand;
@@ -253,7 +252,8 @@ final class Explorer {
         header.setAlignment(Pos.CENTER_LEFT);
 
         TreeView<String> tree = new TreeView<>(folderTree());
-        tree.setCellFactory(LinedTreeCell.forTreeView());
+        // Explorer's folder tree: no lines or box on its top level (Desktop).
+        tree.getStyleClass().add("no-root-lines");
         tree.setFocusTraversable(true);
 
         VBox bar = new VBox(header, new Separator(Orientation.HORIZONTAL), tree);
@@ -272,18 +272,23 @@ final class Explorer {
 
     private static TreeItem<String> folderTree() {
         TreeItem<String> computer = node("My Computer", ExplorerIcons.computer16(), true,
-                node("3.5 Floppy (A:)", ExplorerIcons.floppy16(), false, placeholder()),
+                unlisted("3.5 Floppy (A:)", ExplorerIcons.floppy16()),
                 node("WIN (C:)", ExplorerIcons.drive16(), true,
                         node("_RESTORE", ExplorerIcons.folder16(true), false),
-                        node("My Documents", ExplorerIcons.folder16(false), false, placeholder()),
-                        node("Program Files", ExplorerIcons.folder16(false), false, placeholder()),
-                        node("WINDOWS", ExplorerIcons.folder16(false), false, placeholder())),
-                node("OpenSails Me (D:)", ExplorerIcons.cd16(), false, placeholder()),
-                node("Control Panel", ExplorerIcons.controlPanel16(), false, placeholder()));
+                        folders("My Documents", "My Music", "My Pictures"),
+                        folders("Program Files", "Accessories", "Common Files", "Internet Explorer",
+                                "Online Services", "Outlook Express", "Windows Media Player"),
+                        folders("WINDOWS", "All Users", "Application Data", "COMMAND", "Cookies",
+                                "Desktop", "Favorites", "Fonts", "Help", "History", "Start Menu",
+                                "SYSTEM", "TEMP")),
+                unlisted("OpenSails Me (D:)", ExplorerIcons.cd16()),
+                unlisted("Control Panel", ExplorerIcons.controlPanel16()));
         return node("Desktop", ExplorerIcons.desktop16(), true,
-                node("My Documents", ExplorerIcons.documents16(), false, placeholder()),
+                node("My Documents", ExplorerIcons.documents16(), false,
+                        folders("My Music"), folders("My Pictures")),
                 computer,
-                node("My Network Places", ExplorerIcons.network16(), false, placeholder()),
+                node("My Network Places", ExplorerIcons.network16(), false,
+                        node("Entire Network", ExplorerIcons.network16(), false)),
                 node("Recycle Bin", ExplorerIcons.recycleBin16(), false),
                 node("My Briefcase", ExplorerIcons.briefcase16(), false),
                 node("Online Services", ExplorerIcons.folder16(false), false));
@@ -297,9 +302,22 @@ final class Explorer {
         return item;
     }
 
-    /** A child that makes a folder show its + box (its contents aren't listed). */
-    private static TreeItem<String> placeholder() {
-        return new TreeItem<>("...");
+    /** A folder with the given subfolders. */
+    private static TreeItem<String> folders(String name, String... subfolders) {
+        TreeItem<String> folder = node(name, ExplorerIcons.folder16(false), false);
+        for (String sub : subfolders) folder.getChildren().add(node(sub, ExplorerIcons.folder16(false), false));
+        return folder;
+    }
+
+    /** A drive or folder whose contents aren't listed: + box, nothing inside. */
+    private static TreeItem<String> unlisted(String text, Pix icon) {
+        TreeItem<String> item = new TreeItem<>(text, icon.icon()) {
+            @Override
+            public boolean isLeaf() {
+                return false;
+            }
+        };
+        return item;
     }
 
     // ---- The folder ----
