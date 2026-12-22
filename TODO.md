@@ -21,6 +21,10 @@ Things the Windows 98/Me look needs that CSS alone can't do.
   the properties). Document this, or work around it.
 - **Mnemonic underlines.** Exactly as long as the letter's advance - 1px
   (JavaFX's are fractional), and drawn on macOS too.
+- **Editable combo box focused before its skin.** JavaFX's skin then
+  never shows the focus in the editor (and replacing the editor's text
+  drops a selection). The demo's Run dialog moves the focus off and back
+  once the skin exists; a theme skin could do that for every combo box.
 - **Tree lines in TreeTableView.** Tree views get Windows' dotted lines,
   boxes and text-only highlight from Fx98TreeCellSkin; TreeTableView's tree
   column (TreeTableRowCellSkin and its disclosure node) still has only the
@@ -60,11 +64,10 @@ it was unclear or our reading of it disagreed.
 - Disabled static label emboss.
 - Column header sort arrow and text inset.
 - Push button focus rectangle inset (3px or 4px).
-- The demo's Run, Shut Down and Calculator windows: made without Me
-  screenshots. Run follows Windows 2000's template (227 dialog units
-  across) with Wine's height (83); Shut Down and Calculator's sizes and
-  spacing are from memory. Tree boxes: Explorer's (measured on Me) are 1px
-  left of comctl32's usual place, which plain trees use.
+- Tree boxes: Explorer's (measured on Me) are 1px left of comctl32's usual
+  place, which plain trees use.
+- Old-style dialog templates (no DS_SHELLFONT, like Run) use MS Sans Serif
+  on Me, narrower than Tahoma: the demo's Run text wraps one word earlier.
 
 ## Controls module (window frames, MDI, status bar, dialogs)
 

@@ -21,19 +21,22 @@ import static pl.marcinchwedczuk.fx98.gui.demo.DemoMenus.menu;
  * Windows' Calculator in its Standard view, look only: the display, the
  * memory column with its indicator box, Backspace, CE and C, and the keys
  * in blue (numbers and functions) and red (operators and memory), as
- * Windows colours them. The keys do nothing; the display keeps "0.".
+ * Windows colours them (measured on Windows Me, with a comma for the
+ * decimal point as in the reference's locale). The keys do nothing; the
+ * display keeps "0,".
  */
 final class Calculator {
     static final String TITLE = "Calculator";
-    static final double CLIENT_WIDTH = 260;
-    static final double CLIENT_HEIGHT = 206;
+    static final double CLIENT_WIDTH = 254;
+    static final double CLIENT_HEIGHT = 208;
     static final double MENU_HEIGHT = 19;
     static final double WIDTH = CLIENT_WIDTH + 6;
     static final double HEIGHT = CLIENT_HEIGHT + MENU_HEIGHT + 25;
 
-    // Keys are 36x29 on a 39x33 grid; the memory column stands apart.
-    private static final double KEY_W = 36, KEY_H = 29, STEP_X = 39, STEP_Y = 33;
-    private static final double MEMORY_X = 11, KEYS_X = 57, TOP_ROW_Y = 36;
+    // Keys are 36x28, 39px apart; rows at Windows' rounding of dialog units.
+    private static final double KEY_W = 36, KEY_H = 28, STEP_X = 39;
+    private static final double MEMORY_X = 8, KEYS_X = 54, TOP_ROW_Y = 38;
+    private static final double[] ROWS_Y = { 74, 107, 139, 172 };
 
     private Calculator() { }
 
@@ -45,31 +48,29 @@ final class Calculator {
         keys.setMaxSize(CLIENT_WIDTH, CLIENT_HEIGHT);
 
         // The display: white, right-aligned, unchanged by typing.
-        TextField display = new TextField("0.");
+        TextField display = new TextField("0,");
         display.getStyleClass().add("calculator-display");
         display.setAlignment(Pos.CENTER_RIGHT);
         display.setTextFormatter(new TextFormatter<String>(change -> change.isContentChange() ? null : change));
         display.setFocusTraversable(false);
-        keys.at(display, MEMORY_X, 6, KEYS_X + 4 * STEP_X + KEY_W - MEMORY_X, 21);
+        keys.at(display, MEMORY_X, 2, 239, 23);
 
         // The memory indicator (empty: nothing stored), then Backspace, CE, C.
         Region memory = new Region();
         memory.getStyleClass().add("memory-indicator");
-        keys.at(memory, MEMORY_X + 3, TOP_ROW_Y + 2, KEY_W - 6, KEY_H - 4);
-        double wide = (4 * STEP_X + KEY_W - 2 * 3) / 3;
-        String[] top = { "Backspace", "CE", "C" };
-        for (int i = 0; i < top.length; i++) {
-            keys.at(key(top[i], false), KEYS_X + i * (wide + 3), TOP_ROW_Y, wide, KEY_H);
-        }
+        keys.at(memory, 12, 39, 27, 26);
+        keys.at(key("Backspace", false), KEYS_X, TOP_ROW_Y, 63, KEY_H);
+        keys.at(key("CE", false), 120, TOP_ROW_Y, 62, KEY_H);
+        keys.at(key("C", false), 185, TOP_ROW_Y, 62, KEY_H);
 
         String[] memoryKeys = { "MC", "MR", "MS", "M+" };
         String[][] rows = {
                 { "7", "8", "9", "/", "sqrt" },
                 { "4", "5", "6", "*", "%" },
                 { "1", "2", "3", "-", "1/x" },
-                { "0", "+/-", ".", "+", "=" } };
+                { "0", "+/-", ",", "+", "=" } };
         for (int r = 0; r < rows.length; r++) {
-            double y = TOP_ROW_Y + (r + 1) * STEP_Y;
+            double y = ROWS_Y[r];
             keys.at(key(memoryKeys[r], false), MEMORY_X, y, KEY_W, KEY_H);
             for (int c = 0; c < rows[r].length; c++) {
                 String text = rows[r][c];

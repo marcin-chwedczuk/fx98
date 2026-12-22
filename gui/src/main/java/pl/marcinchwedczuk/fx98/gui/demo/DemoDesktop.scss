@@ -179,22 +179,23 @@
         -fx-text-fill: #ff0000;
     }
 
+    // The display's number: 5px from the box's top (in a 23px box) and
+    // its right edge.
+    .calculator-display {
+        -fx-padding: 1px 5px 3px 4px;
+    }
+
     // The memory indicator: a sunken box, "M" in it when a number is stored.
     .memory-indicator {
-        -fx-background-color: -fx98-button-shadow, -fx98-button-highlight, -fx98-button-face;
-        -fx-background-insets: 0, 1px 0 0 1px, 1px;
+        -fx-background-color: -fx98-button-highlight, -fx98-button-shadow, -fx98-button-light,
+            -fx98-button-dark-shadow, -fx98-button-face;
+        -fx-background-insets: 0, 0 1px 1px 0, 1px, 1px 2px 2px 1px, 2px;
     }
 }
 
 // ---- Shut Down ----
 
-// In place of Me's banner picture.
-.shut-down-banner {
-    -fx-background-color: -fx98-window;
-    -fx-padding: 0 0 0 16px;
-
-    > .banner-name {
-        -fx-font-size: 20px;
-        -fx-font-weight: bold;
-    }
+// The desktop that holds system-modal dialogs over the dimmed screen.
+.system-modal-layer > .mdi-desktop.desktop {
+    -fx-background-color: transparent;
 }

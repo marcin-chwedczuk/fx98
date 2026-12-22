@@ -1186,27 +1186,33 @@ public class MainWindowIT {
         robot.clickOn(menuRow("Run..."));
         WaitForAsyncUtils.waitForFxEvents();
         WindowFrame run = window.apply("Run");
-        assertThat(bounds.apply(run)).containsExactly(12.0, 400.0, 347.0, 160.0);
+        assertThat(bounds.apply(run)).containsExactly(12.0, 397.0, 347.0, 163.0);
         assertThat(run.lookup(".combo-box").isFocusWithin()).as("Open box focused").isTrue();
+        assertThat(((ComboBox<?>) run.lookup(".combo-box")).getEditor().getSelectedText()).as("last command selected").isEqualTo("calc");
         assertThat(run.lookupAll(".button").stream().map(b -> ((Labeled) b).getText()).toList())
                 .contains("OK", "Cancel", "_Browse...");
         robot.clickOn(run.lookupAll(".button").stream().filter(b -> "Cancel".equals(((Labeled) b).getText())).findFirst().orElseThrow());
         WaitForAsyncUtils.waitForFxEvents();
         assertThat(screen.lookupAll(".mdi-window")).as("Cancel closes Run").isEmpty();
 
-        // Shut Down: centred; the description follows the choice.
+        // Shut Down: centred on the dimmed screen; the description follows the choice.
         robot.clickOn(screen.lookup(".start-button"));
         WaitForAsyncUtils.waitForFxEvents();
         robot.clickOn(menuRow("Shut Down..."));
         WaitForAsyncUtils.waitForFxEvents();
         WindowFrame shutDown = window.apply("Shut Down OpenSails");
-        assertThat(bounds.apply(shutDown)).containsExactly(241.0, 171.0, 318.0, 231.0);
+        assertThat(bounds.apply(shutDown)).containsExactly(239.0, 204.0, 323.0, 192.0);
+        Node dimmed = screen.lookup(".system-modal-layer");
+        assertThat(dimmed.isVisible()).as("screen dimmed").isTrue();
         @SuppressWarnings("unchecked")
         ComboBox<String> action = (ComboBox<String>) shutDown.lookup(".combo-box");
         assertThat(action.getValue()).isEqualTo("Shut down");
         robot.interact(() -> action.setValue("Restart"));
         assertThat(shutDown.lookupAll(".label").stream().map(l -> ((Labeled) l).getText()).toList())
                 .contains("Ends your session, shuts down OpenSails, and starts OpenSails again.");
+        robot.clickOn(shutDown.lookupAll(".button").stream().filter(b -> "Cancel".equals(((Labeled) b).getText())).findFirst().orElseThrow());
+        WaitForAsyncUtils.waitForFxEvents();
+        assertThat(dimmed.isVisible()).as("screen back after Cancel").isFalse();
 
         // Calculator (Programs > Accessories): 27 keys, coloured as Windows does.
         robot.clickOn(screen.lookup(".start-button"));
@@ -1222,7 +1228,7 @@ public class MainWindowIT {
         robot.clickOn(MouseButton.PRIMARY);
         WaitForAsyncUtils.waitForFxEvents();
         WindowFrame calculator = window.apply("Calculator");
-        assertThat(bounds.apply(calculator)).containsExactly(120.0, 90.0, 266.0, 250.0);
+        assertThat(bounds.apply(calculator)).containsExactly(120.0, 90.0, 260.0, 252.0);
         Function<String, Labeled> key = text -> calculator.lookupAll(".button").stream().map(Labeled.class::cast)
                 .filter(b -> text.equals(b.getText())).findFirst().orElseThrow();
         assertThat(List.of(calculator.lookupAll(".blue-key").size(), calculator.lookupAll(".red-key").size()))
@@ -1232,7 +1238,8 @@ public class MainWindowIT {
         assertThat(List.of(key.apply("MC").getTextFill(), key.apply("+").getTextFill(), key.apply("=").getTextFill(),
                 key.apply("Backspace").getTextFill())).as("operators and memory").containsOnly(javafx.scene.paint.Color.RED);
         Region backspace = (Region) key.apply("Backspace");
-        assertThat(List.of(backspace.getWidth(), backspace.getHeight())).containsExactly(62.0, 29.0);
+        assertThat(List.of(backspace.getWidth(), backspace.getHeight())).containsExactly(63.0, 28.0);
+        assertThat(key.apply(",").getTextFill()).as("decimal comma").isEqualTo(javafx.scene.paint.Color.BLUE);
         assertThat(((Labeled) backspace).lookup(".text") instanceof javafx.scene.text.Text t && t.getText().equals("Backspace"))
                 .as("Backspace not cut short").isTrue();
 

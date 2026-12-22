@@ -1,11 +1,19 @@
 package pl.marcinchwedczuk.fx98.gui.demo;
 
+import javafx.collections.ListChangeListener;
 import javafx.scene.Node;
 import javafx.scene.control.ContextMenu;
 import javafx.scene.input.ContextMenuEvent;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
+import javafx.scene.image.WritableImage;
+import javafx.scene.layout.Background;
+import javafx.scene.layout.BackgroundFill;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
+import javafx.scene.paint.Color;
+import javafx.scene.paint.ImagePattern;
 import javafx.stage.Stage;
 import pl.marcinchwedczuk.fx98.controls.MdiDesktop;
 import pl.marcinchwedczuk.fx98.controls.MdiWindow;
@@ -25,6 +33,8 @@ public final class DemoDesktop {
 
     private final Stage stage = new Stage();
     private final MdiDesktop desktop = new MdiDesktop();
+    /** System-modal dialogs (Shut Down): over the whole screen, which is dimmed. */
+    private final MdiDesktop systemModal = new MdiDesktop();
     private final ContextMenu desktopMenu;
     private final Taskbar taskbar;
 
@@ -51,8 +61,20 @@ public final class DemoDesktop {
             e.consume();
         });
 
-        BorderPane screen = new BorderPane(desktop);
-        screen.setBottom(taskbar);
+        BorderPane desktopAndTaskbar = new BorderPane(desktop);
+        desktopAndTaskbar.setBottom(taskbar);
+
+        // Windows Me dims the screen behind Shut Down: every other pixel black.
+        systemModal.setDesktopMode(true);
+        Region dimmer = new Region();
+        dimmer.setBackground(new Background(new BackgroundFill(ditherBlack(), null, null)));
+        StackPane modalLayer = new StackPane(dimmer, systemModal);
+        modalLayer.getStyleClass().add("system-modal-layer");
+        modalLayer.setVisible(false);
+        systemModal.getWindows().addListener((ListChangeListener<MdiWindow>) c ->
+                modalLayer.setVisible(!systemModal.getWindows().isEmpty()));
+
+        StackPane screen = new StackPane(desktopAndTaskbar, modalLayer);
         screen.getStyleClass().add("demo-screen");
         screen.getStylesheets().add(Objects.requireNonNull(
                 DemoDesktop.class.getResource("DemoDesktop.css"), "DemoDesktop.css not found, was SCSS compiled?")
@@ -113,9 +135,21 @@ public final class DemoDesktop {
         openOnce(RunDialog.TITLE, () -> RunDialog.create(desktop.getHeight()));
     }
 
-    /** Opens the Shut Down dialog, or brings the open one to the front. */
+    /** Opens the Shut Down dialog over the dimmed screen, or brings the open one to the front. */
     private void openShutDown() {
-        openOnce(ShutDownDialog.TITLE, () -> ShutDownDialog.create(desktop.getWidth(), desktop.getHeight()));
+        if (systemModal.getWindows().isEmpty()) {
+            systemModal.open(ShutDownDialog.create(SCREEN_WIDTH, SCREEN_HEIGHT));
+        } else {
+            systemModal.activate(systemModal.getWindows().getFirst());
+        }
+    }
+
+    /** A 2x2 pattern: black where x + y is odd, clear elsewhere. */
+    private static ImagePattern ditherBlack() {
+        WritableImage image = new WritableImage(2, 2);
+        image.getPixelWriter().setColor(1, 0, Color.BLACK);
+        image.getPixelWriter().setColor(0, 1, Color.BLACK);
+        return new ImagePattern(image, 0, 0, 2, 2, false);
     }
 
     private void openOnce(String title, java.util.function.Supplier<MdiWindow> create) {
