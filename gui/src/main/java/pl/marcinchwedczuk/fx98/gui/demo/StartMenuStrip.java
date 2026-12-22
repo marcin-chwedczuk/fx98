@@ -68,8 +68,9 @@ final class StartMenuStrip {
                 line.layout();
                 double baseline = product.getBoundsInParent().getMinY() + product.getBaselineOffset();
                 Bounds b = up.getLayoutBounds();
-                // The baseline (now upright, on the right) 1px in from the right.
-                up.relocate(getWidth() - 1 - baseline, getHeight() - 4 - b.getHeight());
+                // The baseline (now upright, on the right) 4px in from the
+                // right, as in Windows Me: room for descenders inside the band.
+                up.relocate(getWidth() - 5 - baseline, getHeight() - 4 - b.getHeight());
             }
         };
         strip.getStyleClass().add("start-menu-strip");
