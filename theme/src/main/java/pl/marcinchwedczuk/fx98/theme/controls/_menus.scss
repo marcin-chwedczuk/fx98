@@ -144,9 +144,11 @@ $menu-accelerator-margin: 18px;
 
 // The menu bar: flat, 19px high: a 1px top row, then 18px items (flat
 // buttons, text + 12px wide).
+// Items are their text plus 6px a side (an average character, Wine's
+// menucharsize), from the bar's left edge: WordPad's File starts 6px in.
 .menu-bar {
     @include flat(c(menu));
-    -fx-padding: 1px 2px 0;
+    -fx-padding: 1px 2px 0 0;
     -fx-spacing: 0;
 
     > .container > .menu-button {

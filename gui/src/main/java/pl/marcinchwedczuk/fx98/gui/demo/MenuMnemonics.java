@@ -5,6 +5,8 @@ import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Label;
+import javafx.scene.control.Labeled;
+import javafx.scene.control.MenuBar;
 import javafx.scene.control.Menu;
 import javafx.scene.control.MenuItem;
 import javafx.stage.Window;
@@ -26,6 +28,20 @@ final class MenuMnemonics {
         menu.addEventHandler(WindowEvent.WINDOW_SHOWN, e -> Platform.runLater(MenuMnemonics::markShowingMenus));
         menu.getItems().forEach(MenuMnemonics::watchSubmenus);
         return menu;
+    }
+
+    static MenuBar alwaysShown(MenuBar bar) {
+        bar.getMenus().forEach(MenuMnemonics::watchSubmenus);
+        // The bar's buttons are made with its skin.
+        bar.skinProperty().addListener((o, was, skin) -> Platform.runLater(() -> {
+            for (Node button : bar.lookupAll(".menu-button")) {
+                if (button instanceof Labeled labeled) {
+                    MnemonicPreview.showingMnemonics(labeled);
+                    labeled.requestLayout();
+                }
+            }
+        }));
+        return bar;
     }
 
     private static void watchSubmenus(MenuItem item) {

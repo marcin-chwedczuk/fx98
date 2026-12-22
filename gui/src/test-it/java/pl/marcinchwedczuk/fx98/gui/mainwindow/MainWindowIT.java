@@ -79,6 +79,8 @@ import javafx.scene.paint.Color;
 import javafx.scene.control.Tab;
 import javafx.scene.control.ColorPicker;
 import java.util.function.Supplier;
+import javafx.scene.control.ToolBar;
+import java.util.function.Function;
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class MainWindowIT {
@@ -1002,6 +1004,84 @@ public class MainWindowIT {
 
         robot.interact(demo::close);
         robot.clickOn("Switch to Modena");
+    }
+
+    @Test
+    public void the_demo_opens_wordpad_from_the_sails_menu() {
+        robot.clickOn("Switch to fx98");
+        robot.clickOn("Demo desktop...");
+        WaitForAsyncUtils.waitForFxEvents();
+        Stage demo = robot.listTargetWindows().stream()
+                .filter(w -> w instanceof Stage s && s.isShowing() && "OpenSails Desktop".equals(s.getTitle()))
+                .map(Stage.class::cast).findFirst().orElseThrow();
+        Parent screen = (Parent) ((WindowFrame) demo.getScene().getRoot()).getContent();
+
+        // Sails > Programs > Accessories > WordPad.
+        robot.clickOn(screen.lookup(".start-button"));
+        WaitForAsyncUtils.waitForFxEvents();
+        robot.clickOn(menuRow("Programs"));
+        WaitForAsyncUtils.waitForFxEvents();
+        Node accessories = menuRow("Accessories");
+        robot.clickOn(accessories);
+        WaitForAsyncUtils.waitForFxEvents();
+        // Across into the submenu, then down inside it (crossing other rows would close it).
+        Bounds row = menuRow("WordPad").localToScreen(menuRow("WordPad").getLayoutBounds());
+        robot.moveTo(new Point2D(row.getCenterX(),
+                accessories.localToScreen(accessories.getLayoutBounds()).getCenterY()));
+        robot.moveTo(new Point2D(row.getCenterX(), row.getCenterY()));
+        robot.clickOn(MouseButton.PRIMARY);
+        WaitForAsyncUtils.waitForFxEvents();
+
+        WindowFrame wordPad = (WindowFrame) screen.lookup(".mdi-window");
+        assertThat(wordPad.getTitle()).isEqualTo("Document - WordPad");
+        assertThat(List.of(wordPad.getLayoutX(), wordPad.getLayoutY(), wordPad.getWidth(), wordPad.getHeight()))
+                .containsExactly(4.0, 6.0, 768.0, 537.0);
+
+        // Windows Me's measurements, in the window's coordinates.
+        Function<Node, Bounds> in = n -> wordPad.sceneToLocal(n.localToScene(n.getLayoutBounds()));
+        Node file = wordPad.lookup(".menu-bar > .container > .menu-button .text");
+        assertThat(in.apply(file).getMinX()).as("File's text, 6px into the bar").isBetween(9.0, 11.0);
+
+        List<ToolBar> bars = wordPad.lookupAll(".tool-bar.docked").stream().map(ToolBar.class::cast).toList();
+        assertThat(bars).hasSize(2);
+        Bounds standard = in.apply(bars.get(0));
+        assertThat(List.of(standard.getMinY(), standard.getWidth(), standard.getHeight()))
+                .as("toolbar band").containsExactly(42.0, 299.0, 30.0);
+        Button newButton = (Button) bars.get(0).getItems().get(0);
+        Bounds b = in.apply(newButton);
+        assertThat(List.of(b.getMinX(), b.getMinY(), b.getWidth(), b.getHeight()))
+                .as("New").containsExactly(10.0, 47.0, 23.0, 22.0);
+        assertThat(bars.get(0).getItems().stream().filter(Node::isDisabled).count())
+                .as("Find, Cut, Copy, Paste and Undo greyed").isEqualTo(5);
+        Bounds format = in.apply(bars.get(1));
+        assertThat(List.of(format.getMinY(), format.getWidth())).as("format bar band").containsExactly(72.0, 520.0);
+        Node fontBox = bars.get(1).getItems().get(0);
+        assertThat(in.apply(fontBox).getMinY()).as("font box at the buttons' top").isEqualTo(77);
+        ToggleButton alignLeft = (ToggleButton) bars.get(1).getItems().stream()
+                .filter(n -> n instanceof ToggleButton t && t.getToggleGroup() != null).findFirst().orElseThrow();
+        assertThat(alignLeft.isSelected()).isTrue();
+
+        List<Bounds> panes = wordPad.lookupAll(".status-bar-pane").stream()
+                .filter(Node::isVisible).map(in).toList();
+        assertThat(panes.stream().map(p -> List.of(p.getMinX(), p.getMinY(), p.getWidth(), p.getHeight())).toList())
+                .as("status panes").containsExactly(
+                        List.of(4.0, 517.0, 680.0, 16.0),
+                        List.of(686.0, 517.0, 27.0, 16.0),
+                        List.of(715.0, 517.0, 31.0, 16.0),
+                        List.of(748.0, 517.0, 16.0, 16.0));
+
+        robot.interact(demo::close);
+        robot.clickOn("Switch to Modena");
+    }
+
+    /** A showing menu's row with the given text (mnemonic marks ignored). */
+    private static Node menuRow(String text) {
+        return javafx.stage.Window.getWindows().stream()
+                .filter(w -> w instanceof ContextMenu && w.isShowing())
+                .flatMap(w -> w.getScene().getRoot().lookupAll(".menu-item").stream())
+                .filter(n -> n.lookupAll(".label").stream()
+                        .anyMatch(l -> l instanceof Label label && text.equals(label.getText().replace("_", ""))))
+                .findFirst().orElseThrow(() -> new AssertionError("No menu row " + text));
     }
 
     @Test

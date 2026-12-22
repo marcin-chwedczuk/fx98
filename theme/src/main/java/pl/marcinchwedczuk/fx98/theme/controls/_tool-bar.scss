@@ -165,3 +165,53 @@
         @include glyph(chevron-down);
     }
 }
+
+// Tool bars with raised buttons (a comctl32 toolbar without TBSTYLE_FLAT),
+// as MFC applications such as WordPad have them. Each button is a push
+// button, 23x22 around a 16x15 image (comctl32's defaults: the image 3px from
+// the top left); pressed, the edge turns inside out and the image moves 1px
+// down and right; toggled on, the same over a dither. Separators are blank
+// 8px gaps. Disabled images are the application's to emboss.
+.tool-bar.raised {
+    > .container > .separator > .line {
+        -fx-border-color: transparent;
+    }
+
+    .button,
+    .toggle-button {
+        @include bevel-button;
+        -fx-border-width: 0;
+        -fx-border-insets: 0;
+        -fx-padding: 3px 4px 4px 3px;
+        -fx-alignment: top-left;
+    }
+
+    .button:hover,
+    .toggle-button:hover {
+        @include bevel-button;
+    }
+
+    .button:armed,
+    .toggle-button:armed,
+    .toggle-button:selected:armed {
+        @include bevel-button-pushed-unfocused;
+        -fx-padding: 4px 3px 3px 4px;
+    }
+
+    .toggle-button:selected,
+    .toggle-button:selected:hover {
+        @include bevel-button-checked;
+        -fx-padding: 4px 3px 3px 4px;
+    }
+}
+
+// A bar docked in an MFC frame (WordPad, Paint): an etched line along its
+// top and down its right end, its buttons 3px below the line and 3px above
+// its bottom, 6px from its ends (MFC's dock bar borders). Items line up at
+// the top (a 21px combo box with the 22px buttons).
+.tool-bar.docked {
+    -fx-alignment: top-left;
+    -fx-background-color: c(button-shadow), c(button-highlight), c(button-shadow), c(button-face);
+    -fx-background-insets: 0, 1px 0 0 0, 2px 1px 0 0, 2px 2px 0 0;
+    -fx-padding: 5px 8px 3px 6px;
+}

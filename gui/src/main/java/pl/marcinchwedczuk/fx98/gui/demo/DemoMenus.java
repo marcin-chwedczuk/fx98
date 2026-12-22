@@ -7,6 +7,7 @@ import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Menu;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.SeparatorMenuItem;
+import javafx.scene.input.KeyCombination;
 import javafx.scene.layout.Pane;
 
 /** The demo desktop's menus, as in Windows Me (with OpenSails for Windows). Look only. */
@@ -64,7 +65,7 @@ final class DemoMenus {
      * The Sails menu, like Windows Me's Start menu: 32px rows with large
      * icons (placeholders) next to a band with the product name.
      */
-    static ContextMenu startMenu(Runnable displayProperties) {
+    static ContextMenu startMenu(Runnable displayProperties, Runnable wordPad) {
         MenuItem display = item("_Display");
         display.setOnAction(e -> displayProperties.run());
         Menu settings = menu("_Settings",
@@ -75,10 +76,25 @@ final class DemoMenus {
                 item("_Folder Options..."),
                 new SeparatorMenuItem(),
                 display);
+        MenuItem wordPadItem = new MenuItem("WordPad");
+        wordPadItem.setOnAction(e -> wordPad.run());
+        Menu accessories = new Menu("Accessories", null,
+                emptyFolder("Accessibility"),
+                emptyFolder("Communications"),
+                emptyFolder("Entertainment"),
+                emptyFolder("System Tools"),
+                new MenuItem("Address Book"),
+                new MenuItem("Calculator"),
+                new MenuItem("Imaging"),
+                new MenuItem("Notepad"),
+                new MenuItem("Paint"),
+                new MenuItem("Synchronize"),
+                new MenuItem("OpenSails Explorer"),
+                wordPadItem);
         ContextMenu menu = new ContextMenu(
                 large(item("OpenSails Update"), SailsLogo.create(32)),
                 new SeparatorMenuItem(),
-                large(menu("_Programs", item("Accessories"), item("Internet Explorer"), item("Outlook Express"))),
+                large(menu("_Programs", accessories, new MenuItem("Internet Explorer"), new MenuItem("Outlook Express"))),
                 large(menu("_Documents", item("My Documents"))),
                 large(settings),
                 large(menu("Sear_ch", item("For _Files or Folders..."), item("On the _Internet..."))),
@@ -110,19 +126,38 @@ final class DemoMenus {
         return item;
     }
 
-    private static Menu menu(String text, MenuItem... items) {
+    /** A Programs folder whose items are left out: Windows shows "(Empty)". */
+    private static Menu emptyFolder(String text) {
+        MenuItem empty = new MenuItem("(Empty)");
+        empty.setDisable(true);
+        return new Menu(text, null, empty);
+    }
+
+    static Menu menu(String text, MenuItem... items) {
         Menu menu = new Menu(text, null, items);
         menu.setMnemonicParsing(true);
         return menu;
     }
 
-    private static MenuItem item(String text) {
+    static MenuItem item(String text) {
         MenuItem item = new MenuItem(text);
         item.setMnemonicParsing(true);
         return item;
     }
 
-    private static CheckMenuItem check(String text, boolean selected) {
+    /** An item with its shortcut shown (and working, though it does nothing). */
+    static MenuItem item(String text, String accelerator) {
+        MenuItem item = item(text);
+        item.setAccelerator(KeyCombination.keyCombination(accelerator));
+        return item;
+    }
+
+    static <T extends MenuItem> T disabled(T item) {
+        item.setDisable(true);
+        return item;
+    }
+
+    static CheckMenuItem check(String text, boolean selected) {
         CheckMenuItem item = new CheckMenuItem(text);
         item.setMnemonicParsing(true);
         item.setSelected(selected);

@@ -34,3 +34,9 @@
         -fx-translate-y: 1px;
     }
 }
+
+// A pane without its edge (comctl32's SBT_NOBORDERS; the message pane of MFC
+// applications, "For Help, press F1").
+.status-bar-pane.no-borders {
+    @include flat;
+}

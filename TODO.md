@@ -13,6 +13,12 @@ Things the Windows 98/Me look needs that CSS alone can't do.
 - **Pointed slider thumb.** The thumb that points at the ticks (TBS_BOTH
   draws the rectangle). Needs images or a shape skin. A skin would also
   stop the thumb landing on a fractional x and being anti-aliased.
+- **Menu shortcuts on macOS.** JavaFX shows accelerators the Mac way
+  (^Z, ⌥↩); Windows writes Ctrl+Z, Alt+Enter, Del.
+- **Size setters before CSS.** Region keeps setMinHeight/setPrefHeight
+  values in plain fields until the property exists, and fx98's CSS then
+  overrides them (the WordPad demo sets its status panes' heights through
+  the properties). Document this, or work around it.
 - **Mnemonic underlines.** Exactly as long as the letter's advance - 1px
   (JavaFX's are fractional), and drawn on macOS too.
 
