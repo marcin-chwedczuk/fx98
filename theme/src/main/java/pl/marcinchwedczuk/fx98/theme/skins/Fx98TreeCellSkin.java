@@ -2,6 +2,9 @@ package pl.marcinchwedczuk.fx98.theme.skins;
 
 import javafx.beans.InvalidationListener;
 import javafx.beans.WeakInvalidationListener;
+import javafx.css.CssMetaData;
+import javafx.css.StyleOrigin;
+import javafx.css.StyleableProperty;
 import javafx.event.EventHandler;
 import javafx.event.WeakEventHandler;
 import javafx.geometry.Bounds;
@@ -56,6 +59,7 @@ public class Fx98TreeCellSkin<T> extends TreeCellSkin<T> {
     private final InvalidationListener rootChanged = o -> watchRoot();
     private final WeakInvalidationListener weakRootChanged = new WeakInvalidationListener(rootChanged);
     private TreeView<T> watchedTree;
+    private double lastIndent = Double.NaN;
 
     public Fx98TreeCellSkin(TreeCell<T> cell) {
         super(cell);
@@ -72,8 +76,49 @@ public class Fx98TreeCellSkin<T> extends TreeCellSkin<T> {
         registerChangeListener(cell.indexProperty(), e -> cell.requestLayout());
         // The skin, set by the stylesheet, gets its -fx-indent a CSS pass
         // after the cell's first layout; TreeCellSkin doesn't lay out again.
-        registerChangeListener(indentProperty(), e -> cell.requestLayout());
+        registerChangeListener(indentProperty(), e -> {
+            restyleIfIndentLost();
+            cell.requestLayout();
+        });
         watchRoot();
+    }
+
+    /**
+     * Works around JavaFX's shared style cache losing -fx-indent.
+     *
+     * <p>Cells in the same state share their computed styles (one entry
+     * per state). A cell that gets this skin from -fx-skin is styled once
+     * before the skin exists, without the skin's -fx-indent; when that
+     * first styling makes a state's entry (a leaf row of a tree without the
+     * focus, say), the entry has no -fx-indent, and CSS puts every other
+     * cell entering that state back to the initial indent (CssStyleHelper's
+     * fast path, JDK-8127435's reset). The rows then lie at 10px a level.
+     *
+     * <p>When CSS puts the indent back to its initial value, this has the
+     * cell styled again (if a stylesheet does ask for the initial value,
+     * that changes nothing).
+     */
+    private void restyleIfIndentLost() {
+        @SuppressWarnings("unchecked")
+        StyleableProperty<Number> indent = (StyleableProperty<Number>) (StyleableProperty<?>) indentProperty();
+        double now = getIndent();
+        boolean reset = now != lastIndent && indent.getStyleOrigin() != StyleOrigin.USER
+                && initialIndent(indent) == now;
+        lastIndent = now;
+        if (reset) {
+            // Replacing a style class with itself re-styles the cell with
+            // the same styles: JavaFX then looks every value up again and
+            // puts it into the shared entry.
+            List<String> classes = getSkinnable().getStyleClass();
+            if (!classes.isEmpty()) classes.set(0, classes.get(0));
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private double initialIndent(StyleableProperty<Number> indent) {
+        CssMetaData<TreeCell<T>, Number> meta = (CssMetaData<TreeCell<T>, Number>) indent.getCssMetaData();
+        Number initial = meta.getInitialValue(getSkinnable());
+        return initial == null ? Double.NaN : initial.doubleValue();
     }
 
     @Override

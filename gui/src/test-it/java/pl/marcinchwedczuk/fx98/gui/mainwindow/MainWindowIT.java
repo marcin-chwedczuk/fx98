@@ -693,6 +693,45 @@ public class MainWindowIT {
     }
 
     @Test
+    public void tree_rows_keep_their_indent_when_the_tree_loses_the_focus() {
+        robot.clickOn("Switch to fx98");
+        select(tree(), sampleItem(ComponentGroup.WINDOWS, "WindowFrame"));
+        Node open = robot.lookup("_Explorer window").query();
+        scrollIntoView(open);
+        robot.clickOn(open);
+        WaitForAsyncUtils.waitForFxEvents();
+        Stage stage = robot.listTargetWindows().stream()
+                .filter(w -> w instanceof Stage s && "My Documents".equals(s.getTitle()))
+                .map(Stage.class::cast).findFirst().orElseThrow();
+        TreeView<?> folders = (TreeView<?>) stage.getScene().getRoot().lookup(".tree-view");
+
+        // Collapsing and expanding makes rows in new states; clicking the list
+        // then takes the focus from the tree. JavaFX shares the computed
+        // styles of a state between rows, and a row styled before its skin
+        // existed had left -fx-indent out of them: the leaf rows fell back to
+        // a 10px indent.
+        for (int i = 0; i < 4; i++) {
+            TreeCell<?> docs = treeRows(folders).stream().filter(c -> "My Documents".equals(c.getItem())).findFirst().orElseThrow();
+            robot.clickOn(docs.lookup(".tree-disclosure-node"));
+            WaitForAsyncUtils.waitForFxEvents();
+        }
+        robot.clickOn(stage.getScene().getRoot().lookup(".list-view"));
+        WaitForAsyncUtils.waitForFxEvents();
+        assertThat(folders.isFocused()).isFalse();
+
+        List<TreeCell<?>> rows = treeRows(folders);
+        assertThat(rows).hasSize(7);
+        for (TreeCell<?> row : rows) {
+            int level = folders.getTreeItemLevel((TreeItem) row.getTreeItem());
+            assertThat(row.lookup(".text").getBoundsInParent().getMinX())
+                    .as(row.getItem() + " text").isEqualTo(21.0 + 19.0 * level);
+        }
+
+        robot.interact(stage::close);
+        robot.clickOn("Switch to Modena");
+    }
+
+    @Test
     public void a_decorated_window_maximizes_restores_and_closes() {
         robot.clickOn("Switch to fx98");
         select(tree(), sampleItem(ComponentGroup.WINDOWS, "WindowFrame"));
