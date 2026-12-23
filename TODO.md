@@ -29,13 +29,11 @@ Things the Windows 98/Me look needs that CSS alone can't do.
   boxes and text-only highlight from Fx98TreeCellSkin; TreeTableView's tree
   column (TreeTableRowCellSkin and its disclosure node) still has only the
   boxes.
-- **Tree lines: rows of other heights, and leftovers.** Fx98TreeCellSkin
-  puts the dots on a checkerboard from `index * h`, which assumes every row
-  is equally high (fine for 16px rows; odd or mixed heights break the
-  dots' continuity). Also: the box centre is remembered in the tree's
-  properties and never cleared (it outlives a theme switch); a tree with
-  `no-root-lines` leaves its top-level row marked for layout (its box is
-  hidden after TreeCellSkin shows it).
+- **Tree lines: leftovers.** Fx98TreeCellSkin remembers the box centre
+  and the rows of unusual height in the tree's properties and never clears
+  them (they outlive a theme switch); a tree with `no-root-lines` leaves
+  its top-level row marked for layout (its box is hidden after
+  TreeCellSkin shows it).
 - **Table column headers' sort arrow.** Windows draws it right after the
   text (3 margins = 18px on), as an etched outline triangle (Explorer's
   Details view, Name sorted up). JavaFX's TableColumnHeader puts it at the

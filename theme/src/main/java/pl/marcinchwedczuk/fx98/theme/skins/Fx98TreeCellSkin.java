@@ -22,6 +22,8 @@ import javafx.scene.text.Text;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
 
 /**
  * A tree row as comctl32 draws it (TVS_HASLINES | TVS_HASBUTTONS |
@@ -47,6 +49,7 @@ public class Fx98TreeCellSkin<T> extends TreeCellSkin<T> {
     private static final double GRAPHIC_SHIFT = 4;
     private static final double TEXT_BOX_PADDING = 2;
     private static final String BOX_CENTRE_KEY = Fx98TreeCellSkin.class.getName() + ".boxCentre";
+    private static final String ROW_HEIGHTS_KEY = Fx98TreeCellSkin.class.getName() + ".rowHeights";
 
     private final Path lines = new Path();
     private final Region textBox = new Region();
@@ -262,6 +265,54 @@ public class Fx98TreeCellSkin<T> extends TreeCellSkin<T> {
         return tree.getProperties().get(BOX_CENTRE_KEY) instanceof Double c ? c : 7;
     }
 
+    /**
+     * Whether the row's top is at an odd y in the tree (1) or an even one
+     * (0), for the dots' checkerboard. Only a row height's parity matters:
+     * the top of row i is odd when i times the typical height, plus the
+     * rows above whose height differs from it in parity, is odd. A tree
+     * with a fixed cell size has no such rows; otherwise the rows tell
+     * their heights as they are laid out (the typical one is the first
+     * measured), and the tree remembers the items whose rows differ.
+     */
+    private int rowTopParity(TreeView<T> tree, TreeItem<T> item, int index, long height) {
+        long fixed = Math.round(tree.getFixedCellSize());
+        if (fixed > 0) return (int) ((index * fixed) & 1);
+
+        RowHeights rows = (RowHeights) tree.getProperties().computeIfAbsent(ROW_HEIGHTS_KEY, k -> new RowHeights());
+        if (rows.typical <= 0) rows.typical = height;
+        boolean differs = height > 0 && ((height - rows.typical) & 1) != 0;
+        boolean changed = differs ? rows.differing.put(item, Boolean.TRUE) == null : rows.differing.remove(item) != null;
+
+        long top = index * rows.typical;
+        for (TreeItem<?> other : List.copyOf(rows.differing.keySet())) {
+            @SuppressWarnings("unchecked")
+            int row = tree.getRow((TreeItem<T>) other);
+            if (row >= 0 && row < index) top++;
+        }
+        // The rows below, laid out already, counted this one wrong.
+        if (changed) layOutRowsBelow(index);
+        return (int) (top & 1);
+    }
+
+    /** As TreeCellSkin does when the boxes get wider: lays the other rows out now. */
+    private void layOutRowsBelow(int index) {
+        if (!(getSkinnable().getParent() instanceof javafx.scene.Parent sheet)) return;
+        for (Node n : List.copyOf(sheet.getChildrenUnmodifiable())) {
+            if (n != getSkinnable() && n.isVisible() && n instanceof TreeCell<?> other && other.getIndex() > index) {
+                other.requestLayout();
+                other.layout();
+            }
+        }
+    }
+
+    /** A tree's row heights, as far as the dots need them. */
+    private static final class RowHeights {
+        /** The typical row height; 0 until a row is laid out. */
+        long typical;
+        /** The items whose rows differ from the typical height in parity. */
+        final Map<TreeItem<?>, Boolean> differing = new WeakHashMap<>();
+    }
+
     private void drawLines(TreeView<T> tree, TreeItem<T> item, int level, boolean rootLines, boolean hasBox,
                            double x0, double indent, double boxCentre, double h) {
         List<PathElement> dots = new ArrayList<>();
@@ -269,9 +320,9 @@ public class Fx98TreeCellSkin<T> extends TreeCellSkin<T> {
             // The item and its ancestors, from the top visible level down.
             List<TreeItem<T>> path = new ArrayList<>();
             for (TreeItem<T> i = item; i != null && path.size() <= level; i = i.getParent()) path.addFirst(i);
-            // The row's top in the tree (rows are equally high), not its
-            // position on screen, which changes as the tree scrolls.
-            long rowY = (long) getSkinnable().getIndex() * (long) h;
+            // The row's top in the tree, not its position on screen, which
+            // changes as the tree scrolls.
+            int rowY = rowTopParity(tree, item, getSkinnable().getIndex(), Math.round(getSkinnable().getHeight()));
             int mid = (int) Math.floor(h / 2);
             for (int c = rootLines ? 0 : 1; c <= level && c < path.size(); c++) {
                 TreeItem<T> owner = path.get(c);
@@ -306,13 +357,13 @@ public class Fx98TreeCellSkin<T> extends TreeCellSkin<T> {
     // comctl32 draws the lines with a checkerboard brush: a pixel is dotted
     // when its x + y (in the tree's coordinates) is even, so the dots of the
     // rows meet up.
-    private static void vertical(List<PathElement> dots, int x, int from, int to, long rowY) {
+    private static void vertical(List<PathElement> dots, int x, int from, int to, int rowY) {
         for (int y = from; y < to; y++) {
             if (((x + y + rowY) & 1) == 0) dot(dots, x, y);
         }
     }
 
-    private static void horizontal(List<PathElement> dots, int from, int to, int y, long rowY) {
+    private static void horizontal(List<PathElement> dots, int from, int to, int y, int rowY) {
         for (int x = from; x < to; x++) {
             if (((x + y + rowY) & 1) == 0) dot(dots, x, y);
         }

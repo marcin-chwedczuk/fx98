@@ -693,6 +693,79 @@ public class MainWindowIT {
     }
 
     @Test
+    @SuppressWarnings("unchecked")
+    public void tree_lines_stay_on_one_checkerboard_with_rows_of_different_heights() {
+        robot.clickOn("Switch to fx98");
+        WaitForAsyncUtils.waitForFxEvents();
+        // Rows of 16, 19, 21 and 24px (taller graphics), a tree of folders
+        // and their items.
+        TreeView<String>[] holder = new TreeView[1];
+        javafx.scene.shape.Rectangle[] growing = new javafx.scene.shape.Rectangle[1];
+        Stage[] window = new Stage[1];
+        robot.interact(() -> {
+            TreeItem<String> root = new TreeItem<>("Root");
+            root.setExpanded(true);
+            for (int i = 0; i < 12; i++) {
+                TreeItem<String> folder = new TreeItem<>("Folder " + i);
+                if (i % 3 == 1) folder.setGraphic(new javafx.scene.shape.Rectangle(8, 21));
+                if (i % 5 == 2) folder.setGraphic(new javafx.scene.shape.Rectangle(8, 24));
+                if (i == 4) folder.setGraphic(growing[0] = new javafx.scene.shape.Rectangle(8, 12));
+                folder.setExpanded(i % 2 == 0);
+                for (int j = 0; j < 3; j++) {
+                    TreeItem<String> leaf = new TreeItem<>("Item " + i + "." + j);
+                    if (j == 1 && i % 4 == 0) leaf.setGraphic(new javafx.scene.shape.Rectangle(8, 19));
+                    folder.getChildren().add(leaf);
+                }
+                root.getChildren().add(folder);
+            }
+            holder[0] = new TreeView<>(root);
+            window[0] = new Stage();
+            window[0].setScene(new javafx.scene.Scene(holder[0], 260, 300));
+            window[0].show();
+        });
+        WaitForAsyncUtils.waitForFxEvents();
+        TreeView<String> tree = holder[0];
+
+        // comctl32 draws the lines with a checkerboard brush: every dot's
+        // x + y in the tree has the same parity, so the rows' dots meet up.
+        java.util.function.Supplier<Integer> paritiesFound = () -> {
+            java.util.Set<Long> found = new java.util.HashSet<>();
+            robot.interact(() -> {
+                for (TreeCell<?> row : treeRows(tree)) {
+                    for (javafx.scene.shape.PathElement e : ((javafx.scene.shape.Path) row.lookup(".tree-lines")).getElements()) {
+                        if (e instanceof javafx.scene.shape.MoveTo dot) {
+                            found.add((long) (Math.floor(dot.getX() + row.getLayoutX()) + Math.floor(dot.getY() + row.getLayoutY())) & 1);
+                        }
+                    }
+                }
+            });
+            return found.size();
+        };
+        assertThat(treeRows(tree).stream().map(r -> Math.round(r.getHeight())).distinct().count())
+                .as("row heights").isEqualTo(4);
+        assertThat(paritiesFound.get()).as("one checkerboard").isEqualTo(1);
+
+        // Scrolling moves the dots with their rows.
+        java.util.Map<Object, String> dotsBefore = new java.util.HashMap<>();
+        robot.interact(() -> treeRows(tree).forEach(r -> dotsBefore.put(r.getTreeItem(),
+                ((javafx.scene.shape.Path) r.lookup(".tree-lines")).getElements().toString())));
+        robot.interact(() -> ((javafx.scene.control.skin.VirtualFlow<?>) tree.lookup(".virtual-flow")).scrollPixels(3));
+        WaitForAsyncUtils.waitForFxEvents();
+        robot.interact(() -> treeRows(tree).stream().filter(r -> dotsBefore.containsKey(r.getTreeItem())).forEach(r ->
+                assertThat(((javafx.scene.shape.Path) r.lookup(".tree-lines")).getElements().toString())
+                        .as(r.getItem() + " dots after scrolling").isEqualTo(dotsBefore.get(r.getTreeItem()))));
+        assertThat(paritiesFound.get()).as("one checkerboard after scrolling").isEqualTo(1);
+
+        // A row growing to an odd height moves the rows below onto the other parity.
+        robot.interact(() -> growing[0].setHeight(23));
+        WaitForAsyncUtils.waitForFxEvents();
+        assertThat(paritiesFound.get()).as("one checkerboard after a row grew").isEqualTo(1);
+
+        robot.interact(window[0]::close);
+        robot.clickOn("Switch to Modena");
+    }
+
+    @Test
     public void tree_rows_keep_their_indent_when_the_tree_loses_the_focus() {
         robot.clickOn("Switch to fx98");
         select(tree(), sampleItem(ComponentGroup.WINDOWS, "WindowFrame"));
