@@ -10,9 +10,6 @@ Things the Windows 98/Me look needs that CSS alone can't do.
   plain TitledPanes look like one.)
 - **Dialog buttons (ButtonBar).** Buttons centred, in Windows order
   (OK, Cancel, Apply), at least 75px wide, on every OS.
-- **Pointed slider thumb.** The thumb that points at the ticks (TBS_BOTH
-  draws the rectangle). Needs images or a shape skin. A skin would also
-  stop the thumb landing on a fractional x and being anti-aliased.
 - **Menu shortcuts on macOS.** JavaFX shows accelerators the Mac way
   (^Z, ⌥↩); Windows writes Ctrl+Z, Alt+Enter, Del.
 - **Size setters before CSS.** Region keeps setMinHeight/setPrefHeight

@@ -29,9 +29,9 @@ public class SliderSample implements ComponentSample {
         SamplePage page = new SamplePage(name(), Slider.class)
                 .note("Tick marks are always below (horizontal) or right of (vertical) the track: "
                         + "the skin hard-codes the side, and there is no pseudo-class for "
-                        + "\"has tick marks\". A pointed Windows 2000 thumb therefore needs a style class "
-                        + "or must be used everywhere. The tick axis is a chart axis: modena styles it "
-                        + "both as .slider .axis and as a generic .axis.");
+                        + "\"has tick marks\". fx98's skin therefore points the thumb at that side "
+                        + "always, as a Windows trackbar does by default (also without ticks). The tick "
+                        + "axis is a chart axis: modena styles it both as .slider .axis and as a generic .axis.");
 
         page.states()
                 .tile("Normal", slider())

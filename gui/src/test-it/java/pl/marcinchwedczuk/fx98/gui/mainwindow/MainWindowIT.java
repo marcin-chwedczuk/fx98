@@ -559,10 +559,48 @@ public class MainWindowIT {
         Region arrow = (Region) tileContent("Normal").lookup(".arrow-button");
         assertThat(fillColors(arrow)).startsWith("0x404040ff", "0xd4d0c8ff", "0x808080ff", "0xffffffff");
 
-        // Slider thumbs have the push button's soft edge, the white line outside.
+        // Slider thumbs point at the ticks, with the push button's soft edge
+        // (the white line outside), as in Windows Me's Mouse Properties.
+        // W white, D dark shadow, g shadow, . face (and the inner light
+        // line, the face's colour on Me); blanks are the tile behind.
         select(tree(), sampleItem(ComponentGroup.VALUE_AND_PROGRESS, "Slider"));
-        Region thumb = (Region) tileContent("Normal").lookup(".thumb");
-        assertThat(fillColors(thumb)).startsWith("0x404040ff", "0xffffffff", "0x808080ff", "0xd4d0c8ff");
+        List<String> normal = new ArrayList<>(List.of("WWWWWWWWWWD"));
+        for (int i = 0; i < 15; i++) normal.add("W........gD");
+        normal.addAll(List.of(" W......gD ", "  W....gD  ", "   W..gD   ", "    WgD    ", "     D     "));
+        assertThat(thumbPixels(tileContent("Ticks"), normal)).as("thumb").isEqualTo(normal);
+        // Disabled (and dragged), the face inside the light line is dithered.
+        List<String> disabled = new ArrayList<>(List.of("WWWWWWWWWWD", "W........gD"));
+        for (int i = 0; i < 7; i++) disabled.addAll(List.of("W.W.W.W.WgD", "W..W.W.W.gD"));
+        disabled.addAll(List.of(" W..W.W.gD ", "  W..W.gD  ", "   W..gD   ", "    WgD    ", "     D     "));
+        assertThat(thumbPixels(tileContent("Ticks, disabled"), disabled)).as("disabled thumb").isEqualTo(disabled);
+
+        // The channel runs the thumb's whole way, 8px in from both ends
+        // (comctl32), and the point is over a tick, on whole pixels.
+        for (String tile : List.of("Ticks, thumb at minimum", "Ticks, thumb at maximum")) {
+            Region slider = (Region) tileContent(tile);
+            Region track = (Region) slider.lookup(".track");
+            Region thumb = (Region) slider.lookup(".thumb");
+            Bounds trackBounds = track.getBoundsInParent();
+            Bounds thumbBounds = thumb.getBoundsInParent();
+            assertThat(List.of(trackBounds.getMinX(), slider.getWidth() - trackBounds.getMaxX())).as(tile + " channel ends")
+                    .containsExactly(8.0, 8.0);
+            double thumbX = tile.endsWith("minimum") ? trackBounds.getMinX() : trackBounds.getMaxX() - thumbBounds.getWidth();
+            assertThat(thumbBounds.getMinX()).as(tile + " thumb").isEqualTo(thumbX);
+            WritableImage image = snapshot(slider);
+            // Ticks 2px long, 1px below the point (Windows Me), all alike.
+            int tip = (int) thumbBounds.getMinX() + 5;
+            int tipRow = (int) thumbBounds.getMaxY() - 1;
+            assertThat(List.of(pixel(image, tip, tipRow + 1), pixel(image, tip, tipRow + 2),
+                    pixel(image, tip, tipRow + 3), pixel(image, tip, tipRow + 4)))
+                    .as(tile + " tick under the point").containsExactly("0xffffffff", "0x404040ff", "0x404040ff", "0xffffffff");
+            assertThat(List.of(pixel(image, tip - 1, tipRow + 2), pixel(image, tip + 1, tipRow + 2)))
+                    .as(tile + " beside the tick").containsExactly("0xffffffff", "0xffffffff");
+            long tickColumns = java.util.stream.IntStream.range(0, (int) slider.getWidth())
+                    .filter(x -> pixel(image, x, tipRow + 2).equals("0x404040ff")).count();
+            long tickBottoms = java.util.stream.IntStream.range(0, (int) slider.getWidth())
+                    .filter(x -> pixel(image, x, tipRow + 3).equals("0x404040ff")).count();
+            assertThat(tickBottoms).as(tile + " ticks all alike").isEqualTo(tickColumns).isGreaterThan(10);
+        }
 
         robot.clickOn("Switch to Modena");
     }
@@ -1602,6 +1640,38 @@ public class MainWindowIT {
         parameters.setTransform(Transform.scale(scale, scale));
         robot.interact(() -> image[0] = node.snapshot(parameters, null));
         return image[0];
+    }
+
+    /**
+     * The slider's thumb, pixel by pixel: W, D, g and . for the edge and
+     * face colours, ? for others; blank where {@code expected} has a blank
+     * (pixels that may be anything).
+     */
+    private List<String> thumbPixels(Node slider, List<String> expected) {
+        Node thumb = slider.lookup(".thumb");
+        WritableImage image = snapshot(slider);
+        Bounds[] bounds = new Bounds[1];
+        robot.interact(() -> bounds[0] = slider.sceneToLocal(thumb.localToScene(thumb.getLayoutBounds())));
+        Bounds b = bounds[0];
+        Bounds inImage = slider.getLayoutBounds();
+        List<String> rows = new ArrayList<>();
+        for (int y = 0; y < (int) b.getHeight(); y++) {
+            StringBuilder row = new StringBuilder();
+            for (int x = 0; x < (int) b.getWidth(); x++) {
+                int argb = image.getPixelReader().getArgb((int) (b.getMinX() - inImage.getMinX()) + x,
+                        (int) (b.getMinY() - inImage.getMinY()) + y) & 0xffffff;
+                boolean anything = y < expected.size() && x < expected.get(y).length() && expected.get(y).charAt(x) == ' ';
+                row.append(anything ? ' ' : switch (argb) {
+                    case 0xffffff -> 'W';
+                    case 0x404040 -> 'D';
+                    case 0x808080 -> 'g';
+                    case 0xd4d0c8 -> '.';
+                    default -> '?';
+                });
+            }
+            rows.add(row.toString());
+        }
+        return rows;
     }
 
     private static String pixel(WritableImage image, int x, int y) {

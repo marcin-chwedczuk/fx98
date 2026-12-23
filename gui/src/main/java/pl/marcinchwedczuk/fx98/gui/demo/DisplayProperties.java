@@ -326,7 +326,7 @@ final class DisplayProperties {
         area.setMajorTickUnit(1);
         area.setMinorTickCount(0);
         area.setSnapToTicks(true);
-        p.at(area, 247, 296, 80, 21);
+        p.at(area, 244, 296, 87, 25);
         p.label("1024 by 768 pixels", 244, 327);
 
         p.check("E_xtend my OpenSails desktop onto this monitor.", 22, 359, true).setDisable(true);

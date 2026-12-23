@@ -4,18 +4,15 @@
 }
 
 // Sliders, like Windows trackbars (comctl32 trackbar.c): a 4px sunken
-// channel starting 8px in, an 11x21 thumb with the push button's soft raised
-// edge (rectangular: Windows' pointed thumbs can't be drawn with bevel
-// layers), dithered while dragged or disabled; 3px dark ticks 2px below the
-// thumb; a dotted focus rectangle around the control.
-
-// The thumb's soft raised edge over a dithered face.
-@mixin slider-thumb-dithered {
-    @include edge(c(button-highlight), c(button-dark-shadow), c(button-light), c(button-shadow),
-                  dither(white, c(button-face)));
-}
+// channel starting 8px in, an 11x21 thumb pointing at the ticks with the
+// push button's soft raised edge, dithered while dragged or disabled; 2px
+// dark ticks 1px below the thumb's point (Windows Me's Mouse Properties;
+// Wine's are a pixel lower and longer); a dotted focus rectangle around
+// the control. Fx98SliderSkin draws the pointed thumb: a clipped face and four
+// edge paths, coloured here.
 
 .slider {
+    -fx-skin: "pl.marcinchwedczuk.fx98.theme.skins.Fx98SliderSkin";
     @include focus-rect(0);
     // With the focus rectangle's 1px: the thumb starts 8px in, its top 2px down.
     -fx-padding: 1px 7px;
@@ -34,7 +31,8 @@
     }
 
     .thumb {
-        @include bevel-button;
+        -fx-background-color: null;
+        -fx-background-insets: 0;
         -fx-padding: 0;
         -fx-min-width: 11px;
         -fx-pref-width: 11px;
@@ -45,13 +43,21 @@
         -fx-effect: null;
     }
 
-    .thumb:pressed {
-        @include slider-thumb-dithered;
+    .thumb {
+        > .face        { -fx-background-color: c(button-face); }
+        > .highlight   { -fx-fill: c(button-highlight); }
+        > .light       { -fx-fill: c(button-light); }
+        > .shadow      { -fx-fill: c(button-shadow); }
+        > .dark-shadow { -fx-fill: c(button-dark-shadow); }
+    }
+
+    .thumb:pressed > .face {
+        -fx-background-color: dither(white, c(button-face));
     }
 
     &:vertical .axis {
         -fx-translate-y: 0;
-        -fx-translate-x: 9px;
+        -fx-translate-x: 8px;
     }
 
     &:vertical .thumb {
@@ -63,14 +69,15 @@
         -fx-max-height: 11px;
     }
 
-    // The skin puts the ticks 2px below the track, under the thumb's 21px;
-    // they are moved down to start 2px below it (the axis ignores padding).
-    // Windows draws them in the dark shadow colour, also when disabled.
+    // SliderSkin puts the ticks 2px below the track, under the thumb's
+    // 21px; they are moved down to start 1px below it (the axis ignores
+    // padding). Windows draws them all alike, in the dark shadow colour,
+    // also when disabled.
     .axis {
-        -fx-translate-y: 9px;
+        -fx-translate-y: 8px;
         -fx-tick-label-fill: c(window-text);
-        -fx-tick-length: 2px;         // 3px drawn: the stroke's square cap adds 1
-        -fx-minor-tick-length: 2px;
+        -fx-tick-length: 1px;         // 2px drawn: the stroke's square cap adds 1
+        -fx-minor-tick-length: 1px;
         -fx-border-color: null;
 
         > .axis-tick-mark,
@@ -80,8 +87,8 @@
     }
 
     &:disabled {
-        .thumb {
-            @include slider-thumb-dithered;
+        .thumb > .face {
+            -fx-background-color: dither(white, c(button-face));
         }
 
         .axis {
