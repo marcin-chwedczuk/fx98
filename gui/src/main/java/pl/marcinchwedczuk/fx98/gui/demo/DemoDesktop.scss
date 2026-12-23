@@ -138,9 +138,27 @@
 }
 
 .folders-header {
-    -fx-padding: 0 4px 0 7px;
-    -fx-min-height: 20px;
-    -fx-pref-height: 20px;
+    -fx-padding: 0 0 0 7px;
+    -fx-min-height: 21px;
+    -fx-pref-height: 21px;
+    -fx-max-height: 21px;
+
+    // The close button: a flat toolbar button around the 8x7 cross, inside
+    // the header (a toolbar's own height and face would cover the bar's
+    // edge and the line under the header).
+    > .tool-bar {
+        -fx-background-color: transparent;
+        -fx-background-insets: 0;
+        -fx-padding: 0;
+        -fx-min-height: 0;
+        -fx-pref-height: -1;
+
+        .button {
+            -fx-padding: 3px 3px 4px 4px;
+            -fx-min-width: 0;
+            -fx-min-height: 0;
+        }
+    }
 }
 
 // The folder in web view: a white page; the rule under the drive's name.
