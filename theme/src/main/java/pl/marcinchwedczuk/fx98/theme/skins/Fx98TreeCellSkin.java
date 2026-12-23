@@ -246,20 +246,23 @@ public class Fx98TreeCellSkin<T> extends TreeCellSkin<T> {
     /**
      * The expand box's centre, from the start of its level's column: measured
      * on a row with a box, and remembered for the tree's other rows (7 for
-     * the theme's 9px box until a row has measured it).
+     * the theme's 9px box until a row has measured it). When a row measures
+     * another centre (the box was restyled), the other rows are laid out
+     * again, as those without a box drew with the old one.
      *
      * <p>A parent is laid out before its children: the box, new or newly
      * shown, is laid out here first, or its arrow would still be at 0 and
      * 0 wide (and the wrong centre remembered for every row).
      */
-    private static double boxCentre(TreeView<?> tree, Node disclosure, boolean hasBox, double columnX) {
+    private double boxCentre(TreeView<?> tree, Node disclosure, boolean hasBox, double columnX) {
         if (hasBox && disclosure instanceof Region d && d.isVisible() && d.getWidth() > 0) {
             if (d.isNeedsLayout()) d.layout();
             Node arrow = d.getChildrenUnmodifiable().isEmpty() ? null : d.getChildrenUnmodifiable().getFirst();
             double centre = arrow instanceof Region a && a.getWidth() > 0
                     ? d.getLayoutX() + a.getLayoutX() + Math.floor(a.getWidth() / 2) - columnX
                     : d.getLayoutX() + Math.floor(d.getWidth() / 2) - columnX;
-            tree.getProperties().put(BOX_CENTRE_KEY, centre);
+            Object before = tree.getProperties().put(BOX_CENTRE_KEY, centre);
+            if (before instanceof Double b && b != centre) layOutRowsBelow(-1);
             return centre;
         }
         return tree.getProperties().get(BOX_CENTRE_KEY) instanceof Double c ? c : 7;
@@ -294,7 +297,7 @@ public class Fx98TreeCellSkin<T> extends TreeCellSkin<T> {
         return (int) (top & 1);
     }
 
-    /** As TreeCellSkin does when the boxes get wider: lays the other rows out now. */
+    /** As TreeCellSkin does when the boxes get wider: lays the other rows below {@code index} out now. */
     private void layOutRowsBelow(int index) {
         if (!(getSkinnable().getParent() instanceof javafx.scene.Parent sheet)) return;
         for (Node n : List.copyOf(sheet.getChildrenUnmodifiable())) {

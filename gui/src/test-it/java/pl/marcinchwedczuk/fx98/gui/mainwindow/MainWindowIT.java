@@ -694,6 +694,59 @@ public class MainWindowIT {
 
     @Test
     @SuppressWarnings("unchecked")
+    public void tree_lines_follow_a_restyled_expand_box() {
+        robot.clickOn("Switch to fx98");
+        WaitForAsyncUtils.waitForFxEvents();
+        // No root shown: the first row, a leaf, is laid out before any row
+        // with a box has measured the box's centre.
+        TreeView<String>[] holder = new TreeView[1];
+        Stage[] window = new Stage[1];
+        robot.interact(() -> {
+            TreeItem<String> root = new TreeItem<>("Root");
+            root.setExpanded(true);
+            TreeItem<String> folder = new TreeItem<>("Folder");
+            folder.setExpanded(true);
+            for (int i = 0; i < 3; i++) folder.getChildren().add(new TreeItem<>("Leaf " + i));
+            root.getChildren().addAll(new TreeItem<>("Top leaf"), folder, new TreeItem<>("Last"));
+            holder[0] = new TreeView<>(root);
+            holder[0].setShowRoot(false);
+            window[0] = new Stage();
+            window[0].setScene(new javafx.scene.Scene(holder[0], 200, 200));
+            window[0].show();
+        });
+        WaitForAsyncUtils.waitForFxEvents();
+        TreeView<String> tree = holder[0];
+
+        // Every row's top-level vertical line runs through the folder's box.
+        Runnable assertLinesThroughTheBox = () -> robot.interact(() -> {
+            TreeCell<?> folderRow = treeRows(tree).stream().filter(r -> "Folder".equals(r.getItem())).findFirst().orElseThrow();
+            Region box = (Region) folderRow.lookup(".tree-disclosure-node");
+            Region arrow = (Region) box.getChildrenUnmodifiable().getFirst();
+            double centre = box.getLayoutX() + arrow.getLayoutX() + Math.floor(arrow.getWidth() / 2);
+            for (TreeCell<?> row : treeRows(tree)) {
+                java.util.Map<Double, Integer> dotsAt = new java.util.HashMap<>();
+                for (javafx.scene.shape.PathElement e : ((javafx.scene.shape.Path) row.lookup(".tree-lines")).getElements()) {
+                    if (e instanceof javafx.scene.shape.MoveTo dot) dotsAt.merge(Math.floor(dot.getX()), 1, Integer::sum);
+                }
+                double firstLine = dotsAt.entrySet().stream().filter(x -> x.getValue() > 1)
+                        .mapToDouble(java.util.Map.Entry::getKey).min().orElseThrow();
+                assertThat(firstLine).as(row.getItem() + "'s line").isEqualTo(centre);
+            }
+        });
+        assertLinesThroughTheBox.run();
+
+        // A wider box: its centre moves 2px right.
+        robot.interact(() -> tree.getScene().getStylesheets().add(
+                "data:text/css,.tree-cell%20%3E%20.tree-disclosure-node%20%7B%20-fx-padding%3A%204px%206px%200%205px%3B%20%7D"));
+        WaitForAsyncUtils.waitForFxEvents();
+        assertLinesThroughTheBox.run();
+
+        robot.interact(window[0]::close);
+        robot.clickOn("Switch to Modena");
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
     public void tree_lines_stay_on_one_checkerboard_with_rows_of_different_heights() {
         robot.clickOn("Switch to fx98");
         WaitForAsyncUtils.waitForFxEvents();
