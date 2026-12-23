@@ -1158,6 +1158,15 @@ public class MainWindowIT {
         assertThat(treeRows(tree).stream().map(c -> (Object) c.getItem()).toList()).contains("My Music", "Accessories");
         assertTreeRowsAtTheirLevels(tree);
 
+        // Collapsing and expanding again: the lines stay on the box centres
+        // (a box measured before its first layout put them 2px right).
+        for (int i = 0; i < 3; i++) {
+            TreeCell<?> driveRow = treeRows(tree).stream().filter(c -> "WIN (C:)".equals(c.getItem())).findFirst().orElseThrow();
+            robot.clickOn(driveRow.lookup(".tree-disclosure-node"));
+            WaitForAsyncUtils.waitForFxEvents();
+            assertTreeRowsAtTheirLevels(tree);
+        }
+
         // The status bar: Explorer's three panes.
         assertThat(explorer.lookupAll(".status-bar-pane").stream().filter(Node::isVisible)
                 .map(p -> ((Labeled) p).getText()).toList())
@@ -1331,6 +1340,18 @@ public class MainWindowIT {
      * dotted lines up to the icon from level 1 on.
      */
     private static void assertTreeRowsAtTheirLevels(TreeView<?> tree) {
+        // Each column's box centre, from its column's start: the same on every row with a box.
+        java.util.Set<Double> boxCentres = new java.util.HashSet<>();
+        for (TreeCell<?> row : treeRows(tree)) {
+            Node arrow = row.lookup(".tree-disclosure-node > .arrow");
+            if (arrow != null && arrow.getParent().isVisible() && arrow.getParent().getParent() == row) {
+                int level = tree.getTreeItemLevel((TreeItem) row.getTreeItem());
+                Bounds a = row.sceneToLocal(arrow.localToScene(arrow.getLayoutBounds()));
+                boxCentres.add(a.getMinX() + Math.floor(a.getWidth() / 2) - 19.0 * (level - 1));
+            }
+        }
+        assertThat(boxCentres).as("box centres in their columns").hasSize(1);
+        double centre = boxCentres.iterator().next();
         for (TreeCell<?> row : treeRows(tree)) {
             int level = tree.getTreeItemLevel((TreeItem) row.getTreeItem());
             String what = row.getItem() + " (level " + level + ")";
@@ -1343,6 +1364,16 @@ public class MainWindowIT {
             } else {
                 assertThat(lines.getElements()).as(what + " lines").isNotEmpty();
                 assertThat(lines.getBoundsInParent().getMaxX()).as(what + " lines' end").isBetween(iconX - 2, iconX + 0.5);
+                // The vertical lines (several dots at one x) run through the box centres.
+                java.util.Map<Double, Long> dotsAtX = lines.getElements().stream()
+                        .filter(e -> e instanceof javafx.scene.shape.MoveTo)
+                        .collect(java.util.stream.Collectors.groupingBy(
+                                e -> ((javafx.scene.shape.MoveTo) e).getX(), java.util.stream.Collectors.counting()));
+                java.util.Set<Double> columns = new java.util.HashSet<>();
+                for (int c = 1; c <= level; c++) columns.add(19.0 * (c - 1) + centre);
+                dotsAtX.forEach((x, n) -> {
+                    if (n > 1) assertThat(columns).as(what + " vertical line at x " + x).contains(x);
+                });
             }
         }
     }

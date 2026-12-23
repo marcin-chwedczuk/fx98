@@ -131,6 +131,14 @@ public class Fx98TreeCellSkin<T> extends TreeCellSkin<T> {
         double indent = getIndent();
         double shift = rootLines ? 0 : indent;
         super.layoutChildren(x - shift, y, w + shift, h);
+        // A new skin gets its -fx-indent in the CSS pass that TreeCellSkin
+        // runs while it lays out (updateDisclosureNode applies the CSS): the
+        // box was placed with the new indent, the rest with the old one.
+        if (getIndent() != indent) {
+            indent = getIndent();
+            shift = rootLines ? 0 : indent;
+            super.layoutChildren(x - shift, y, w + shift, h);
+        }
 
         TreeItem<T> item = cell.isEmpty() ? null : cell.getTreeItem();
         int level = item == null ? 0 : tree.getTreeItemLevel(item) - (tree.isShowRoot() ? 0 : 1);
@@ -140,12 +148,6 @@ public class Fx98TreeCellSkin<T> extends TreeCellSkin<T> {
         if (hasBox && disclosure != null) {
             // Centred in the row (TreeCellSkin puts it at the top).
             disclosure.setLayoutY(snapPositionY(y + Math.floor((h - disclosure.getLayoutBounds().getHeight()) / 2)));
-        }
-
-        if (cell.getGraphic() != null && item != null) {
-            for (Node n : getChildren()) {
-                if (n != lines && n != textBox && n != disclosure) n.setLayoutX(n.getLayoutX() - GRAPHIC_SHIFT);
-            }
         }
 
         double boxCentre = boxCentre(tree, disclosure, hasBox, x - shift + indent * level);
@@ -159,6 +161,22 @@ public class Fx98TreeCellSkin<T> extends TreeCellSkin<T> {
         // request (its lines going stale). All of it is laid out above:
         // layout() during the cell's own layout only clears the mark.
         if (cell.isNeedsLayout()) cell.layout();
+    }
+
+    /**
+     * Puts the icon 1px into its level's column: TreeCellSkin leaves a 3px
+     * gap after the column when the cell has a graphic. (Moving the icon
+     * after TreeCellSkin placed it would mark the cell for layout again on
+     * every layout.)
+     */
+    @Override
+    protected void layoutLabelInArea(double x, double y, double w, double h) {
+        TreeCell<T> cell = getSkinnable();
+        if (cell.getGraphic() != null && !cell.isEmpty() && cell.getTreeItem() != null) {
+            super.layoutLabelInArea(x - GRAPHIC_SHIFT, y, w + GRAPHIC_SHIFT, h);
+        } else {
+            super.layoutLabelInArea(x, y, w, h);
+        }
     }
 
     /**
@@ -179,10 +197,16 @@ public class Fx98TreeCellSkin<T> extends TreeCellSkin<T> {
 
     /**
      * The expand box's centre, from the start of its level's column: measured
-     * on a row with a box, and remembered for the tree's other rows.
+     * on a row with a box, and remembered for the tree's other rows (7 for
+     * the theme's 9px box until a row has measured it).
+     *
+     * <p>A parent is laid out before its children: the box, new or newly
+     * shown, is laid out here first, or its arrow would still be at 0 and
+     * 0 wide (and the wrong centre remembered for every row).
      */
     private static double boxCentre(TreeView<?> tree, Node disclosure, boolean hasBox, double columnX) {
         if (hasBox && disclosure instanceof Region d && d.isVisible() && d.getWidth() > 0) {
+            if (d.isNeedsLayout()) d.layout();
             Node arrow = d.getChildrenUnmodifiable().isEmpty() ? null : d.getChildrenUnmodifiable().getFirst();
             double centre = arrow instanceof Region a && a.getWidth() > 0
                     ? d.getLayoutX() + a.getLayoutX() + Math.floor(a.getWidth() / 2) - columnX
@@ -190,7 +214,7 @@ public class Fx98TreeCellSkin<T> extends TreeCellSkin<T> {
             tree.getProperties().put(BOX_CENTRE_KEY, centre);
             return centre;
         }
-        return tree.getProperties().get(BOX_CENTRE_KEY) instanceof Double c ? c : 8;
+        return tree.getProperties().get(BOX_CENTRE_KEY) instanceof Double c ? c : 7;
     }
 
     private void drawLines(TreeView<T> tree, TreeItem<T> item, int level, boolean rootLines, boolean hasBox,
