@@ -1,76 +1,119 @@
-# fx98 — classic Windows 2000/Me look for JavaFX
+# fx98: the classic Windows look for JavaFX
 
 ![Build Status](https://github.com/marcin-chwedczuk/fx98/actions/workflows/ci.yaml/badge.svg)
 
-A JavaFX theme that recreates the classic Windows 2000/Me look,
-plus a demo component browser application.
+## What is this project?
 
-Project bootstrapped from [javafx-template](https://github.com/marcin-chwedczuk/javafx-template).
+fx98 is a JavaFX theme that recreates the classic Windows 2000/Me look:
+bevelled buttons, sunken fields, dotted tree lines, the grey face colour and
+Tahoma 8pt. It replaces JavaFX's default Modena stylesheet with one call
+(`Fx98Theme.install()`), so existing JavaFX applications pick up the look
+without other code changes. Where CSS alone can't
+match Windows, the theme installs its own skins (sliders, trees, tab panes,
+button bars, colour pickers, titled panes as group boxes).
 
-* JDK 25 + JavaFX 25, with Java modules support
-* Multi-module Maven project (`theme`, `controls`, `component-browser`)
-* Sass used instead of CSS
-* assertJ and jUnit 5 used for unit testing
-* TestFX used for integration testing
-* Example GitHub action that builds the project and runs integration tests in headless mode
+It comes in two libraries and a demo:
 
-### Modules
+* **theme**: the fx98 stylesheet and skins for the standard JavaFX controls.
+* **controls**: the Windows pieces JavaFX lacks: `WindowFrame` (a Windows
+  caption and frame for a stage or a JavaFX dialog), `MdiDesktop`,
+  `MdiWindow` and `MdiMenuBar` for MDI applications, `StatusBar` with a size
+  grip, `DialogWindow`, `MessageBox` and `GroupBox`.
+* **component-browser**: a demo application that shows every control in all
+  its states, with a switch between fx98 and Modena, and a simulated desktop
+  with Explorer, Paint, WordPad and other accessories.
 
-* `theme`: the fx98 stylesheet (`Fx98Theme.install()`), which replaces Modena.
-* `controls`: Windows pieces JavaFX lacks, drawn by the theme:
-  `WindowFrame` (a caption and frame for an undecorated stage:
-  `WindowFrame.decorate(stage, content)`), `MdiDesktop`, `MdiWindow` and
-  `MdiMenuBar` (MDI), `StatusBar` with a size grip, `DialogWindow`,
-  `MessageBox` and `GroupBox`.
-* `component-browser`: the demo component browser (not published); its "Windows & MDI" group shows the controls.
+The component browser:
 
-### How to run application
+![TreeView in the component browser](docs/img/tree-view.png)
+
+| TextField | MdiDesktop |
+|---|---|
+| ![TextField page](docs/img/text-field.png) | ![MdiDesktop page](docs/img/mdi-desktop.png) |
+
+The demo desktop:
+
+![Explorer on the demo desktop](docs/img/demo-explorer.png)
+
+| Paint | WordPad |
+|---|---|
+| ![Paint on the demo desktop](docs/img/demo-paint.png) | ![WordPad on the demo desktop](docs/img/demo-wordpad.png) |
+
+## How to use
+
+TODO: the libraries are not published yet.
+
+## How to build
+
+### Requirements
+
+* JDK 25 (CI uses Eclipse Temurin 25).
+* Nothing else to install: Maven comes with the project (`./mvnw`), and
+  JavaFX 25 and the Sass compiler are Maven dependencies.
+* macOS. It is the only supported platform for now: the theme is tuned to
+  the Tahoma font, which macOS (and Windows) ship with. On Linux the theme
+  looks good enough (tried on Xfce), but without Tahoma a wider font is used
+  and some text doesn't fit (for example the demo Calculator's Backspace key).
+
+### Build and run the unit tests
+
 ```
-./mvnw install -DskipTests   # once (and after changing `theme` or `controls`), so `component-browser` can resolve them
+./mvnw install
+```
+
+### Run the component browser
+
+```
+./mvnw install -DskipTests   # once, and after changing theme or controls
 ./mvnw javafx:run -pl component-browser
 ```
 
-### How to rebuild `.css` files from `.scss`
-```
-./mvnw nl.geodienstencentrum.maven:sass-maven-plugin:update-stylesheets -pl theme,component-browser
-```
+Use "Switch to fx98" / "Switch to Modena" to compare the themes, and
+"Demo desktop..." to open the simulated desktop.
 
-### How to watch for SCSS changes and regenerate them when they change
-```
-fswatch --exclude='.*' --include='.*[.]scss$' --print0 . | while read -d "" event; do
-    ./mvnw nl.geodienstencentrum.maven:sass-maven-plugin:update-stylesheets -pl theme,component-browser 
-done
-```
-You need to install `fswatch` command for this to work.
+### Run the integration tests (TestFX)
 
-### How to generate `jlink` image
-```
-./mvnw javafx:jlink -pl component-browser 
-```
-You can now send `./component-browser/target/component-browser.zip` to your friends :tada:
+All of them:
 
-### How to run integration tests (TestFX)
 ```
 ./mvnw verify -Dskip.integration.tests=false -Dskip.unit.tests=true
 ```
 
-### How to run single integration test
+A single test class or method (theme and controls must be installed first):
+
 ```
-./mvnw clean verify -Dskip.integration.tests=false -Dskip.unit.tests=true \
-    -pl component-browser -Dit.test=MainWindowIT
+./mvnw verify -Dskip.integration.tests=false -Dskip.unit.tests=true \
+    -pl component-browser -Dit.test='MainWindowIT#fx98_theme_lays_out_button_bars_like_windows'
 ```
 
-### How to run integration tests in the headless mode
+The tests drive a real window with the mouse and keyboard. On macOS, allow
+your terminal (or IntelliJ) to control the computer:
+
+![macOS settings needed for IT](docs/macOS-it-perm.png)
+
+Or run them headless, as CI does:
+
 ```
 _JAVA_OPTIONS="-Djava.awt.headless=true \
 -Dtestfx.robot=glass \
 -Dtestfx.headless=true \
--Dprism.order=sw \
--Dprism.verbose=true" ./mvnw verify -Dskip.integration.tests=false -pl component-browser 
+-Dprism.order=sw" ./mvnw verify -Dskip.integration.tests=false -Dskip.unit.tests=true
 ```
 
-On macOS you must allow IntelliJ or the terminal app that you are using,
-to "take over your computer":
-![macOS settings needed for IT](docs/macOS-it-perm.png)
+### Build a runtime image of the component browser
 
+```
+./mvnw javafx:jlink -pl component-browser
+```
 
+This makes `component-browser/target/component-browser.zip`, a standalone
+image with its own Java runtime.
+
+### Rebuild the stylesheets
+
+The build compiles the `.scss` files. To recompile them alone, for example
+while editing the theme:
+
+```
+./mvnw nl.geodienstencentrum.maven:sass-maven-plugin:update-stylesheets -pl theme,component-browser
+```
