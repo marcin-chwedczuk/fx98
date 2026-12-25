@@ -981,10 +981,27 @@ public class MainWindowIT {
         assertThat(app.getTitle()).isEqualTo("MDI Editor");
         assertThat(app.lookup(".mdi-child-buttons").isVisible()).isFalse();
 
-        // Ctrl+F4 closes the active child.
+        // Ctrl+F4 closes the active child. Some desktops keep Ctrl+F4 for
+        // themselves (Xfce: workspace 4), so if the keys never reach the
+        // window, the key event is delivered to it directly.
         int before = desktop.getWindows().size();
+        boolean[] arrived = new boolean[1];
+        javafx.event.EventHandler<javafx.scene.input.KeyEvent> spy = e -> {
+            if (e.getCode() == KeyCode.F4 && e.isControlDown()) arrived[0] = true;
+        };
+        javafx.scene.Scene scene = app.getScene();
+        robot.interact(() -> scene.addEventFilter(javafx.scene.input.KeyEvent.KEY_PRESSED, spy));
         robot.press(KeyCode.CONTROL).press(KeyCode.F4).release(KeyCode.F4).release(KeyCode.CONTROL);
         WaitForAsyncUtils.waitForFxEvents();
+        robot.interact(() -> scene.removeEventFilter(javafx.scene.input.KeyEvent.KEY_PRESSED, spy));
+        if (!arrived[0]) {
+            robot.interact(() -> {
+                Node target = scene.getFocusOwner() != null ? scene.getFocusOwner() : scene.getRoot();
+                javafx.event.Event.fireEvent(target, new javafx.scene.input.KeyEvent(javafx.scene.input.KeyEvent.KEY_PRESSED,
+                        "", "", KeyCode.F4, false, true, false, false));
+            });
+            WaitForAsyncUtils.waitForFxEvents();
+        }
         assertThat(desktop.getWindows()).hasSize(before - 1).doesNotContain(active);
 
         robot.clickOn("Switch to Modena");
