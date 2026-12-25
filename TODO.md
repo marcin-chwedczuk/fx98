@@ -24,6 +24,13 @@ Things the Windows 98/Me look needs that CSS alone can't do.
   text (3 margins = 18px on), as an etched outline triangle (Explorer's
   Details view, Name sorted up). JavaFX's TableColumnHeader puts it at the
   header's right end, and the theme's glyph is a small filled grey one.
+- **Custom colours in the colour picker.** Fx98ColorPickerSkin hides
+  "Custom Color...": JavaFX's CustomColorDialog is a native utility window
+  made and shown in one step, which no theme can frame. To bring custom
+  colours back, the skin could open its own compact dialog (colour area,
+  hue bar, RGB fields, OK/Cancel) built in the theme, framed through a small
+  theme hook the application fills with WindowFrame::decorate (the theme
+  can't depend on controls). Not a replica of Windows' Color dialog.
 
 ## Colour schemes
 
