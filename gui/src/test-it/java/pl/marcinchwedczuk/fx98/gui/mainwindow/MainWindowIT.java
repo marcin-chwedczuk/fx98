@@ -2134,7 +2134,7 @@ public class MainWindowIT {
         robot.clickOn("Switch to fx98");
         select(tree(), sampleItem(ComponentGroup.CHOOSERS_AND_PICKERS, "ColorPicker"));
         javafx.scene.control.ColorPicker picker = (javafx.scene.control.ColorPicker)
-                tileContent("Pick a colour (\"Custom Color...\" opens a dialog)").lookup(".color-picker");
+                tileContent("Pick a colour").lookup(".color-picker");
         scrollIntoView(picker);
         robot.clickOn(picker);
         WaitForAsyncUtils.waitForFxEvents();
@@ -2142,6 +2142,7 @@ public class MainWindowIT {
                 .filter(w -> w instanceof javafx.stage.PopupWindow && w.isShowing() && w.getScene().getRoot().lookup(".color-palette") != null)
                 .findFirst().orElseThrow();
         Node palette = popup.getScene().getRoot().lookup(".color-palette");
+        assertThat(palette.lookup(".hyperlink").isVisible()).as("no Custom Color...").isFalse();
         List<Node> squares = new ArrayList<>(palette.lookup("#ColorCustomizerColorGrid").lookupAll(".color-square"));
         robot.interact(() -> {
             Bounds first = squares.get(0).localToScreen(squares.get(0).getLayoutBounds());

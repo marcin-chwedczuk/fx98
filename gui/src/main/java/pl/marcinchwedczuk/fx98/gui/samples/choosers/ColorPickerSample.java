@@ -31,7 +31,9 @@ public class ColorPickerSample implements ComponentSample {
 
     @Override
     public Node createPreview() {
-        SamplePage page = new SamplePage(name(), ColorPicker.class);
+        SamplePage page = new SamplePage(name(), ColorPicker.class)
+                .note("fx98's palette has no \"Custom Color...\": JavaFX's custom colour dialog is a native "
+                        + "window that a theme can't give an fx98 frame (Windows' colour drop-downs have none either).");
 
         page.states()
                 .tile("Normal", picker())
@@ -52,7 +54,7 @@ public class ColorPickerSample implements ComponentSample {
                 .tile("Palette (hover a colour)", palette());
 
         page.interactive()
-                .tile("Pick a colour (\"Custom Color...\" opens a dialog)", interactivePicker());
+                .tile("Pick a colour", interactivePicker());
 
         return page.build();
     }

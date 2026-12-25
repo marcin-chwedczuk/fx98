@@ -9,7 +9,7 @@ import javafx.stage.PopupWindow;
 /**
  * ColorPickerSkin with an Office 97 style palette: the swatches 16px apart,
  * the one under the mouse (or with the keyboard focus) framed, and the
- * palette opened under the button's left edge.
+ * palette opened under the button's left edge, without "Custom Color...".
  *
  * <ul>
  *   <li>ColorPalette's grid assumes swatches 16px apart (it maps a drag to a
@@ -23,6 +23,9 @@ import javafx.stage.PopupWindow;
  *   focused swatch is framed by the stylesheet instead.</li>
  *   <li>ComboBoxPopupControl centres the popup under the control; Windows'
  *   drop-downs open at its left edge.</li>
+ *   <li>"Custom Color..." is hidden: it opens JavaFX's CustomColorDialog, a
+ *   native utility window created and shown in one step, which can't get
+ *   an fx98 frame. Custom colours the application adds still show.</li>
  * </ul>
  */
 public class Fx98ColorPickerSkin extends ColorPickerSkin {
@@ -57,6 +60,16 @@ public class Fx98ColorPickerSkin extends ColorPickerSkin {
             hover.visibleProperty().addListener((obs, old, now) -> {
                 if (now) hover.setVisible(false);
             });
+        }
+        // No "Custom Color..." (nor the line above it): JavaFX's dialog is a
+        // native utility window, made and shown in one go, that no theme can
+        // frame. Windows' colour drop-downs have no such link either.
+        for (String part : new String[] { ".color-palette > .hyperlink", ".color-palette > .separator" }) {
+            Node node = content.lookup(part);
+            if (node != null) {
+                node.setManaged(false);
+                node.setVisible(false);
+            }
         }
         for (Node rect : content.lookupAll(".color-rect")) {
             if (rect instanceof Rectangle r) {
