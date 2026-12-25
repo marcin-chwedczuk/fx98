@@ -908,7 +908,7 @@ public class MainWindowIT {
                 .filter(w -> w instanceof Stage s && "My Documents".equals(s.getTitle()))
                 .map(Stage.class::cast).findFirst().orElseThrow();
         WindowFrame frame = (WindowFrame) stage.getScene().getRoot();
-        assertThat(stage.getStyle()).isEqualTo(StageStyle.UNDECORATED);
+        assertThat(stage.getStyle()).isEqualTo(StageStyle.TRANSPARENT);
         assertThat(frame.getTitle()).isEqualTo("My Documents");
 
         double width = stage.getWidth();
@@ -1059,7 +1059,7 @@ public class MainWindowIT {
         robot.clickOn("Switch to fx98");
         WaitForAsyncUtils.waitForFxEvents();
         Stage stage = browserStage();
-        assertThat(stage.getStyle()).isEqualTo(StageStyle.UNDECORATED);
+        assertThat(stage.getStyle()).isEqualTo(StageStyle.TRANSPARENT);
         WindowFrame frame = (WindowFrame) stage.getScene().getRoot();
         assertThat(frame.getTitle()).isEqualTo("fx98 Component Browser");
         assertThat(tree().getSelectionModel().getSelectedItem().getValue().toString()).isEqualTo("StatusBar");

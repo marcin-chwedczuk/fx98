@@ -33,7 +33,7 @@ public class WindowFrameSample implements ComponentSample {
     public Node createPreview() {
         SamplePage page = new SamplePage(name(), WindowFrame.class)
                 .note("A window's frame and caption, from the controls module. WindowFrame.decorate(stage, "
-                        + "content) puts it on an undecorated stage (no native title bar, rounded corners "
+                        + "content) puts it on a transparent stage (no native title bar, rounded corners "
                         + "or shadow). Drag the caption to move, the edges to resize; double-click the "
                         + "caption to maximize; click the icon (or Alt+Space) for the system menu; Alt+F4 "
                         + "closes. The ? button shows only on windows without minimize and maximize buttons.");

@@ -185,9 +185,10 @@ public class WindowFrame extends Region {
     // ---- Top-level windows ----
 
     /**
-     * Makes {@code stage} a Windows 98 window: an undecorated stage (so no
-     * native title bar, rounded corners or shadow) whose scene's root is a new
-     * frame around {@code content}. Call before the stage is shown.
+     * Makes {@code stage} a Windows 98 window: a {@link StageStyle#TRANSPARENT}
+     * stage (so no native title bar, rounded corners or shadow; Windows 98
+     * had none) whose scene's root is a new frame around {@code content}.
+     * Call before the stage is shown.
      *
      * <p>The frame takes the stage's title, closes it (after its own and the
      * stage's close request handlers), minimizes it to the dock or task bar,
@@ -195,14 +196,14 @@ public class WindowFrame extends Region {
      * has the focus. Alt+Space opens the system menu, Alt+F4 closes.
      */
     public static WindowFrame decorate(Stage stage, Node content) {
-        return decorate(stage, content, StageStyle.UNDECORATED);
+        return decorate(stage, content, StageStyle.TRANSPARENT);
     }
 
     /**
      * Like {@link #decorate(Stage, Node)}, with the stage style:
-     * {@link StageStyle#UNDECORATED} (the default) or
-     * {@link StageStyle#TRANSPARENT}, which also drops any shadow the system
-     * draws around undecorated windows.
+     * {@link StageStyle#TRANSPARENT} (the default) or
+     * {@link StageStyle#UNDECORATED}, which keeps the shadow some systems
+     * (macOS) draw around undecorated windows.
      */
     public static WindowFrame decorate(Stage stage, Node content, StageStyle style) {
         WindowFrame frame = new WindowFrame(stage.getTitle() == null ? "" : stage.getTitle(), content);
@@ -221,9 +222,8 @@ public class WindowFrame extends Region {
      * it go when it hides. The close button and Alt+F4 close the dialog as
      * its native close button does (with the cancel button's result).
      *
-     * <p>The stage is {@link StageStyle#TRANSPARENT}, so the system draws no
-     * shadow around it (Windows 98 had none); see
-     * {@link #decorate(Dialog, StageStyle)} to keep the shadow.
+     * <p>As there, the stage is {@link StageStyle#TRANSPARENT}, with no
+     * shadow; see {@link #decorate(Dialog, StageStyle)} to keep it.
      */
     public static WindowFrame decorate(Dialog<?> dialog) {
         return decorate(dialog, StageStyle.TRANSPARENT);
@@ -268,7 +268,7 @@ public class WindowFrame extends Region {
 
     /** Like {@link #decorate(Stage, Node)}, with a frame you made (for example a styled subclass). */
     public static void attach(Stage stage, WindowFrame frame) {
-        attach(stage, frame, StageStyle.UNDECORATED);
+        attach(stage, frame, StageStyle.TRANSPARENT);
     }
 
     private static void attach(Stage stage, WindowFrame frame, StageStyle style) {
