@@ -155,7 +155,10 @@ public class WindowFrame extends Region {
         });
 
         addEventFilter(MouseEvent.MOUSE_PRESSED, e -> activateInHost());
-        addEventHandler(MouseEvent.MOUSE_MOVED, e -> updateCursor(hitTest(e.getX(), e.getY())));
+        // A filter: children near the edges (the Explorer's tree and list)
+        // consume MOUSE_MOVED, and a handler then never saw the mouse leave
+        // the border, so the resize cursor stayed.
+        addEventFilter(MouseEvent.MOUSE_MOVED, e -> updateCursor(hitTest(e.getX(), e.getY())));
         addEventHandler(MouseEvent.MOUSE_EXITED, e -> {
             if (gesture == Gesture.NONE) setCursor(null);
         });

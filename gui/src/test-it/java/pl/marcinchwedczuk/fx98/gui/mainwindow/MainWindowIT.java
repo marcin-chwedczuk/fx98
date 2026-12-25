@@ -923,6 +923,19 @@ public class MainWindowIT {
         assertThat(stage.getStyle()).isEqualTo(StageStyle.TRANSPARENT);
         assertThat(frame.getTitle()).isEqualTo("My Documents");
 
+        // The resize cursor goes once the mouse moves inside, though the
+        // tree and list there consume their mouse moves.
+        Bounds edges = frame.localToScreen(frame.getLayoutBounds());
+        double midY = edges.getMinY() + edges.getHeight() / 2;
+        for (double[] path : new double[][] { {edges.getMinX() + 1, edges.getMinX() + 30}, {edges.getMaxX() - 2, edges.getMaxX() - 30} }) {
+            robot.moveTo(new Point2D(path[0], midY));
+            WaitForAsyncUtils.waitForFxEvents();
+            assertThat(frame.getCursor()).isIn(javafx.scene.Cursor.W_RESIZE, javafx.scene.Cursor.E_RESIZE);
+            robot.moveTo(new Point2D(path[1], midY));
+            WaitForAsyncUtils.waitForFxEvents();
+            assertThat(frame.getCursor()).as("cursor inside").isNull();
+        }
+
         double width = stage.getWidth();
         robot.clickOn(frame.getCaptionButton(CaptionButton.Kind.MAXIMIZE));
         WaitForAsyncUtils.waitForFxEvents();
