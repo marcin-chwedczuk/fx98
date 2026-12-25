@@ -9,6 +9,7 @@ import javafx.scene.control.ButtonType;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.DialogPane;
 import javafx.scene.control.skin.ButtonBarSkin;
+import pl.marcinchwedczuk.fx98.controls.WindowFrame;
 import pl.marcinchwedczuk.fx98.gui.Theme;
 import pl.marcinchwedczuk.fx98.theme.skins.Fx98ButtonBarSkin;
 import javafx.scene.layout.Region;
@@ -35,6 +36,14 @@ final class DialogTiles {
      * layout passes after the first (the window's height reads 0), so its min
      * height is its pref height.
      */
+    /** Under the fx98 theme, gives a dialog that will be shown fx98's window frame. */
+    static <D extends Dialog<?>> D framed(D dialog) {
+        if (Theme.current() == Theme.FX98) {
+            WindowFrame.decorate(dialog);
+        }
+        return dialog;
+    }
+
     static DialogPane inline(Dialog<?> dialog) {
         DialogPane pane = dialog.getDialogPane();
         if (pane.getScene() != null && pane.getScene().getRoot() == pane) {

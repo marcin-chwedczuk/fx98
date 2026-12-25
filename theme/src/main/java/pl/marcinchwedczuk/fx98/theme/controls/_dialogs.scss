@@ -16,8 +16,18 @@
         -fx-wrap-text: true;
     }
 
+    // DialogPane puts the class on the node itself, so for a container the
+    // padding is a margin (the button bar's padding is the gap below).
     > .expandable-content {
-        -fx-padding: 0 11px 11px 11px;
+        -fx-padding: 0 11px;
+    }
+
+    // A text area's padding is its own edge: the margin goes into its
+    // bevel's insets and its padding instead (bevel-sunken moved 11px in).
+    > .text-area.expandable-content {
+        -fx-background-insets: 0 11px 0 11px, 0 12px 1px 11px, 1px 12px 1px 12px,
+                               1px 13px 2px 12px, 2px 13px 2px 13px;
+        -fx-padding: $edge ($edge + 11px);
     }
 
     &:no-header > * > .graphic-container {

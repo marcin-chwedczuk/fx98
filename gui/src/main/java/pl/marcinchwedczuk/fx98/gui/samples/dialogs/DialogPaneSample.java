@@ -62,7 +62,7 @@ public class DialogPaneSample implements ComponentSample {
         Label result = new Label();
         Button open = new Button("Display Properties...");
         open.setOnAction(e -> {
-            dialog("Display Properties", true).showAndWait().ifPresent(button -> result.setText("Closed with: " + button.getText()));
+            DialogTiles.framed(dialog("Display Properties", true)).showAndWait().ifPresent(button -> result.setText("Closed with: " + button.getText()));
         });
         return new HBox(8, open, result);
     }

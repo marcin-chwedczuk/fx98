@@ -90,10 +90,13 @@ public class AlertSample implements ComponentSample {
         for (AlertType type : new AlertType[] { AlertType.INFORMATION, AlertType.WARNING,
                 AlertType.ERROR, AlertType.CONFIRMATION }) {
             Button open = new Button(type.name().charAt(0) + type.name().substring(1).toLowerCase() + "...");
-            open.setOnAction(e -> alert(type, null, "This is a real " + type.name().toLowerCase() + " alert.")
+            open.setOnAction(e -> DialogTiles.framed(alert(type, null, "This is a real " + type.name().toLowerCase() + " alert."))
                     .showAndWait());
             buttons.getChildren().add(open);
         }
+        Button details = new Button("Error with details...");
+        details.setOnAction(e -> DialogTiles.framed(expandable(false)).showAndWait());
+        buttons.getChildren().add(details);
         buttons.setPrefWrapLength(360);
         return buttons;
     }

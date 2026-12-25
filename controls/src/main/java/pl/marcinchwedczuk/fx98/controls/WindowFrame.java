@@ -15,8 +15,10 @@ import javafx.geometry.Insets;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.Cursor;
 import javafx.scene.Node;
+import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.ContextMenu;
+import javafx.scene.control.Dialog;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.SeparatorMenuItem;
 import javafx.scene.input.KeyCode;
@@ -28,6 +30,7 @@ import javafx.scene.layout.Region;
 import javafx.scene.shape.Rectangle;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
+import javafx.stage.WindowEvent;
 
 /**
  * A Windows 98 window: a raised frame around a caption ({@link TitleBar}) and
@@ -204,6 +207,49 @@ public class WindowFrame extends Region {
     public static WindowFrame decorate(Stage stage, Node content, StageStyle style) {
         WindowFrame frame = new WindowFrame(stage.getTitle() == null ? "" : stage.getTitle(), content);
         attach(stage, frame, style);
+        return frame;
+    }
+
+    /**
+     * Gives a JavaFX {@link Dialog} (an Alert, a TextInputDialog...) a Windows
+     * 98 frame, as {@link #decorate(Stage, Node)} gives a stage: a fixed-size
+     * frame (sizable if the dialog is resizable) with no minimize or maximize
+     * button. Call before the dialog is shown; it can be shown again later.
+     *
+     * <p>The dialog puts its pane back as its scene's root each time it
+     * shows, so the frame wraps the pane while the dialog is showing and lets
+     * it go when it hides. The close button and Alt+F4 close the dialog as
+     * its native close button does (with the cancel button's result).
+     */
+    public static WindowFrame decorate(Dialog<?> dialog) {
+        Scene scene = dialog.getDialogPane().getScene();
+        if (scene == null || !(scene.getWindow() instanceof Stage stage)) {
+            throw new IllegalStateException("The dialog has no stage of its own");
+        }
+        if (stage.isShowing()) {
+            throw new IllegalStateException("Decorate the dialog before it is shown");
+        }
+        WindowFrame frame = new WindowFrame("", null);
+        frame.setMinimizable(false);
+        frame.setMaximizable(false);
+        frame.setSizable(stage.isResizable());
+        Parent pane = scene.getRoot();
+        attach(stage, frame, StageStyle.UNDECORATED);
+        scene.setRoot(pane);
+
+        stage.addEventHandler(WindowEvent.WINDOW_SHOWING, e -> {
+            Parent root = scene.getRoot();
+            if (root == frame) return;
+            scene.setRoot(frame);
+            frame.setContent(root);
+            frame.setSizable(stage.isResizable());
+            stage.sizeToScene();
+        });
+        stage.addEventHandler(WindowEvent.WINDOW_HIDDEN, e -> {
+            if (scene.getRoot() != frame || !(frame.getContent() instanceof Parent root)) return;
+            frame.setContent(null);
+            scene.setRoot(root);
+        });
         return frame;
     }
 

@@ -42,7 +42,7 @@ public class TextInputDialogSample implements ComponentSample {
     private static Node launcher() {
         Label result = new Label();
         Button open = new Button("Run...");
-        open.setOnAction(e -> dialog("Type the name of a program, folder or document.").showAndWait()
+        open.setOnAction(e -> DialogTiles.framed(dialog("Type the name of a program, folder or document.")).showAndWait()
                 .ifPresent(text -> result.setText("Running: " + text)));
         return new HBox(8, open, result);
     }

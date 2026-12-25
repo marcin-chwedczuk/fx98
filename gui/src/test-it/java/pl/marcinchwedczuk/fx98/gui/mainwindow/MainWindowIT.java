@@ -1993,6 +1993,57 @@ public class MainWindowIT {
     }
 
     @Test
+    public void window_frame_decorates_a_javafx_dialog_each_time_it_shows() {
+        robot.clickOn("Switch to fx98");
+        javafx.scene.control.Alert[] alert = new javafx.scene.control.Alert[1];
+        pl.marcinchwedczuk.fx98.controls.WindowFrame[] frame = new pl.marcinchwedczuk.fx98.controls.WindowFrame[1];
+        robot.interact(() -> {
+            alert[0] = new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.ERROR, "Explorer has caused an error.");
+            alert[0].setTitle("Explorer");
+            alert[0].setHeaderText(null);
+            javafx.scene.control.TextArea details = new javafx.scene.control.TextArea("EXPLORER caused an invalid page fault.");
+            details.setPrefRowCount(2);
+            alert[0].getDialogPane().setExpandableContent(details);
+            frame[0] = pl.marcinchwedczuk.fx98.controls.WindowFrame.decorate(alert[0]);
+        });
+        Stage stage = (Stage) alert[0].getDialogPane().getScene().getWindow();
+        assertThat(stage.getStyle()).isEqualTo(javafx.stage.StageStyle.UNDECORATED);
+
+        for (int round = 0; round < 2; round++) {
+            robot.interact(alert[0]::show);
+            WaitForAsyncUtils.waitForFxEvents();
+            robot.interact(() -> {
+                assertThat(stage.getScene().getRoot()).isSameAs(frame[0]);
+                assertThat(frame[0].getContent()).isSameAs(alert[0].getDialogPane());
+                assertThat(frame[0].getTitle()).isEqualTo("Explorer");
+                assertThat(stage.getWidth()).as("stage fits the frame")
+                        .isEqualTo(frame[0].prefWidth(-1));
+            });
+            if (round == 0) {
+                // The details box: an 11px margin, its whole bevel inside.
+                robot.interact(() -> alert[0].getDialogPane().setExpanded(true));
+                WaitForAsyncUtils.waitForFxEvents();
+                robot.interact(() -> {
+                    Region details = (Region) alert[0].getDialogPane().getExpandableContent();
+                    Region text = (Region) details.lookup(".scroll-pane");
+                    Bounds b = details.sceneToLocal(text.localToScene(text.getLayoutBounds()));
+                    assertThat(List.of(b.getMinX(), b.getMinY(), details.getWidth() - b.getMaxX(), details.getHeight() - b.getMaxY()))
+                            .containsExactly(13.0, 2.0, 13.0, 2.0);
+                    assertThat(stage.getHeight()).as("stage grew with the details")
+                            .isEqualTo(frame[0].prefHeight(-1));
+                });
+                robot.interact(frame[0]::close);
+            } else {
+                robot.interact(alert[0]::close);
+            }
+            WaitForAsyncUtils.waitForFxEvents();
+            assertThat(stage.isShowing()).isFalse();
+            assertThat(frame[0].getContent()).as("pane let go").isNull();
+        }
+        robot.clickOn("Switch to Modena");
+    }
+
+    @Test
     public void slider_thumb_gets_forced_states() {
         select(tree(), sampleItem(ComponentGroup.VALUE_AND_PROGRESS, "Slider"));
 

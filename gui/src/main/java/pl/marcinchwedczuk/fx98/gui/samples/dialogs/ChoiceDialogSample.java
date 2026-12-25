@@ -47,7 +47,7 @@ public class ChoiceDialogSample implements ComponentSample {
     private static Node launcher() {
         Label result = new Label();
         Button open = new Button("Change resolution...");
-        open.setOnAction(e -> dialog("Choose a screen resolution:").showAndWait()
+        open.setOnAction(e -> DialogTiles.framed(dialog("Choose a screen resolution:")).showAndWait()
                 .ifPresent(choice -> result.setText("Chosen: " + choice)));
         return new HBox(8, open, result);
     }
