@@ -1,7 +1,7 @@
 // Color pickers look like Windows Me's colour buttons (Display Properties,
 // Appearance): a push button holding a 22x13 swatch framed in black, an
-// etched separator and the drop-down arrow. The palette is a raised panel
-// of swatches.
+// etched separator and the drop-down arrow. The palette (Fx98ColorPickerSkin)
+// is a raised panel of sunken swatches 16px apart, as Office 97's.
 //
 // In a 42x21 button: the swatch at 5, 4; the separator at x 30 (grey) and
 // 31 (white), as high as the swatch; the 5x3 arrow at x 33. Pressed,
@@ -9,6 +9,7 @@
 // the button is drawn as at rest.
 
 .color-picker {
+    -fx-skin: "pl.marcinchwedczuk.fx98.theme.skins.Fx98ColorPickerSkin";
     @include push-button;
     // The focus rectangle's border (5px) is the rest of the room.
     -fx-padding: -1px -1px -1px 0;
@@ -106,8 +107,12 @@
     -fx-padding: 6px;
     -fx-effect: null;
 
+    // 11px swatches (the skin's) in a 2px frame, 1px apart: 16px, the
+    // pitch ColorPalette's grid maps a drag with.
     > .color-picker-grid {
         -fx-padding: 0;
+        -fx-hgap: 1px;
+        -fx-vgap: 1px;
         -fx-snap-to-pixel: true;
     }
 
@@ -115,14 +120,10 @@
         @include bevel-sunken(transparent);
         -fx-padding: 2px;
     }
-}
 
-// The swatch under the mouse: framed in black and white, not enlarged.
-.color-palette-region > .color-square.hover-square {
-    -fx-background-color: c(window-frame), c(window);
-    -fx-background-insets: -2px, -1px;
-    -fx-background-radius: 0;
-    -fx-scale-x: 1;
-    -fx-scale-y: 1;
-    -fx-border-color: transparent;
+    // Under the mouse or focused: framed in black and white.
+    > .color-picker-grid > .color-square:focused {
+        -fx-background-color: c(window-frame), c(window);
+        -fx-background-insets: 0, 1px;
+    }
 }

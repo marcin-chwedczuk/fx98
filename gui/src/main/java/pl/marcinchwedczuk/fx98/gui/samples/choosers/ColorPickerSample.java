@@ -4,6 +4,8 @@ import javafx.scene.Node;
 import javafx.scene.control.ColorPicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.skin.ColorPickerSkin;
+import pl.marcinchwedczuk.fx98.gui.Theme;
+import pl.marcinchwedczuk.fx98.theme.skins.Fx98ColorPickerSkin;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import pl.marcinchwedczuk.fx98.gui.samples.ComponentSample;
@@ -78,8 +80,10 @@ public class ColorPickerSample implements ComponentSample {
     /** The skin's real palette, shown inline. */
     private static Node palette() {
         ColorPicker picker = picker();
-        InlineColorPickerSkin skin = new InlineColorPickerSkin(picker);
-        return PopupPreview.popup(picker, "combo-box-popup", skin.popupContent());
+        Node content = Theme.current() == Theme.FX98
+                ? new InlineFx98ColorPickerSkin(picker).popupContent()
+                : new InlineColorPickerSkin(picker).popupContent();
+        return PopupPreview.popup(picker, "combo-box-popup", content);
     }
 
     private static Node interactivePicker() {
@@ -89,9 +93,19 @@ public class ColorPickerSample implements ComponentSample {
         return new VBox(8, picker, status);
     }
 
-    /** ColorPickerSkin#getPopupContent is protected; this exposes it. */
+    /** ColorPickerSkin#getPopupContent is protected; these expose it. */
     private static final class InlineColorPickerSkin extends ColorPickerSkin {
         InlineColorPickerSkin(ColorPicker picker) {
+            super(picker);
+        }
+
+        Node popupContent() {
+            return getPopupContent();
+        }
+    }
+
+    private static final class InlineFx98ColorPickerSkin extends Fx98ColorPickerSkin {
+        InlineFx98ColorPickerSkin(ColorPicker picker) {
             super(picker);
         }
 

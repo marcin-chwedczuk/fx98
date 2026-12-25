@@ -2130,6 +2130,55 @@ public class MainWindowIT {
     }
 
     @Test
+    public void fx98_color_picker_palette_picks_the_swatch_under_the_mouse() {
+        robot.clickOn("Switch to fx98");
+        select(tree(), sampleItem(ComponentGroup.CHOOSERS_AND_PICKERS, "ColorPicker"));
+        javafx.scene.control.ColorPicker picker = (javafx.scene.control.ColorPicker)
+                tileContent("Pick a colour (\"Custom Color...\" opens a dialog)").lookup(".color-picker");
+        scrollIntoView(picker);
+        robot.clickOn(picker);
+        WaitForAsyncUtils.waitForFxEvents();
+        javafx.stage.Window popup = robot.listTargetWindows().stream()
+                .filter(w -> w instanceof javafx.stage.PopupWindow && w.isShowing() && w.getScene().getRoot().lookup(".color-palette") != null)
+                .findFirst().orElseThrow();
+        Node palette = popup.getScene().getRoot().lookup(".color-palette");
+        List<Node> squares = new ArrayList<>(palette.lookup("#ColorCustomizerColorGrid").lookupAll(".color-square"));
+        robot.interact(() -> {
+            Bounds first = squares.get(0).localToScreen(squares.get(0).getLayoutBounds());
+            Bounds next = squares.get(1).localToScreen(squares.get(1).getLayoutBounds());
+            Bounds below = squares.get(12).localToScreen(squares.get(12).getLayoutBounds());
+            // 16px apart, as ColorPalette maps a drag to a swatch.
+            assertThat(List.of(first.getWidth(), next.getMinX() - first.getMinX(), below.getMinY() - first.getMinY()))
+                    .containsExactly(15.0, 16.0, 16.0);
+            assertThat(palette.localToScreen(palette.getLayoutBounds()).getMinX()).as("opens at the left edge")
+                    .isEqualTo(picker.localToScreen(picker.getLayoutBounds()).getMinX());
+        });
+
+        // A click that moves 2px still picks the swatch it began on.
+        Node target = squares.get(2 * 12 + 6);
+        Object expected = ((javafx.scene.shape.Rectangle) target.lookup(".color-rect")).getFill();
+        Bounds tb = target.localToScreen(target.getLayoutBounds());
+        robot.moveTo(new Point2D(tb.getCenterX(), tb.getCenterY()));
+        WaitForAsyncUtils.waitForFxEvents();
+        assertThat(target.isFocused()).as("the swatch under the mouse is focused (framed)").isTrue();
+        assertThat(palette.getParent().lookup(".hover-square").isVisible()).as("no hover square").isFalse();
+        robot.press(MouseButton.PRIMARY).moveBy(2, 2).release(MouseButton.PRIMARY);
+        WaitForAsyncUtils.waitForFxEvents();
+        assertThat(picker.getValue()).isEqualTo(expected);
+        assertThat(popup.isShowing()).isFalse();
+
+        // Inline, hovering a swatch doesn't stretch the tile.
+        Node inline = tileContent("Palette (hover a colour)");
+        scrollIntoView(inline);
+        double width = inline.getLayoutBounds().getWidth();
+        robot.moveTo(inline.lookup("#ColorCustomizerColorGrid").lookupAll(".color-square").stream().skip(30).findFirst().orElseThrow());
+        WaitForAsyncUtils.waitForFxEvents();
+        assertThat(inline.getLayoutBounds().getWidth()).isEqualTo(width);
+
+        robot.clickOn("Switch to Modena");
+    }
+
+    @Test
     public void slider_thumb_gets_forced_states() {
         select(tree(), sampleItem(ComponentGroup.VALUE_AND_PROGRESS, "Slider"));
 
