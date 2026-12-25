@@ -12,10 +12,9 @@
     <url>https://github.com/marcin-chwedczuk/fx98</url>
 
     <modules>
-        <module>domain</module>
         <module>theme</module>
         <module>controls</module>
-        <module>gui</module>
+        <module>component-browser</module>
     </modules>
 
     <properties>
@@ -60,16 +59,6 @@
 
     <dependencyManagement>
         <dependencies>
-           <dependency>
-                <groupId>pl.marcinchwedczuk.fx98</groupId>
-                <artifactId>gui</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>pl.marcinchwedczuk.fx98</groupId>
-                <artifactId>domain</artifactId>
-                <version>${project.version}</version>
-            </dependency>
             <dependency>
                 <groupId>pl.marcinchwedczuk.fx98</groupId>
                 <artifactId>theme</artifactId>

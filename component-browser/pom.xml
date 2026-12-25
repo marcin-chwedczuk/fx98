@@ -8,11 +8,11 @@
         <version>1.0.0-SNAPSHOT</version>
     </parent>
 
-    <artifactId>gui</artifactId>
+    <artifactId>component-browser</artifactId>
     <packaging>jar</packaging>
 
     <name>${project.groupId}:${project.artifactId}</name>
-    <description>JavaFX Application</description>
+    <description>fx98 component browser (demo application)</description>
 
     <properties>
         <extra-jvm-options-when-running-tests>
@@ -40,10 +40,6 @@
 
     <dependencies>
         <!-- Other modules -->
-        <dependency>
-            <groupId>pl.marcinchwedczuk.fx98</groupId>
-            <artifactId>domain</artifactId>
-        </dependency>
         <dependency>
             <groupId>pl.marcinchwedczuk.fx98</groupId>
             <artifactId>theme</artifactId>
@@ -209,9 +205,9 @@
                     <stripDebug>false</stripDebug>
                     <noHeaderFiles>true</noHeaderFiles>
                     <noManPages>true</noManPages>
-                    <launcher>gui</launcher>
-                    <jlinkImageName>gui</jlinkImageName>
-                    <jlinkZipName>gui</jlinkZipName>
+                    <launcher>component-browser</launcher>
+                    <jlinkImageName>component-browser</jlinkImageName>
+                    <jlinkZipName>component-browser</jlinkZipName>
                 </configuration>
             </plugin>
         </plugins>

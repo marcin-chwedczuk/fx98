@@ -8,7 +8,7 @@ plus a demo component browser application.
 Project bootstrapped from [javafx-template](https://github.com/marcin-chwedczuk/javafx-template).
 
 * JDK 25 + JavaFX 25, with Java modules support
-* Multi-module Maven project (`domain`, `theme`, `controls`, `gui`)
+* Multi-module Maven project (`theme`, `controls`, `component-browser`)
 * Sass used instead of CSS
 * assertJ and jUnit 5 used for unit testing
 * TestFX used for integration testing
@@ -22,32 +22,32 @@ Project bootstrapped from [javafx-template](https://github.com/marcin-chwedczuk/
   `WindowFrame.decorate(stage, content)`), `MdiDesktop`, `MdiWindow` and
   `MdiMenuBar` (MDI), `StatusBar` with a size grip, `DialogWindow`,
   `MessageBox` and `GroupBox`.
-* `gui`: the component browser; its "Windows & MDI" group shows the controls.
+* `component-browser`: the demo component browser (not published); its "Windows & MDI" group shows the controls.
 
 ### How to run application
 ```
-./mvnw install -DskipTests   # once (and after changing `domain`), so `gui` can resolve it
-./mvnw javafx:run -pl gui
+./mvnw install -DskipTests   # once (and after changing `theme` or `controls`), so `component-browser` can resolve them
+./mvnw javafx:run -pl component-browser
 ```
 
 ### How to rebuild `.css` files from `.scss`
 ```
-./mvnw nl.geodienstencentrum.maven:sass-maven-plugin:update-stylesheets -pl gui
+./mvnw nl.geodienstencentrum.maven:sass-maven-plugin:update-stylesheets -pl theme,component-browser
 ```
 
 ### How to watch for SCSS changes and regenerate them when they change
 ```
 fswatch --exclude='.*' --include='.*[.]scss$' --print0 . | while read -d "" event; do
-    ./mvnw nl.geodienstencentrum.maven:sass-maven-plugin:update-stylesheets -pl gui 
+    ./mvnw nl.geodienstencentrum.maven:sass-maven-plugin:update-stylesheets -pl theme,component-browser 
 done
 ```
 You need to install `fswatch` command for this to work.
 
 ### How to generate `jlink` image
 ```
-./mvnw javafx:jlink -pl gui 
+./mvnw javafx:jlink -pl component-browser 
 ```
-You can now send `./gui/target/gui.zip` to your friends :tada:
+You can now send `./component-browser/target/component-browser.zip` to your friends :tada:
 
 ### How to run integration tests (TestFX)
 ```
@@ -57,7 +57,7 @@ You can now send `./gui/target/gui.zip` to your friends :tada:
 ### How to run single integration test
 ```
 ./mvnw clean verify -Dskip.integration.tests=false -Dskip.unit.tests=true \
-    -pl gui -Dit.test=MainWindowIT
+    -pl component-browser -Dit.test=MainWindowIT
 ```
 
 ### How to run integration tests in the headless mode
@@ -66,7 +66,7 @@ _JAVA_OPTIONS="-Djava.awt.headless=true \
 -Dtestfx.robot=glass \
 -Dtestfx.headless=true \
 -Dprism.order=sw \
--Dprism.verbose=true" ./mvnw verify -Dskip.integration.tests=false -pl gui 
+-Dprism.verbose=true" ./mvnw verify -Dskip.integration.tests=false -pl component-browser 
 ```
 
 On macOS you must allow IntelliJ or the terminal app that you are using,

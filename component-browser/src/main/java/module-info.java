@@ -1,5 +1,4 @@
 module pl.marcinchwedczuk.fx98.gui {
-    requires pl.marcinchwedczuk.fx98.domain;
     requires pl.marcinchwedczuk.fx98.theme;
     requires pl.marcinchwedczuk.fx98.controls;
 
