@@ -1891,6 +1891,108 @@ public class MainWindowIT {
     }
 
     @Test
+    public void fx98_theme_draws_a_non_collapsible_titled_pane_as_a_group_box() {
+        robot.clickOn("Switch to fx98");
+        WaitForAsyncUtils.waitForFxEvents();
+        // Side by side with the controls module's GroupBox: the same frame,
+        // title and content places.
+        javafx.scene.control.TitledPane[] pane = new javafx.scene.control.TitledPane[1];
+        pl.marcinchwedczuk.fx98.controls.GroupBox[] box = new pl.marcinchwedczuk.fx98.controls.GroupBox[1];
+        Stage[] window = new Stage[1];
+        robot.interact(() -> {
+            box[0] = new pl.marcinchwedczuk.fx98.controls.GroupBox("Startup and Recovery", new Label("System startup"));
+            pane[0] = new javafx.scene.control.TitledPane("Startup and Recovery", new Label("System startup"));
+            pane[0].setCollapsible(false);
+            javafx.scene.layout.HBox row = new javafx.scene.layout.HBox(10, box[0], pane[0]);
+            row.setFillHeight(false);
+            box[0].setPrefWidth(180);
+            pane[0].setPrefWidth(180);
+            window[0] = new Stage();
+            window[0].setScene(new javafx.scene.Scene(row, 400, 120));
+            window[0].show();
+        });
+        WaitForAsyncUtils.waitForFxEvents();
+
+        java.util.function.Function<Region, List<Object>> geometry = control -> {
+            List<Object> parts = new ArrayList<>();
+            robot.interact(() -> {
+                Node title = control.lookup(".title");
+                Node text = title.lookup(".text");
+                Node frame = control.lookup(".frame");
+                Node content = control instanceof javafx.scene.control.TitledPane tp ? tp.getContent() : ((pl.marcinchwedczuk.fx98.controls.GroupBox) control).getContent();
+                Bounds t = control.sceneToLocal(text.localToScene(text.getLayoutBounds()));
+                Bounds f = control.sceneToLocal(frame.localToScene(frame.getLayoutBounds()));
+                Bounds c = control.sceneToLocal(content.localToScene(content.getLayoutBounds()));
+                parts.addAll(List.of("text", t.getMinX(), t.getMinY(), "frame", f.getMinX(), f.getMinY(), f.getWidth(), f.getHeight(),
+                        "content", c.getMinX(), c.getMinY(), "size", control.getWidth(), control.getHeight()));
+            });
+            return parts;
+        };
+        assertThat(geometry.apply(pane[0])).as("group box TitledPane").isEqualTo(geometry.apply(box[0]));
+        assertThat(geometry.apply(pane[0])).as("text and frame").startsWith("text", 8.0, 0.0, "frame", 0.0, 7.0);
+        assertThat(hasPseudoClass(pane[0], "group-box")).isTrue();
+        assertThat(pane[0].isFocusTraversable()).as("focus traversable").isFalse();
+
+        // Collapsible again: the title bar; and back: the group box, the text
+        // not moved by the arrow (gone, but its room kept by TitledPaneSkin).
+        robot.interact(() -> pane[0].setCollapsible(true));
+        WaitForAsyncUtils.waitForFxEvents();
+        assertThat(hasPseudoClass(pane[0], "group-box")).isFalse();
+        assertThat(pane[0].lookup(".frame").isVisible()).isFalse();
+        robot.interact(() -> pane[0].setCollapsible(false));
+        WaitForAsyncUtils.waitForFxEvents();
+        assertThat(geometry.apply(pane[0])).as("group box again").isEqualTo(geometry.apply(box[0]));
+
+        robot.interact(window[0]::close);
+        robot.clickOn("Switch to Modena");
+    }
+
+    @Test
+    public void fx98_theme_lays_out_button_bars_like_windows() {
+        robot.clickOn("Switch to fx98");
+
+        // Windows' order on every OS (a bar with the platform's default
+        // order), 75px buttons 6px apart, right-aligned.
+        select(tree(), sampleItem(ComponentGroup.DIALOGS, "ButtonBar"));
+        for (String tile : List.of("Windows order", "Uniform sizes off")) {
+            Region bar = (Region) tileContent(tile);
+            List<String> buttons = new ArrayList<>();
+            robot.interact(() -> {
+                List<Node> sorted = new ArrayList<>(bar.lookupAll(".button"));
+                sorted.sort(java.util.Comparator.comparingDouble(b -> b.localToScene(b.getLayoutBounds()).getMinX()));
+                for (Node b : sorted) {
+                    Bounds bb = bar.sceneToLocal(b.localToScene(b.getLayoutBounds()));
+                    buttons.add(((Button) b).getText() + " " + (int) bb.getMinX() + " " + (int) bb.getWidth());
+                }
+            });
+            assertThat(buttons).as(tile).containsExactly("OK 62 75", "Cancel 143 75", "Apply 224 75", "Help 305 75");
+        }
+        // An order the application chose is kept.
+        Region linux = (Region) tileContent("Linux order");
+        robot.interact(() -> assertThat(((javafx.scene.control.ButtonBar) linux).getButtonOrder())
+                .isEqualTo(javafx.scene.control.ButtonBar.BUTTON_ORDER_LINUX));
+        assertThat(linux.lookupAll(".button").stream()
+                .sorted(java.util.Comparator.comparingDouble(b -> b.localToScene(b.getLayoutBounds()).getMinX()))
+                .map(b -> ((Button) b).getText()).toList()).as("Linux order").containsExactly("Help", "Apply", "Cancel", "OK");
+
+        // A message box (Alert) centres its buttons.
+        select(tree(), sampleItem(ComponentGroup.DIALOGS, "Alert"));
+        Region alertBar = (Region) tileContent("Confirmation").lookup(".button-bar");
+        robot.interact(() -> {
+            List<Node> buttons = new ArrayList<>(alertBar.lookupAll(".button"));
+            buttons.sort(java.util.Comparator.comparingDouble(b -> b.localToScene(b.getLayoutBounds()).getMinX()));
+            Bounds bar = alertBar.localToScene(alertBar.getLayoutBounds());
+            Bounds first = buttons.getFirst().localToScene(buttons.getFirst().getLayoutBounds());
+            Bounds last = buttons.getLast().localToScene(buttons.getLast().getLayoutBounds());
+            assertThat(buttons.stream().map(b -> ((Button) b).getText()).toList()).containsExactly("OK", "Cancel");
+            assertThat(Math.abs((first.getMinX() - bar.getMinX()) - (bar.getMaxX() - last.getMaxX())))
+                    .as("left and right margins").isLessThanOrEqualTo(1);
+        });
+
+        robot.clickOn("Switch to Modena");
+    }
+
+    @Test
     public void slider_thumb_gets_forced_states() {
         select(tree(), sampleItem(ComponentGroup.VALUE_AND_PROGRESS, "Slider"));
 

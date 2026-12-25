@@ -1,7 +1,10 @@
 // Titled panes and accordions (Windows had none): a raised title bar with an
-// arrow, and an etched frame around the content, like a group box.
+// arrow, and an etched frame around the content, like a group box. A pane
+// that can't collapse is a group box (Fx98TitledPaneSkin, :group-box): the
+// frame's top line through the title, as the controls module's GroupBox.
 
 .titled-pane {
+    -fx-skin: "pl.marcinchwedczuk.fx98.theme.skins.Fx98TitledPaneSkin";
     -fx-text-fill: c(button-text);
 
     > .title {
@@ -38,6 +41,31 @@
         > .title > .arrow-button > .arrow {
             -fx-background-color: c(gray-text);
         }
+    }
+}
+
+.titled-pane:group-box {
+    -fx-focus-traversable: false;
+
+    > .frame {
+        @include bevel-etched;
+    }
+
+    > .title {
+        -fx-background-color: c(button-face);
+        -fx-background-insets: 0;
+        // No focus rectangle: its insets would move the text.
+        -fx-border-color: null;
+        -fx-border-width: 0;
+        -fx-border-insets: 0;
+        -fx-padding: 0 2px;
+    }
+
+    > .content {
+        -fx-background-color: null;
+        -fx-background-insets: 0;
+        -fx-padding: 4px 9px 9px 9px;
+        -fx-alignment: top-left;
     }
 }
 

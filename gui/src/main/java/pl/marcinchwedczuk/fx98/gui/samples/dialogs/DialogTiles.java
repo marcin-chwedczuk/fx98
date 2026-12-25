@@ -9,6 +9,8 @@ import javafx.scene.control.ButtonType;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.DialogPane;
 import javafx.scene.control.skin.ButtonBarSkin;
+import pl.marcinchwedczuk.fx98.gui.Theme;
+import pl.marcinchwedczuk.fx98.theme.skins.Fx98ButtonBarSkin;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import pl.marcinchwedczuk.fx98.gui.samples.ForcedState;
@@ -91,7 +93,7 @@ final class DialogTiles {
             throw new IllegalStateException("Too late: the bar is already in a scene");
         }
         if (bar.getSkin() == null) {
-            bar.setSkin(new ButtonBarSkin(bar));
+            bar.setSkin(Theme.current() == Theme.FX98 ? new Fx98ButtonBarSkin(bar) : new ButtonBarSkin(bar));
         }
         return bar;
     }

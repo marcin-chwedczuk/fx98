@@ -24,7 +24,8 @@ public class TitledPaneSample implements ComponentSample {
     public Node createPreview() {
         SamplePage page = new SamplePage(name(), TitledPane.class)
                 .note("Windows 2000 has no collapsible panes; its closest relative is the group box "
-                        + "(a titled frame), which a non-collapsible TitledPane can imitate.");
+                        + "(a titled frame). fx98 draws a non-collapsible TitledPane as one, like the "
+                        + "controls module's GroupBox.");
 
         page.states()
                 .tile("Expanded", pane(true))

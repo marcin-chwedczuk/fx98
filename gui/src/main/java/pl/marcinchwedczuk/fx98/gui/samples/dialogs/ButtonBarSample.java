@@ -20,7 +20,10 @@ public class ButtonBarSample implements ComponentSample {
     public Node createPreview() {
         SamplePage page = new SamplePage(name(), ButtonBar.class)
                 .note("ButtonBar orders buttons by their ButtonData for the platform; "
-                        + "the Windows order is OK, Cancel, Apply with Help on the right.");
+                        + "the Windows order is OK, Cancel, Apply with Help on the right. fx98 uses "
+                        + "the Windows order (and 75px buttons, 6px apart) on every OS when the bar "
+                        + "keeps the platform's default order, so the tile for this OS's order shows "
+                        + "Windows'; an Alert's buttons are centred, as in a message box.");
 
         page.states()
                 .tile("Windows order", bar(ButtonBar.BUTTON_ORDER_WINDOWS))

@@ -4,12 +4,6 @@
 
 Things the Windows 98/Me look needs that CSS alone can't do.
 
-- **Group box.** A non-collapsible TitledPane drawn as a Windows group box:
-  an etched frame whose top line runs through the caption, broken around it.
-  (The controls module now has a GroupBox control; a skin would still let
-  plain TitledPanes look like one.)
-- **Dialog buttons (ButtonBar).** Buttons centred, in Windows order
-  (OK, Cancel, Apply), at least 75px wide, on every OS.
 - **Menu shortcuts on macOS.** JavaFX shows accelerators the Mac way
   (^Z, ⌥↩); Windows writes Ctrl+Z, Alt+Enter, Del.
 - **Size setters before CSS.** Region keeps setMinHeight/setPrefHeight

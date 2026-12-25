@@ -61,7 +61,16 @@
     }
 }
 
-// Buttons in button bars keep the Windows 75px minimum.
+// Button bars: Fx98ButtonBarSkin lays them out in Windows' order, 75px
+// buttons 6px apart, right-aligned (centred in an Alert, as in a message box).
+.button-bar {
+    -fx-skin: "pl.marcinchwedczuk.fx98.theme.skins.Fx98ButtonBarSkin";
+
+    > .container {
+        -fx-spacing: 6px;
+    }
+}
+
 .button-bar > .container > .button {
     -fx-min-width: 75px;
 }
