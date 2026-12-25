@@ -220,8 +220,21 @@ public class WindowFrame extends Region {
      * shows, so the frame wraps the pane while the dialog is showing and lets
      * it go when it hides. The close button and Alt+F4 close the dialog as
      * its native close button does (with the cancel button's result).
+     *
+     * <p>The stage is {@link StageStyle#TRANSPARENT}, so the system draws no
+     * shadow around it (Windows 98 had none); see
+     * {@link #decorate(Dialog, StageStyle)} to keep the shadow.
      */
     public static WindowFrame decorate(Dialog<?> dialog) {
+        return decorate(dialog, StageStyle.TRANSPARENT);
+    }
+
+    /**
+     * Like {@link #decorate(Dialog)}, with the stage style:
+     * {@link StageStyle#TRANSPARENT} (the default, no shadow) or
+     * {@link StageStyle#UNDECORATED}.
+     */
+    public static WindowFrame decorate(Dialog<?> dialog, StageStyle style) {
         Scene scene = dialog.getDialogPane().getScene();
         if (scene == null || !(scene.getWindow() instanceof Stage stage)) {
             throw new IllegalStateException("The dialog has no stage of its own");
@@ -234,7 +247,7 @@ public class WindowFrame extends Region {
         frame.setMaximizable(false);
         frame.setSizable(stage.isResizable());
         Parent pane = scene.getRoot();
-        attach(stage, frame, StageStyle.UNDECORATED);
+        attach(stage, frame, style);
         scene.setRoot(pane);
 
         stage.addEventHandler(WindowEvent.WINDOW_SHOWING, e -> {

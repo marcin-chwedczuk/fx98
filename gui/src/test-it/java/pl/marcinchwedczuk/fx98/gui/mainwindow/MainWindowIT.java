@@ -2007,7 +2007,7 @@ public class MainWindowIT {
             frame[0] = pl.marcinchwedczuk.fx98.controls.WindowFrame.decorate(alert[0]);
         });
         Stage stage = (Stage) alert[0].getDialogPane().getScene().getWindow();
-        assertThat(stage.getStyle()).isEqualTo(javafx.stage.StageStyle.UNDECORATED);
+        assertThat(stage.getStyle()).as("no shadow").isEqualTo(javafx.stage.StageStyle.TRANSPARENT);
 
         for (int round = 0; round < 2; round++) {
             robot.interact(alert[0]::show);
