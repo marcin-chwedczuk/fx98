@@ -868,6 +868,14 @@ public class MainWindowIT {
                 .filter(w -> w instanceof Stage s && "My Documents".equals(s.getTitle()))
                 .map(Stage.class::cast).findFirst().orElseThrow();
         TreeView<?> folders = (TreeView<?>) stage.getScene().getRoot().lookup(".tree-view");
+        // Some window managers (Xfce) place and focus a new window a moment
+        // after it shows; a click before that can miss.
+        try {
+            WaitForAsyncUtils.waitFor(5, TimeUnit.SECONDS, stage::isFocused);
+        } catch (java.util.concurrent.TimeoutException e) {
+            throw new AssertionError("The Explorer window never got the focus", e);
+        }
+        WaitForAsyncUtils.waitForFxEvents();
 
         // Collapsing and expanding makes rows in new states; clicking the list
         // then takes the focus from the tree. JavaFX shares the computed
@@ -876,8 +884,11 @@ public class MainWindowIT {
         // a 10px indent.
         for (int i = 0; i < 4; i++) {
             TreeCell<?> docs = treeRows(folders).stream().filter(c -> "My Documents".equals(c.getItem())).findFirst().orElseThrow();
+            TreeItem<?> item = docs.getTreeItem();
+            boolean expanded = item.isExpanded();
             robot.clickOn(docs.lookup(".tree-disclosure-node"));
             WaitForAsyncUtils.waitForFxEvents();
+            assertThat(item.isExpanded()).as("click " + (i + 1) + " toggles My Documents").isNotEqualTo(expanded);
         }
         robot.clickOn(stage.getScene().getRoot().lookup(".list-view"));
         WaitForAsyncUtils.waitForFxEvents();
