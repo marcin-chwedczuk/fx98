@@ -5,7 +5,6 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.Alert.AlertType;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
-import javafx.scene.control.TextArea;
 import javafx.scene.layout.FlowPane;
 import pl.marcinchwedczuk.fx98.gui.samples.ComponentSample;
 import pl.marcinchwedczuk.fx98.gui.samples.SamplePage;
@@ -45,8 +44,8 @@ public class AlertSample implements ComponentSample {
                         "Windows cannot access the specified device, path, or file. You may not have the "
                                 + "appropriate permissions to access the item.")))
                 .tile("Yes / No / Cancel", inline(yesNoCancel()))
-                .tile("Expandable details (collapsed)", inline(expandable(false)))
-                .tile("Expandable details (expanded)", inline(expandable(true)));
+                .tile("Illegal operation (details hidden)", inline(expandable(false)))
+                .tile("Illegal operation (details shown)", inline(expandable(true)));
 
         page.interactive()
                 .tile("Open a real alert", launchers());
@@ -75,13 +74,29 @@ public class AlertSample implements ComponentSample {
         return alert;
     }
 
+    /** Windows 9x's "illegal operation" box: an Alert with a {@link FaultDialogPane}. */
     private static Alert expandable(boolean expanded) {
-        Alert alert = alert(AlertType.ERROR, null, "Explorer has caused an error and will be closed.");
-        TextArea details = new TextArea("EXPLORER caused an invalid page fault in\nmodule SHELL32.DLL at 0167:7fcd4a2b.");
-        details.setEditable(false);
-        details.setPrefRowCount(3);
-        alert.getDialogPane().setExpandableContent(details);
-        alert.getDialogPane().setExpanded(expanded);
+        Alert alert = new Alert(AlertType.ERROR);
+        alert.setTitle("Explorer");
+        FaultDialogPane pane = new FaultDialogPane(
+                "This program has performed an illegal operation and will be shut down.\n\n"
+                        + "If the problem persists, contact the program vendor.",
+                """
+                EXPLORER caused an invalid page fault in
+                module SHELL32.DLL at 0167:7fcd4a2b.
+                Registers:
+                EAX=00000001 CS=0167 EIP=7fcd4a2b EFLGS=00010246
+                EBX=00c5f8a0 SS=016f ESP=00c5f6f4 EBP=00c5f71c
+                ECX=00000000 DS=016f ESI=00a1b2c0 FS=3a2f
+                EDX=bff76855 ES=016f EDI=00000000 GS=0000
+                Bytes at CS:EIP:
+                8b 41 04 85 c0 74 0a 50 e8 6c 02 00 00 83 c4 04
+                Stack dump:
+                7fcd3e11 00a1b2c0 00000000 00c5f8a0 bff7363b 00000111
+                00c5f7a4 7fcd2f5a 00000000 0000040b 00000000 00a1b2c0
+                """);
+        pane.setExpanded(expanded);
+        alert.setDialogPane(pane);
         return alert;
     }
 
@@ -94,7 +109,7 @@ public class AlertSample implements ComponentSample {
                     .showAndWait());
             buttons.getChildren().add(open);
         }
-        Button details = new Button("Error with details...");
+        Button details = new Button("Illegal operation...");
         details.setOnAction(e -> DialogTiles.framed(expandable(false)).showAndWait());
         buttons.getChildren().add(details);
         buttons.setPrefWrapLength(360);

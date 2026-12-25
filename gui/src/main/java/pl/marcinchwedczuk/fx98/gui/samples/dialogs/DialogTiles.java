@@ -74,8 +74,14 @@ final class DialogTiles {
      * (without the keyboard focus cue, as Windows 2000 shows it).
      */
     static DialogPane defused(DialogPane pane) {
+        // The button types' buttons, and buttons in the content (FaultDialogPane's).
+        java.util.Set<Node> buttons = new java.util.LinkedHashSet<>();
         for (ButtonType type : pane.getButtonTypes()) {
             Node node = pane.lookupButton(type);
+            if (node != null) buttons.add(node);
+        }
+        buttons.addAll(pane.lookupAll(".button"));
+        for (Node node : buttons) {
             if (node instanceof Button button) {
                 if (button.isDefaultButton()) {
                     button.setDefaultButton(false);

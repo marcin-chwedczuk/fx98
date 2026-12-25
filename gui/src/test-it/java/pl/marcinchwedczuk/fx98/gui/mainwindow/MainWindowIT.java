@@ -2044,6 +2044,41 @@ public class MainWindowIT {
     }
 
     @Test
+    public void illegal_operation_alert_is_laid_out_like_windows_9x() {
+        robot.clickOn("Switch to fx98");
+        select(tree(), sampleItem(ComponentGroup.DIALOGS, "Alert"));
+        for (boolean shown : new boolean[] { false, true }) {
+            Region pane = (Region) tileContent(shown ? "Illegal operation (details shown)" : "Illegal operation (details hidden)");
+            robot.interact(() -> {
+                java.util.Map<String, Bounds> buttons = new java.util.HashMap<>();
+                for (Node b : pane.lookupAll(".button")) {
+                    buttons.put(((Button) b).getText(), pane.sceneToLocal(b.localToScene(b.getLayoutBounds())));
+                }
+                Bounds close = buttons.get("Close");
+                Bounds details = buttons.get("_Details >>");
+                // Stacked on the right, 75x23, Details >> 31px under Close.
+                assertThat(List.of(close.getWidth(), close.getHeight(), details.getWidth(), details.getMinX()))
+                        .containsExactly(75.0, 23.0, 75.0, close.getMinX());
+                assertThat(pane.getWidth() - close.getMaxX()).as("right margin").isEqualTo(11.0);
+                assertThat(close.getMinY()).as("top margin").isEqualTo(11.0);
+                assertThat(details.getMinY() - close.getMaxY()).isEqualTo(31.0);
+                Node detailsButton = pane.lookupAll(".button").stream().filter(b -> ((Button) b).getText().startsWith("_Details")).findFirst().orElseThrow();
+                assertThat(detailsButton.isDisabled()).as("Details >> disabled once shown").isEqualTo(shown);
+                Node box = pane.lookup(".text-area");
+                assertThat(box.getParent().isVisible()).as("details shown").isEqualTo(shown);
+                if (shown) {
+                    Bounds b = pane.sceneToLocal(box.localToScene(box.getLayoutBounds()));
+                    assertThat(List.of(b.getMinX(), b.getMinY() - details.getMaxY(), pane.getWidth() - b.getMaxX()))
+                            .containsExactly(11.0, 14.0, 11.0);
+                    assertThat(((Region) box).lookup(".text") instanceof javafx.scene.text.Text t ? t.getFont().getFamily() : "")
+                            .isEqualTo("Courier New");
+                }
+            });
+        }
+        robot.clickOn("Switch to Modena");
+    }
+
+    @Test
     public void slider_thumb_gets_forced_states() {
         select(tree(), sampleItem(ComponentGroup.VALUE_AND_PROGRESS, "Slider"));
 
