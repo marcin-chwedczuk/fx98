@@ -1788,6 +1788,10 @@ public class MainWindowIT {
                 .filter(node -> "Apply".equals(((Button) node).getText())).findFirst().orElseThrow();
         scrollIntoView(apply);
         robot.clickOn(apply);
+        // Off macOS (and on Windows) Enter presses the focused button, so
+        // with Apply focused it would press Apply: no button has the focus.
+        robot.interact(() -> apply.getScene().getRoot().requestFocus());
+        assertThat(apply.getScene().getFocusOwner()).as("focus owner").isNotInstanceOf(Button.class);
         robot.type(KeyCode.ENTER);
         WaitForAsyncUtils.waitForFxEvents();
 

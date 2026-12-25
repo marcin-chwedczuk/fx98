@@ -1,5 +1,6 @@
 package pl.marcinchwedczuk.fx98.controls;
 
+import javafx.event.EventHandler;
 import javafx.scene.Cursor;
 import javafx.scene.Node;
 import javafx.scene.input.MouseButton;
@@ -48,7 +49,9 @@ public class SizeGrip extends Region {
                 startH = window.getHeight();
             }
         });
-        addEventHandler(MouseEvent.MOUSE_DRAGGED, e -> {
+        // The release can come further than the last drag event (X11), so
+        // it resizes too.
+        EventHandler<MouseEvent> resize = e -> {
             e.consume();
             if (frame != null) {
                 frame.drag(e.getScreenX(), e.getScreenY());
@@ -56,9 +59,11 @@ public class SizeGrip extends Region {
                 window.setWidth(Math.max(100, startW + e.getScreenX() - pressX));
                 window.setHeight(Math.max(60, startH + e.getScreenY() - pressY));
             }
-        });
+        };
+        addEventHandler(MouseEvent.MOUSE_DRAGGED, resize);
         addEventHandler(MouseEvent.MOUSE_RELEASED, e -> {
-            e.consume();
+            if (e.getButton() != MouseButton.PRIMARY) return;
+            resize.handle(e);
             if (frame != null) frame.endGesture();
             frame = null;
             window = null;

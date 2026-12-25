@@ -176,6 +176,8 @@ public class WindowFrame extends Region {
         });
         addEventFilter(MouseEvent.MOUSE_RELEASED, e -> {
             if (gesture != Gesture.NONE && e.getButton() == MouseButton.PRIMARY) {
+                // The release can come further than the last drag event (X11).
+                drag(e.getScreenX(), e.getScreenY());
                 gesture = Gesture.NONE;
                 setCursor(null);
             }
