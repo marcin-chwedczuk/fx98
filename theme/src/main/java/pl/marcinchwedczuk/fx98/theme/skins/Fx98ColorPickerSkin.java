@@ -2,12 +2,15 @@ package pl.marcinchwedczuk.fx98.theme.skins;
 
 import javafx.scene.Node;
 import javafx.scene.control.ColorPicker;
+import javafx.scene.control.ContentDisplay;
+import javafx.scene.control.Labeled;
 import javafx.scene.control.skin.ColorPickerSkin;
 import javafx.scene.shape.Rectangle;
 import javafx.stage.PopupWindow;
 
 /**
- * ColorPickerSkin with an Office 97 style palette: the swatches 16px apart,
+ * ColorPickerSkin showing only the swatch (no colour name), with an Office
+ * 97 style palette: the swatches 16px apart,
  * the one under the mouse (or with the keyboard focus) framed, and the
  * palette opened under the button's left edge, without "Custom Color...".
  *
@@ -37,6 +40,13 @@ public class Fx98ColorPickerSkin extends ColorPickerSkin {
 
     public Fx98ColorPickerSkin(ColorPicker control) {
         super(control);
+        // Only the swatch, never the colour's name. The stylesheet's
+        // -fx-color-label-visible: false reached this skin only in a later
+        // CSS pass, so the name showed until the first pick, and then the
+        // button shrank under the mouse (the next click could miss it).
+        if (getDisplayNode() instanceof Labeled label) {
+            label.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
+        }
     }
 
     @Override

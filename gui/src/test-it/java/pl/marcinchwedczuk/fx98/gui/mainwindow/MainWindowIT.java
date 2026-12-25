@@ -2136,6 +2136,10 @@ public class MainWindowIT {
         javafx.scene.control.ColorPicker picker = (javafx.scene.control.ColorPicker)
                 tileContent("Pick a colour").lookup(".color-picker");
         scrollIntoView(picker);
+        // Only the swatch: no colour name, before and after a pick.
+        double buttonWidth = picker.getWidth();
+        assertThat(picker.lookup(".color-picker-label > .text") == null
+                || !picker.lookup(".color-picker-label > .text").isVisible()).as("no colour name").isTrue();
         robot.clickOn(picker);
         WaitForAsyncUtils.waitForFxEvents();
         javafx.stage.Window popup = robot.listTargetWindows().stream()
@@ -2167,6 +2171,7 @@ public class MainWindowIT {
         WaitForAsyncUtils.waitForFxEvents();
         assertThat(picker.getValue()).isEqualTo(expected);
         assertThat(popup.isShowing()).isFalse();
+        assertThat(picker.getWidth()).as("the button keeps its width").isEqualTo(buttonWidth);
 
         // Inline, hovering a swatch doesn't stretch the tile.
         Node inline = tileContent("Palette (hover a colour)");
