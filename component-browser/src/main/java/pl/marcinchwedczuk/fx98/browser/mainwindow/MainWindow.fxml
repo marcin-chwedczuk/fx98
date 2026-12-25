@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.SplitPane?>
+<?import javafx.scene.control.TreeView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
+<?import pl.marcinchwedczuk.fx98.controls.StatusBar?>
+<?import pl.marcinchwedczuk.fx98.controls.StatusBarPane?>
+<BorderPane prefWidth="900" prefHeight="600"
+            styleClass="mainWindow" stylesheets="@MainWindow.css"
+            xmlns="http://javafx.com/javafx/" xmlns:fx="http://javafx.com/fxml/"
+            fx:controller="pl.marcinchwedczuk.fx98.browser.mainwindow.MainWindow">
+    <top>
+        <!-- A plain Button: the theme switch must work while the theme is unfinished. -->
+        <HBox styleClass="themeBar">
+            <children>
+                <Label fx:id="themeLabel" />
+                <Button fx:id="themeSwitch" onAction="#switchTheme" />
+                <Button fx:id="demoButton" onAction="#openDemo" text="Demo desktop..." mnemonicParsing="false" />
+            </children>
+        </HBox>
+    </top>
+    <center>
+        <SplitPane dividerPositions="0.25">
+            <items>
+                <TreeView fx:id="componentTree" showRoot="false" minWidth="180" />
+                <StackPane fx:id="previewPane" styleClass="previewPane">
+                    <children>
+                        <Label fx:id="previewPlaceholder" styleClass="previewPlaceholder" wrapText="true"
+                               text="Select a component in the tree to preview it." />
+                    </children>
+                </StackPane>
+            </items>
+        </SplitPane>
+    </center>
+    <bottom>
+        <StatusBar fx:id="statusBar">
+            <panes>
+                <StatusBarPane fx:id="selectionPane" grow="true" />
+                <StatusBarPane fx:id="countPane" prefWidth="110" />
+            </panes>
+        </StatusBar>
+    </bottom>
+</BorderPane>
