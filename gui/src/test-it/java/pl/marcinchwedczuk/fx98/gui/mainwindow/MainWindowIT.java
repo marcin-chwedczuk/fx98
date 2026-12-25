@@ -1971,13 +1971,17 @@ public class MainWindowIT {
             });
             assertThat(buttons).as(tile).containsExactly("OK 62 75", "Cancel 143 75", "Apply 224 75", "Help 305 75");
         }
-        // An order the application chose is kept.
-        Region linux = (Region) tileContent("Linux order");
-        robot.interact(() -> assertThat(((javafx.scene.control.ButtonBar) linux).getButtonOrder())
-                .isEqualTo(javafx.scene.control.ButtonBar.BUTTON_ORDER_LINUX));
-        assertThat(linux.lookupAll(".button").stream()
+        // An order the application chose is kept: another OS's order (this
+        // OS's own is its default, which fx98 replaces with Windows').
+        boolean onLinux = System.getProperty("os.name").toLowerCase().contains("linux");
+        String chosenTile = onLinux ? "macOS order" : "Linux order";
+        String chosenOrder = onLinux ? javafx.scene.control.ButtonBar.BUTTON_ORDER_MAC_OS : javafx.scene.control.ButtonBar.BUTTON_ORDER_LINUX;
+        Region chosen = (Region) tileContent(chosenTile);
+        robot.interact(() -> assertThat(((javafx.scene.control.ButtonBar) chosen).getButtonOrder()).isEqualTo(chosenOrder));
+        assertThat(chosen.lookupAll(".button").stream()
                 .sorted(java.util.Comparator.comparingDouble(b -> b.localToScene(b.getLayoutBounds()).getMinX()))
-                .map(b -> ((Button) b).getText()).toList()).as("Linux order").containsExactly("Help", "Apply", "Cancel", "OK");
+                .map(b -> ((Button) b).getText()).toList()).as(chosenTile)
+                .containsExactlyElementsOf(onLinux ? List.of("Help", "Cancel", "OK", "Apply") : List.of("Help", "Apply", "Cancel", "OK"));
 
         // A message box (Alert) centres its buttons.
         select(tree(), sampleItem(ComponentGroup.DIALOGS, "Alert"));
@@ -2074,8 +2078,17 @@ public class MainWindowIT {
                     Bounds b = pane.sceneToLocal(box.localToScene(box.getLayoutBounds()));
                     assertThat(List.of(b.getMinX(), b.getMinY() - details.getMaxY(), pane.getWidth() - b.getMaxX()))
                             .containsExactly(11.0, 14.0, 11.0);
-                    assertThat(((Region) box).lookup(".text") instanceof javafx.scene.text.Text t ? t.getFont().getFamily() : "")
-                            .isEqualTo("Courier New");
+                    // Courier New where installed; a fixed-pitch font anyway.
+                    javafx.scene.text.Font font = ((javafx.scene.control.TextArea) box).getFont();
+                    java.util.function.Function<String, Double> width = str -> {
+                        javafx.scene.text.Text t = new javafx.scene.text.Text(str);
+                        t.setFont(font);
+                        return t.getLayoutBounds().getWidth();
+                    };
+                    assertThat(width.apply("iiiiiiiiii")).as("fixed pitch").isEqualTo(width.apply("WWWWWWWWWW"));
+                    if (javafx.scene.text.Font.getFamilies().contains("Courier New")) {
+                        assertThat(font.getFamily()).isEqualTo("Courier New");
+                    }
                 }
             });
         }

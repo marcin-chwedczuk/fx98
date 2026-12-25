@@ -66,7 +66,7 @@ final class FaultDialogPane extends DialogPane {
         TextArea box = new TextArea(details);
         box.setEditable(false);
         box.setFocusTraversable(false);
-        box.setFont(Font.font("Courier New", 12));
+        box.setFont(fixedPitchFont());
         box.setPrefRowCount(9);
         box.setPrefColumnCount(10);
         // DialogPane gives the expandable content the full width and no
@@ -74,6 +74,12 @@ final class FaultDialogPane extends DialogPane {
         StackPane holder = new StackPane(box);
         holder.setPadding(new Insets(DETAILS_GAP - MARGIN, MARGIN, MARGIN, MARGIN));
         setExpandableContent(holder);
+    }
+
+    /** Courier New, as on Windows; JavaFX's monospaced font where it's missing (most Linux systems). */
+    private static Font fixedPitchFont() {
+        String family = Font.getFamilies().contains("Courier New") ? "Courier New" : "Monospaced";
+        return Font.font(family, 12);
     }
 
     /** No button bar: Close and Details &gt;&gt; are in the content. */
