@@ -83,4 +83,8 @@ it was unclear or our reading of it disagreed.
   also ends it on a mouse click and lets the mouse drag the outline.
 - A maximized top-level window doesn't follow a screen change (resolution,
   moving between monitors) until it is restored and maximized again.
+- A close request from the system (for example the task bar's Close) goes to
+  the stage and skips the frame's `onCloseRequest`, so the frame can't veto it
+  (and a DialogWindow's cancel button isn't pressed). When fixing it, make sure
+  no handler runs twice for the frame's own close button.
 - Placeholder message box icons; swap in the icon library's when it comes.

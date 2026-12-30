@@ -1,5 +1,6 @@
 package pl.marcinchwedczuk.fx98.controls;
 
+import javafx.event.Event;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
@@ -81,14 +82,9 @@ final class StageHost implements FrameHost {
 
     @Override
     public void close(WindowFrame frame) {
-        // The stage's own close request handler may still veto it.
-        var handler = stage.getOnCloseRequest();
-        if (handler != null) {
-            WindowEvent request = new WindowEvent(stage, WindowEvent.WINDOW_CLOSE_REQUEST);
-            handler.handle(request);
-            if (request.isConsumed()) return;
-        }
-        stage.hide();
+        // As a native close button does: every close request handler and filter
+        // of the stage runs, then JavaFX hides it, unless one consumed the event.
+        Event.fireEvent(stage, new WindowEvent(stage, WindowEvent.WINDOW_CLOSE_REQUEST));
     }
 
     @Override

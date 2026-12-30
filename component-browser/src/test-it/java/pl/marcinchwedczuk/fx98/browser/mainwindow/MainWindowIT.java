@@ -37,6 +37,7 @@ import javafx.scene.control.TreeItem;
 import javafx.scene.control.TreeView;
 import javafx.scene.control.skin.TableColumnHeader;
 import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.shape.Path;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
@@ -69,6 +70,8 @@ import javafx.stage.Screen;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 import javafx.stage.Modality;
+import javafx.stage.WindowEvent;
+import javafx.event.Event;
 import pl.marcinchwedczuk.fx98.controls.CaptionButton;
 import pl.marcinchwedczuk.fx98.controls.MdiDesktop;
 import pl.marcinchwedczuk.fx98.controls.MdiWindow;
@@ -967,6 +970,54 @@ public class MainWindowIT {
         robot.clickOn(frame.getCaptionButton(CaptionButton.Kind.CLOSE));
         WaitForAsyncUtils.waitForFxEvents();
         assertThat(stage.isShowing()).isFalse();
+
+        robot.clickOn("Switch to Modena");
+    }
+
+    @Test
+    public void closing_a_decorated_window_runs_all_close_request_handlers() {
+        robot.clickOn("Switch to fx98");
+        List<String> calls = new CopyOnWriteArrayList<>();
+        boolean[] veto = { true };
+        Stage[] stage = new Stage[1];
+        WindowFrame[] frame = new WindowFrame[1];
+        robot.interact(() -> {
+            stage[0] = new Stage();
+            stage[0].setTitle("Unsaved");
+            frame[0] = WindowFrame.decorate(stage[0], new Label("Some unsaved text in a window"));
+            frame[0].setOnCloseRequest(e -> calls.add("frame"));
+            stage[0].addEventFilter(WindowEvent.WINDOW_CLOSE_REQUEST, e -> calls.add("filter"));
+            stage[0].addEventHandler(WindowEvent.WINDOW_CLOSE_REQUEST, e -> {
+                calls.add("handler");
+                if (veto[0]) e.consume();
+            });
+            stage[0].setOnCloseRequest(e -> calls.add("property"));
+            stage[0].addEventHandler(WindowEvent.WINDOW_HIDDEN, e -> calls.add("hidden"));
+            stage[0].show();
+        });
+        WaitForAsyncUtils.waitForFxEvents();
+
+        robot.clickOn(frame[0].getCaptionButton(CaptionButton.Kind.CLOSE));
+        WaitForAsyncUtils.waitForFxEvents();
+        assertThat(stage[0].isShowing()).as("an added handler keeps the window open").isTrue();
+        assertThat(calls).startsWith("frame", "filter")
+                .containsExactlyInAnyOrder("frame", "filter", "handler", "property");
+
+        // Delivered directly: a window manager may keep Alt+F4 for itself.
+        calls.clear();
+        robot.interact(() -> Event.fireEvent(frame[0], new KeyEvent(KeyEvent.KEY_PRESSED, "", "",
+                KeyCode.F4, false, false, true, false)));
+        WaitForAsyncUtils.waitForFxEvents();
+        assertThat(stage[0].isShowing()).as("also with Alt+F4").isTrue();
+        assertThat(calls).containsExactlyInAnyOrder("frame", "filter", "handler", "property");
+
+        calls.clear();
+        veto[0] = false;
+        robot.clickOn(frame[0].getCaptionButton(CaptionButton.Kind.CLOSE));
+        WaitForAsyncUtils.waitForFxEvents();
+        assertThat(stage[0].isShowing()).isFalse();
+        assertThat(calls).endsWith("hidden")
+                .containsExactlyInAnyOrder("frame", "filter", "handler", "property", "hidden");
 
         robot.clickOn("Switch to Modena");
     }
