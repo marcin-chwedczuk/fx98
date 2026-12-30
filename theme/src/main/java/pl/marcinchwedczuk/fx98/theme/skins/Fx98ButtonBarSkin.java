@@ -11,6 +11,7 @@ import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonBar.ButtonData;
+import javafx.scene.control.Control;
 import javafx.scene.control.DialogPane;
 import javafx.scene.control.SkinBase;
 import javafx.scene.layout.HBox;
@@ -61,8 +62,17 @@ public class Fx98ButtonBarSkin extends SkinBase<ButtonBar> {
     private final HBox container = new HBox() {
         @Override
         protected void layoutChildren() {
-            sizeButtons();
+            setUniformWidths();
             super.layoutChildren();
+        }
+
+        /** With the uniformly sized buttons already as wide as the widest one. */
+        @Override
+        protected double computePrefWidth(double height) {
+            double width = super.computePrefWidth(height);
+            double uniform = uniformWidth();
+            for (Region button : uniformButtons()) width += uniform - widthOf(button);
+            return width;
         }
     };
 
@@ -94,7 +104,7 @@ public class Fx98ButtonBarSkin extends SkinBase<ButtonBar> {
         control.getButtons().addListener(buttonsChanged);
         registerChangeListener(control.buttonOrderProperty(), e -> layoutButtons());
         registerChangeListener(control.buttonMinWidthProperty(), e -> {
-            sizeButtons();
+            setMinWidths();
             container.requestLayout();
         });
         // Centred in an Alert: decided by where the bar is.
@@ -197,8 +207,8 @@ public class Fx98ButtonBarSkin extends SkinBase<ButtonBar> {
             if (!(n.getProperties().get(SPACER_KEY) instanceof Boolean)) HBox.setHgrow(n, Priority.NEVER);
         }
         container.getChildren().setAll(children);
-        // Sized now, so the bar's size counts the buttons' minimum width.
-        sizeButtons();
+        // Set now, so the bar's size counts the buttons' minimum width.
+        setMinWidths();
         focusDefaultButton();
     }
 
@@ -220,20 +230,47 @@ public class Fx98ButtonBarSkin extends SkinBase<ButtonBar> {
         return CATEGORIZED_TYPES.contains(code) && !code.isEmpty() ? code : ButtonData.OTHER.getTypeCode();
     }
 
-    /** The minimum width for all, and the widest's width for the uniformly sized ones. */
-    private void sizeButtons() {
+    private void setMinWidths() {
         double min = effectiveMinWidth();
-        double widest = min;
         for (Node button : getSkinnable().getButtons()) {
             if (button instanceof Region r) {
                 r.setMinWidth(min);
                 r.setMaxWidth(Double.MAX_VALUE);
-                if (ButtonBar.isButtonUniformSize(button)) widest = Math.max(widest, r.prefWidth(-1));
             }
         }
+    }
+
+    /**
+     * Makes the uniformly sized buttons as wide as the widest one. Only while
+     * laying out: a button without its skin yet measures 0, and the width set
+     * here is what it measures from then on.
+     */
+    private void setUniformWidths() {
+        double uniform = uniformWidth();
+        for (Region button : uniformButtons()) button.setPrefWidth(uniform);
+    }
+
+    private double uniformWidth() {
+        double widest = effectiveMinWidth();
+        for (Region button : uniformButtons()) widest = Math.max(widest, widthOf(button));
+        return widest;
+    }
+
+    /** The width the container (an HBox) gives a button. */
+    private static double widthOf(Region button) {
+        return Math.max(button.minWidth(-1), button.prefWidth(-1));
+    }
+
+    /** The buttons of one size that can be measured: managed, and with a skin. */
+    private List<Region> uniformButtons() {
+        List<Region> uniform = new ArrayList<>();
         for (Node button : getSkinnable().getButtons()) {
-            if (button instanceof Region r && ButtonBar.isButtonUniformSize(button)) r.setPrefWidth(widest);
+            if (button instanceof Region r && r.isManaged() && ButtonBar.isButtonUniformSize(r)
+                    && !(r instanceof Control c && c.getSkin() == null)) {
+                uniform.add(r);
+            }
         }
+        return uniform;
     }
 
     /** As ButtonBarSkin: the default button, or else the first with default-button data. */

@@ -2099,6 +2099,79 @@ public class MainWindowIT {
     }
 
     @Test
+    public void fx98_dialog_buttons_grow_with_their_labels() {
+        robot.clickOn("Switch to fx98");
+        String longLabel = "Save all the documents";
+
+        // On the page: all as wide as the longest label, or each as its own.
+        select(tree(), sampleItem(ComponentGroup.DIALOGS, "ButtonBar"));
+        robot.interact(() -> {
+            List<Button> uniform = buttonsOf(tileContent("Long label (all as wide)"));
+            assertThat(uniform).hasSize(3).allSatisfy(MainWindowIT::assertWholeLabel);
+            assertThat(uniform).extracting(Button::getWidth).containsOnly(uniform.getFirst().getWidth());
+            assertThat(uniform.getFirst().getWidth()).isGreaterThan(75);
+
+            List<Button> own = buttonsOf(tileContent("Long label, uniform sizes off"));
+            assertThat(own).hasSize(3).allSatisfy(MainWindowIT::assertWholeLabel);
+            assertThat(own).filteredOn(b -> !b.getText().equals(longLabel)).hasSize(2)
+                    .extracting(Button::getWidth).containsOnly(75.0);
+        });
+
+        // In a real dialog, narrow enough that the buttons decide its width;
+        // also buttons added while it shows, and labels shorter than 75px.
+        javafx.scene.control.Alert[] alert = new javafx.scene.control.Alert[1];
+        robot.interact(() -> {
+            alert[0] = new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.NONE, "Quit?",
+                    new javafx.scene.control.ButtonType(longLabel, javafx.scene.control.ButtonBar.ButtonData.YES),
+                    new javafx.scene.control.ButtonType("No", javafx.scene.control.ButtonBar.ButtonData.NO),
+                    javafx.scene.control.ButtonType.CANCEL);
+            alert[0].show();
+        });
+        WaitForAsyncUtils.waitForFxEvents();
+        robot.interact(() -> {
+            List<Button> buttons = buttonsOf(alert[0].getDialogPane());
+            assertThat(buttons).hasSize(3).allSatisfy(MainWindowIT::assertWholeLabel);
+            assertThat(buttons).extracting(Button::getWidth).containsOnly(buttons.getFirst().getWidth());
+            Region bar = (Region) alert[0].getDialogPane().lookup(".button-bar");
+            assertThat(buttons).allSatisfy(b -> {
+                Bounds inBar = bar.sceneToLocal(b.localToScene(b.getLayoutBounds()));
+                assertThat(inBar.getMinX()).as("left").isGreaterThanOrEqualTo(0);
+                assertThat(inBar.getMaxX()).as("right").isLessThanOrEqualTo(bar.getWidth());
+            });
+        });
+        robot.interact(() -> {
+            alert[0].getDialogPane().getButtonTypes().setAll(
+                    javafx.scene.control.ButtonType.OK, javafx.scene.control.ButtonType.CANCEL);
+        });
+        WaitForAsyncUtils.waitForFxEvents();
+        robot.interact(() -> {
+            assertThat(buttonsOf(alert[0].getDialogPane())).hasSize(2)
+                    .extracting(Button::getWidth).as("short labels").containsOnly(75.0);
+            alert[0].getDialogPane().getButtonTypes().setAll(
+                    new javafx.scene.control.ButtonType(longLabel, javafx.scene.control.ButtonBar.ButtonData.OK_DONE));
+        });
+        WaitForAsyncUtils.waitForFxEvents();
+        robot.interact(() -> {
+            assertThat(buttonsOf(alert[0].getDialogPane())).as("added while showing").hasSize(1)
+                    .allSatisfy(MainWindowIT::assertWholeLabel);
+            alert[0].close();
+        });
+        robot.clickOn("Switch to Modena");
+    }
+
+    private static List<Button> buttonsOf(Node bar) {
+        return bar.lookupAll(".button").stream().map(Button.class::cast).toList();
+    }
+
+    /** The label is drawn whole, without an ellipsis. */
+    private static void assertWholeLabel(Labeled button) {
+        String drawn = button.getChildrenUnmodifiable().stream()
+                .filter(javafx.scene.text.Text.class::isInstance)
+                .map(n -> ((javafx.scene.text.Text) n).getText()).findFirst().orElse(null);
+        assertThat(drawn).as("the text drawn on a " + button.getWidth() + "px button").isEqualTo(button.getText());
+    }
+
+    @Test
     public void window_frame_decorates_a_javafx_dialog_each_time_it_shows() {
         robot.clickOn("Switch to fx98");
         javafx.scene.control.Alert[] alert = new javafx.scene.control.Alert[1];

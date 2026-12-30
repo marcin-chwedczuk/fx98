@@ -8,10 +8,6 @@ the sample pages.
 
 ### Cut-off content
 
-1. **Dialog buttons stay 75px wide**, so "Save all the documents" shows as
-   "Save all th...". Fx98ButtonBarSkin's constructor measures the buttons
-   before they have skins and stores the result as their pref width. Set only
-   the min and max there; set the uniform pref width in the container's layout.
 2. **Wrapped text is cut off in message boxes and framed dialogs.**
    WindowFrame.computePrefHeight ignores its width and asks the content for
    prefHeight(-1). GroupBox does the same.

@@ -32,7 +32,9 @@ public class ButtonBarSample implements ComponentSample {
         page.variants()
                 .tile("macOS order", bar(ButtonBar.BUTTON_ORDER_MAC_OS))
                 .tile("Linux order", bar(ButtonBar.BUTTON_ORDER_LINUX))
-                .tile("Uniform sizes off", nonUniform(bar(ButtonBar.BUTTON_ORDER_WINDOWS)));
+                .tile("Uniform sizes off", nonUniform(bar(ButtonBar.BUTTON_ORDER_WINDOWS)))
+                .tile("Long label (all as wide)", longLabel())
+                .tile("Long label, uniform sizes off", nonUniform(longLabel()));
 
         return page.build();
     }
@@ -45,6 +47,16 @@ public class ButtonBarSample implements ComponentSample {
                 button("Cancel", ButtonData.CANCEL_CLOSE),
                 defaultLook(button("OK", ButtonData.OK_DONE)));
         bar.setPrefWidth(380);
+        return DialogTiles.withoutFocusGrab(bar);
+    }
+
+    /** As wide as its buttons need: nothing is cut off. */
+    private static ButtonBar longLabel() {
+        ButtonBar bar = new ButtonBar(ButtonBar.BUTTON_ORDER_WINDOWS);
+        bar.getButtons().addAll(
+                defaultLook(button("Save all the documents", ButtonData.YES)),
+                button("Discard", ButtonData.NO),
+                button("Cancel", ButtonData.CANCEL_CLOSE));
         return DialogTiles.withoutFocusGrab(bar);
     }
 
