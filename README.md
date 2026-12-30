@@ -100,6 +100,19 @@ _JAVA_OPTIONS="-Djava.awt.headless=true \
 -Dprism.order=sw" ./mvnw verify -Dskip.integration.tests=false -Dskip.unit.tests=true
 ```
 
+### See what a theme change does to every sample page
+
+```
+./snapshots.sh before    # on the code before the change
+./snapshots.sh after     # after it: lists the pages that differ
+```
+
+This renders the component browser's pages (headless, with fx98) and compares
+them pixel by pixel. Images of what changed go to
+`component-browser/target/page-snapshots/diff`. To render only some pages, name
+them: `./snapshots.sh after TableView,ListView`. It doesn't cover real popups,
+the mouse and keyboard, or windows: those need integration tests.
+
 ### Build a runtime image of the component browser
 
 ```

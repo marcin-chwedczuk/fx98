@@ -3,7 +3,8 @@
 ## Bugs to fix before the release
 
 Found in the code review of 2026-12-30, each reproduced headless. Fix them one
-by one, each with a regression test.
+by one, each with a regression test; `./snapshots.sh` shows what a fix changes on
+the sample pages.
 
 ### Cut-off content
 
@@ -115,10 +116,6 @@ Component browser and CI:
 
 ## Regression tests
 
-- **Compare screenshots of the sample pages** before and after a theme change,
-  on the same machine (no stored images). Pages rendered headless come out
-  pixel-identical after a 1.2s wait, except the indeterminate progress tiles;
-  the date picker's "today" tile changes daily.
 - **Little of the theme is tested.** Deleting every `:disabled` rule except
   mnemonics', sliders', captions', check boxes' and plain buttons' fails no
   test. No fx98 look test covers spinners, date pickers, tree tables, tooltips,
