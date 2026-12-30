@@ -63,7 +63,13 @@ final class DialogTiles {
     static Node inlineAfterFocusRequest(Dialog<?> dialog) {
         DialogPane pane = inline(dialog);
         StackPane holder = new StackPane();
-        Platform.runLater(() -> holder.getChildren().add(pane));
+        Platform.runLater(() -> {
+            holder.getChildren().add(pane);
+            // The pane can still be marked for CSS from its dialog's scene;
+            // JavaFX then doesn't tell its new parents, and it would stay
+            // unstyled and empty.
+            pane.applyCss();
+        });
         return holder;
     }
 
