@@ -5,7 +5,7 @@
     <parent>
         <artifactId>fx98-parent</artifactId>
         <groupId>pl.marcinchwedczuk.fx98</groupId>
-        <version>0.9.0-SNAPSHOT</version>
+        <version>0.1.0</version>
     </parent>
 
     <artifactId>fx98-component-browser</artifactId>
@@ -17,9 +17,10 @@
     <properties>
         <!-- A demo: not published with the libraries. -->
         <maven.deploy.skip>true</maven.deploy.skip>
+        <maven.source.skip>true</maven.source.skip>
 
         <macos.app.name>fx98 Component Browser</macos.app.name>
-        <!-- Numbers only, the first not 0: macOS doesn't take 0.9.0-SNAPSHOT. -->
+        <!-- Numbers only, the first not 0: macOS doesn't take 0.1.0. -->
         <macos.app.version>1.0.0</macos.app.version>
 
         <extra-jvm-options-when-running-tests>

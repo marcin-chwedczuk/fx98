@@ -13,12 +13,12 @@ Until the libraries are published, build them:
 ./mvnw install -DskipTests
 ```
 
-You need the controls, `controls/target/fx98-controls-0.9.0-SNAPSHOT.jar`, and the
+You need the controls, `controls/target/fx98-controls-0.1.0.jar`, and the
 stylesheet as a file, because Scene Builder can't open one inside a JAR.
 Unpack it from the theme (keep the `images` folder next to it):
 
 ```
-unzip theme/target/fx98-theme-0.9.0-SNAPSHOT.jar \
+unzip theme/target/fx98-theme-0.1.0.jar \
     'pl/marcinchwedczuk/fx98/theme/fx98.css' \
     'pl/marcinchwedczuk/fx98/theme/images/*' -d fx98-stylesheet
 ```
