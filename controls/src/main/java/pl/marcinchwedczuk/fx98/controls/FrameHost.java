@@ -8,8 +8,13 @@ import javafx.geometry.Rectangle2D;
  * MDI child); a drag works in screen deltas, which are the same in both.
  */
 interface FrameHost {
+    /**
+     * Where the window is. Parts not known yet are NaN (a stage that hasn't been
+     * shown); null when the host hasn't placed the window at all.
+     */
     Rectangle2D bounds();
 
+    /** Moves and sizes the window; NaN parts get the window's own size and a place chosen by the host. */
     void setBounds(double x, double y, double width, double height);
 
     /** Where a maximized window goes. */

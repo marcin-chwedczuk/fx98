@@ -127,6 +127,81 @@ public class WindowsIT {
         });
     }
 
+    // ---- Maximizing early ----
+
+    @Test
+    public void a_stage_maximized_before_it_shows_restores_to_its_own_size() {
+        Rectangle2D screen = Screen.getPrimary().getVisualBounds();
+        Stage[] sized = new Stage[2];
+        WindowFrame[] frame = new WindowFrame[2];
+        fx(() -> {
+            // One with a size and a place set, one that leaves both to JavaFX.
+            for (int i = 0; i < 2; i++) {
+                sized[i] = stage();
+                frame[i] = WindowFrame.decorate(sized[i], new StackPane(new Label("Some text in the window")));
+            }
+            sized[0].setX(40);
+            sized[0].setY(50);
+            sized[0].setWidth(320);
+            sized[0].setHeight(210);
+            for (int i = 0; i < 2; i++) {
+                frame[i].maximize();
+                sized[i].show();
+            }
+        });
+        fx(() -> {
+            for (int i = 0; i < 2; i++) {
+                assertThat(sized[i].getWidth()).isEqualTo(screen.getWidth());
+                assertThat(sized[i].getHeight()).isEqualTo(screen.getHeight());
+                frame[i].restore();
+            }
+        });
+        fx(() -> {
+            assertThat(List.of(sized[0].getX(), sized[0].getY(), sized[0].getWidth(), sized[0].getHeight()))
+                    .containsExactly(40.0, 50.0, 320.0, 210.0);
+
+            assertThat(sized[1].getWidth()).isEqualTo(Math.ceil(frame[1].prefWidth(-1)));
+            assertThat(sized[1].getHeight()).isEqualTo(Math.ceil(frame[1].prefHeight(-1)));
+            assertThat(sized[1].getX()).as("centred")
+                    .isEqualTo(Math.round(screen.getMinX() + (screen.getWidth() - sized[1].getWidth()) / 2));
+            assertThat(sized[1].getY()).isBetween(screen.getMinY(), screen.getMaxY() - sized[1].getHeight());
+        });
+    }
+
+    @Test
+    public void a_scenes_own_size_comes_back_when_a_stage_was_maximized_before_it_showed() {
+        Stage[] stage = new Stage[1];
+        WindowFrame[] frame = new WindowFrame[1];
+        fx(() -> {
+            stage[0] = stage();
+            stage[0].setScene(new Scene(new StackPane(), 333, 222));
+            frame[0] = WindowFrame.decorate(stage[0], new Label("Text"));
+            frame[0].maximize();
+            stage[0].show();
+        });
+        fx(frame[0]::restore);
+        fx(() -> assertThat(List.of(stage[0].getWidth(), stage[0].getHeight())).containsExactly(333.0, 222.0));
+    }
+
+    @Test
+    public void an_mdi_child_maximized_as_soon_as_it_opens_restores_to_its_default_place() {
+        MdiDesktop desktop = desktop();
+        MdiWindow window = new MdiWindow("Document", new Label("Text"));
+        fx(() -> {
+            desktop.open(window);
+            window.maximize();
+        });
+        fx(() -> {
+            assertThat(window.getWidth()).as("maximized").isGreaterThan(500);
+            window.restore();
+        });
+        fx(() -> {
+            assertThat(window.isMaximized()).isFalse();
+            assertThat(window.getWidth()).isBetween(100.0, desktop.getWidth() - 1);
+            assertThat(window.getHeight()).isBetween(60.0, desktop.getHeight() - 1);
+        });
+    }
+
     // ---- Helpers ----
 
     /** An MDI child with a text field and, if asked, OK and Cancel buttons. */

@@ -565,9 +565,8 @@ public class MdiDesktop extends Region {
 
         @Override
         public Rectangle2D bounds() {
-            Rectangle2D b = normalBounds.get(w);
-            return b != null ? b : new Rectangle2D(w.getLayoutX() - getInsets().getLeft(),
-                    w.getLayoutY() - getInsets().getTop(), w.getWidth(), w.getHeight());
+            // Null until the first layout, which then gives the window its default place.
+            return normalBounds.get(w);
         }
 
         @Override

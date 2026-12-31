@@ -14,12 +14,15 @@ import java.util.List;
 final class StageHost implements FrameHost {
     private final Stage stage;
 
-    private StageHost(Stage stage) {
+    private final WindowFrame frame;
+
+    private StageHost(Stage stage, WindowFrame frame) {
         this.stage = stage;
+        this.frame = frame;
     }
 
     static void install(Stage stage, WindowFrame frame) {
-        StageHost host = new StageHost(stage);
+        StageHost host = new StageHost(stage, frame);
         frame.setHost(host);
         frame.titleProperty().bindBidirectional(stage.titleProperty());
         frame.setActive(stage.isFocused());
@@ -51,11 +54,26 @@ final class StageHost implements FrameHost {
 
     @Override
     public Rectangle2D bounds() {
-        return new Rectangle2D(stage.getX(), stage.getY(), stage.getWidth(), stage.getHeight());
+        return new Rectangle2D(stage.getX(), stage.getY(),
+                sizeBeforeShown(stage.getWidth(), stage.getScene().getWidth()),
+                sizeBeforeShown(stage.getHeight(), stage.getScene().getHeight()));
+    }
+
+    /** A stage has no size of its own until it is shown; its scene may have been given one. */
+    private static double sizeBeforeShown(double stageSize, double sceneSize) {
+        return Double.isNaN(stageSize) && sceneSize > 0 ? sceneSize : stageSize;
     }
 
     @Override
     public void setBounds(double x, double y, double width, double height) {
+        // A window maximized before it was shown has never had these.
+        if (Double.isNaN(width) || Double.isNaN(height)) frame.applyCss(); // the normal frame's edges again
+        if (Double.isNaN(width)) width = Math.ceil(frame.prefWidth(-1));
+        if (Double.isNaN(height)) height = Math.ceil(frame.prefHeight(width));
+        Rectangle2D screen = maximizedBounds();
+        // Where JavaFX puts a new stage: a third of the free height above it.
+        if (Double.isNaN(x)) x = Math.round(screen.getMinX() + Math.max(0, screen.getWidth() - width) / 2);
+        if (Double.isNaN(y)) y = Math.round(screen.getMinY() + Math.max(0, screen.getHeight() - height) / 3);
         if (stage.getX() != x) stage.setX(x);
         if (stage.getY() != y) stage.setY(y);
         if (stage.getWidth() != width) stage.setWidth(width);

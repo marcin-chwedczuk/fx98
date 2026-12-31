@@ -27,9 +27,6 @@ the sample pages.
 
 ### Windows and MDI
 
-7. **Maximizing too early breaks restore.** A stage maximized before it is
-   shown restores to NaN bounds; an MDI child maximized right after open()
-   restores to 0x0. Don't store restore bounds that aren't valid yet.
 8. **Closing a window during keyboard Move/Size leaves the keyboard dead.**
    The scene's key filter goes only on Enter or Esc, and Esc throws for a
    closed MDI child. End the mode when the window closes or its host changes.
