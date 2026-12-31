@@ -9,6 +9,8 @@ import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
 import javafx.css.PseudoClass;
+import javafx.event.Event;
+import javafx.event.EventDispatchChain;
 import javafx.event.EventHandler;
 import javafx.event.EventType;
 import javafx.geometry.Insets;
@@ -96,8 +98,20 @@ public class WindowFrame extends Region {
     private final BooleanProperty helpButton = new SimpleBooleanProperty(this, "helpButton", false);
     private final ReadOnlyBooleanWrapper maximized = new ReadOnlyBooleanWrapper(this, "maximized", false);
     private final ReadOnlyBooleanWrapper minimized = new ReadOnlyBooleanWrapper(this, "minimized", false);
-    private final ObjectProperty<EventHandler<FrameEvent>> onCloseRequest = new SimpleObjectProperty<>(this, "onCloseRequest");
-    private final ObjectProperty<EventHandler<FrameEvent>> onHelp = new SimpleObjectProperty<>(this, "onHelp");
+    private final ObjectProperty<EventHandler<FrameEvent>> onCloseRequest = new SimpleObjectProperty<>(this, "onCloseRequest") {
+        @Override
+        protected void invalidated() {
+            setEventHandler(FrameEvent.CLOSE_REQUEST, get());
+        }
+    };
+    private final ObjectProperty<EventHandler<FrameEvent>> onHelp = new SimpleObjectProperty<>(this, "onHelp") {
+        @Override
+        protected void invalidated() {
+            setEventHandler(FrameEvent.HELP, get());
+        }
+    };
+    /** The next event dispatched to this frame is its own FrameEvent, which its parents don't see. */
+    private boolean firingFrameEvent;
 
     FrameHost host;
     private Rectangle2D restoreBounds;
@@ -349,7 +363,10 @@ public class WindowFrame extends Region {
     public final ReadOnlyBooleanProperty minimizedProperty() { return minimized.getReadOnlyProperty(); }
     public final boolean isMinimized() { return minimized.get(); }
 
-    /** Called when the user asks to close the window; consume the event to keep it open. */
+    /**
+     * Called when the user asks to close the window, after the handlers added
+     * for {@link FrameEvent#CLOSE_REQUEST}; consume the event to keep it open.
+     */
     public final ObjectProperty<EventHandler<FrameEvent>> onCloseRequestProperty() { return onCloseRequest; }
     public final EventHandler<FrameEvent> getOnCloseRequest() { return onCloseRequest.get(); }
     public final void setOnCloseRequest(EventHandler<FrameEvent> value) { onCloseRequest.set(value); }
@@ -448,9 +465,23 @@ public class WindowFrame extends Region {
 
     private FrameEvent fireFrameEvent(EventType<FrameEvent> type) {
         FrameEvent event = new FrameEvent(this, type);
-        EventHandler<FrameEvent> handler = type == FrameEvent.HELP ? getOnHelp() : getOnCloseRequest();
-        if (handler != null) handler.handle(event);
+        firingFrameEvent = true;
+        try {
+            Event.fireEvent(this, event);
+        } finally {
+            firingFrameEvent = false;
+        }
         return event;
+    }
+
+    @Override
+    public EventDispatchChain buildEventDispatchChain(EventDispatchChain tail) {
+        if (!firingFrameEvent) return super.buildEventDispatchChain(tail);
+        // Only this frame's own filters and handlers: an MDI child's request
+        // must not look like one of the frame around its desktop. (Reset
+        // here: the handlers may cause other events, which take the usual way.)
+        firingFrameEvent = false;
+        return tail.prepend(getEventDispatcher());
     }
 
     // ---- System menu ----

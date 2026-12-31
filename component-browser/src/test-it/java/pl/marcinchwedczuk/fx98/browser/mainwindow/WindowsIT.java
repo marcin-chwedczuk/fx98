@@ -29,7 +29,9 @@ import org.junit.jupiter.api.Test;
 import org.testfx.api.FxRobot;
 import org.testfx.api.FxToolkit;
 import org.testfx.util.WaitForAsyncUtils;
+import pl.marcinchwedczuk.fx98.controls.CaptionButton;
 import pl.marcinchwedczuk.fx98.controls.DialogWindow;
+import pl.marcinchwedczuk.fx98.controls.FrameEvent;
 import pl.marcinchwedczuk.fx98.controls.GroupBox;
 import pl.marcinchwedczuk.fx98.controls.MdiDesktop;
 import pl.marcinchwedczuk.fx98.controls.MdiWindow;
@@ -416,6 +418,76 @@ public class WindowsIT {
             assertThat(((Button) focused[0]).getText()).isEqualTo("_No");
         }
         assertThat(calls).as("the application's own handler").hasSize(2);
+    }
+
+    // ---- Frame events ----
+
+    @Test
+    public void added_close_and_help_handlers_run_and_can_keep_a_window_open() {
+        MdiDesktop desktop = new MdiDesktop();
+        desktop.setPrefSize(500, 300);
+        MdiWindow child = new MdiWindow("Child", new TextField());
+        List<String> calls = new ArrayList<>();
+        boolean[] veto = { true };
+        WindowFrame[] app = new WindowFrame[1];
+        Stage[] stage = new Stage[1];
+        fx(() -> {
+            stage[0] = stage();
+            app[0] = WindowFrame.decorate(stage[0], desktop);
+            app[0].addEventFilter(FrameEvent.ANY, e -> calls.add("application filter"));
+            app[0].addEventHandler(FrameEvent.CLOSE_REQUEST, e -> calls.add("application"));
+            app[0].setOnCloseRequest(e -> calls.add("application property"));
+            child.addEventFilter(FrameEvent.CLOSE_REQUEST, e -> calls.add("filter"));
+            child.addEventHandler(FrameEvent.CLOSE_REQUEST, e -> {
+                assertThat(e.getSource()).isSameAs(child);
+                calls.add("handler");
+                if (veto[0]) e.consume();
+            });
+            child.setOnCloseRequest(e -> calls.add("property"));
+            child.addEventHandler(FrameEvent.HELP, e -> calls.add("help"));
+            child.setOnHelp(e -> calls.add("help property"));
+            stage[0].show();
+            desktop.open(child);
+        });
+
+        fx(child::close);
+        assertThat(calls).as("the child's only").containsExactly("filter", "handler", "property");
+        assertThat(desktop.getWindows()).as("kept open").containsExactly(child);
+        calls.clear();
+
+        fx(() -> child.getCaptionButton(CaptionButton.Kind.HELP).fire());
+        assertThat(calls).containsExactly("help", "help property");
+        calls.clear();
+
+        veto[0] = false;
+        fx(() -> child.setOnCloseRequest(null));
+        fx(child::close);
+        assertThat(calls).containsExactly("filter", "handler");
+        assertThat(desktop.getWindows()).isEmpty();
+        calls.clear();
+
+        fx(app[0]::close);
+        assertThat(calls).containsExactly("application filter", "application", "application property");
+        assertThat(stage[0].isShowing()).isFalse();
+    }
+
+    @Test
+    public void an_added_handler_can_keep_a_dialog_open() {
+        DialogWindow[] dialog = new DialogWindow[1];
+        boolean[] veto = { true };
+        fx(() -> {
+            dialog[0] = dialog(new Label("Text"));
+            dialog[0].getFrame().addEventHandler(FrameEvent.CLOSE_REQUEST, e -> {
+                if (veto[0]) e.consume();
+            });
+            dialog[0].show();
+        });
+        fx(dialog[0].getFrame()::close);
+        assertThat(dialog[0].getStage().isShowing()).isTrue();
+        veto[0] = false;
+        fx(dialog[0].getFrame()::close);
+        assertThat(dialog[0].getStage().isShowing()).isFalse();
+        assertThat(dialog[0].getResult()).contains(ButtonType.CANCEL);
     }
 
     // ---- Helpers ----

@@ -8,6 +8,12 @@ import javafx.event.EventType;
  * <b>?</b> (help) caption button.
  *
  * <p>Consume a {@link #CLOSE_REQUEST} to keep the window open.
+ *
+ * <p>Listen with {@link WindowFrame#setOnCloseRequest} and {@link
+ * WindowFrame#setOnHelp}, or with event handlers and filters added to the
+ * frame. Like a stage's window events, these go to their window only: they
+ * don't bubble to its parents, so the frame around an {@link MdiDesktop} gets
+ * its own close requests, not its children's.
  */
 public class FrameEvent extends Event {
     public static final EventType<FrameEvent> ANY = new EventType<>(Event.ANY, "FX98_FRAME");

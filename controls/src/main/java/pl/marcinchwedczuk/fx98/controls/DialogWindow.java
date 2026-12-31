@@ -79,7 +79,8 @@ public class DialogWindow {
         frame.setMaximizable(false);
         // The close button is Cancel.
         frame.setOnCloseRequest(e -> {
-            if (cancelButton != null) {
+            // (Consumed: a handler the application added keeps it open.)
+            if (cancelButton != null && !e.isConsumed()) {
                 e.consume();
                 cancelButton.fire();
             }
