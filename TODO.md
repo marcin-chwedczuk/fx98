@@ -168,3 +168,10 @@ it was unclear or our reading of it disagreed.
   (and a DialogWindow's cancel button isn't pressed). When fixing it, make sure
   no handler runs twice for the frame's own close button.
 - Placeholder message box icons; swap in the icon library's when it comes.
+- Scene Builder refuses drops onto our containers (`GroupBox`, `StatusBar`,
+  `Rebar`, `RebarBand`, `MdiDesktop`, `MdiWindow`, `WindowFrame`); the templates
+  in `docs/scene-builder` work around it. A public `children` property on a
+  `Region` isn't enough (tried with Scene Builder 26): the class must extend
+  `Pane`. Then `getChildren()` is public and mixes our own parts (frame, title,
+  size grip) with the user's children, so children added there would have to go
+  to `content`, `panes`, `bands` or `windows`. It changes the public API.
