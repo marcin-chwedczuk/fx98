@@ -2,11 +2,17 @@ package pl.marcinchwedczuk.fx98.browser.mainwindow;
 
 import javafx.beans.property.SimpleStringProperty;
 import javafx.geometry.Bounds;
+import javafx.geometry.Orientation;
 import javafx.geometry.Side;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.ColorPicker;
+import javafx.scene.control.MenuButton;
+import javafx.scene.control.SplitMenuButton;
+import javafx.scene.control.ToggleButton;
+import javafx.scene.control.ToolBar;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Hyperlink;
@@ -55,7 +61,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Rows of lists, trees and tables with content other than one line of text. */
+/** Rows, tabs and tool bar buttons with content other than one line of text. */
 public class CellsIT {
     private static final String LONG_TEXT = "A text much too long for one line of a narrow column. ".repeat(3).trim();
 
@@ -244,6 +250,54 @@ public class CellsIT {
 
     private static Region tabOf(TabPane pane, int index) {
         return pane.lookupAll(".tab").stream().map(Region.class::cast).toList().get(index);
+    }
+
+    // ---- Tool bars ----
+
+    @Test
+    public void tool_bar_buttons_grow_with_their_images_and_never_shrink_below_22px() {
+        for (Orientation orientation : Orientation.values()) {
+            List<Labeled> small = toolBarButtons(null, null);
+            List<Labeled> icons = toolBarButtons(16, null);
+            List<Labeled> large = toolBarButtons(32, null);
+            List<Labeled> font = toolBarButtons(null, "-fx-font-size: 24px;");
+            List<ToolBar> bars = new ArrayList<>();
+            for (List<Labeled> buttons : List.of(small, icons, large, font)) {
+                ToolBar bar = new ToolBar(buttons.toArray(Node[]::new));
+                bar.setOrientation(orientation);
+                bars.add(bar);
+            }
+            show(orientation == Orientation.VERTICAL ? new HBox(bars.toArray(Node[]::new)) : new VBox(bars.toArray(Node[]::new)));
+
+            assertThat(small).as(orientation + ": text").extracting(Labeled::getHeight).containsOnly(22.0);
+            assertThat(icons).as(orientation + ": 16px").extracting(Labeled::getHeight).containsOnly(22.0);
+            assertThat(large).as(orientation + ": 32px").extracting(Labeled::getHeight).containsOnly(38.0);
+            assertThat(font).as(orientation + ": a large font").allSatisfy(b -> assertThat(b.getHeight()).isGreaterThan(30));
+            if (orientation == Orientation.HORIZONTAL) {
+                assertThat(bars).extracting(ToolBar::getHeight).startsWith(28.0, 28.0, 44.0);
+            }
+            fx(stage::hide);
+        }
+    }
+
+    @Test
+    public void a_button_styled_color_picker_keeps_its_skin_in_a_tool_bar() {
+        ColorPicker picker = new ColorPicker();
+        picker.getStyleClass().add(ColorPicker.STYLE_CLASS_BUTTON);
+        show(new VBox(new ToolBar(picker)));
+        assertThat(picker.getSkin().getClass().getSimpleName()).isEqualTo("Fx98ColorPickerSkin");
+        assertThat(picker.getHeight()).isEqualTo(22);
+    }
+
+    /** One of each kind, with a square image of the given size or a text. */
+    private static List<Labeled> toolBarButtons(Integer image, String style) {
+        List<Labeled> buttons = List.of(new Button(), new ToggleButton(), new MenuButton(), new SplitMenuButton());
+        for (Labeled b : buttons) {
+            if (image == null) b.setText("Text");
+            else b.setGraphic(new Rectangle(image, image));
+            b.setStyle(style);
+        }
+        return buttons;
     }
 
     // ---- Selected tree rows ----

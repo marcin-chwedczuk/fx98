@@ -1,31 +1,9 @@
 # TODO
 
-## Bugs to fix before the release
+## Found in the code review of 2026-12-30
 
-Found in the code review of 2026-12-30, each reproduced headless. Fix them one
-by one, each with a regression test; `./snapshots.sh` shows what a fix changes on
-the sample pages.
-
-### Cut-off content
-
-4. **Tool bar buttons don't grow** with larger icons and fonts:
-   `-fx-pref-height: 22px` in _tool-bar.scss cuts them off. It can't just go:
-   ToolBar sizes itself (and finds what overflows) from its items' preferred
-   heights and ignores their minimum, so text buttons would make 20px bars.
-   CSS can't say "at least 22px". To decide: skins for the buttons in tool
-   bars whose preferred height is at least the minimum (three small classes,
-   set with `-fx-skin` for `.tool-bar .button` and the like, which breaks other
-   controls with the style class `button`), or document that bars with larger
-   images set their own height, as the comment in the stylesheet says now.
-
-### Windows and MDI
-
-12. **Handlers added for FrameEvent.CLOSE_REQUEST and HELP never run**, only
-    those set with setOnCloseRequest/setOnHelp. Public API: settle it before
-    the release, including whether an MDI child's events bubble to the frame
-    around its desktop.
-
-## Found in the same review, can come later
+What is left of it; the serious bugs are fixed. Fix with a regression test;
+`./snapshots.sh` shows what a fix changes on the sample pages.
 
 Theme:
 

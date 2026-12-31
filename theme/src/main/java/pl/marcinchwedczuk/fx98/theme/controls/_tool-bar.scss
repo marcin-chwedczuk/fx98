@@ -44,17 +44,40 @@
     // comctl32: buttons are the image's height + 6, 22px for 16px images
     // (Explorer's), the image 3px from the top: the content overlaps the
     // (never shown) focus rectangle's border by 1px. Text alone is
-    // centred in the same 22px. All of a bar's buttons are this high (as in
-    // comctl32); the pref too, as ToolBar sizes itself from its items' prefs.
-    // Bars with larger images set their own.
+    // centred in the same 22px. Larger images and fonts make a button
+    // higher. (ToolBar sizes itself from its items' prefs: the skins below
+    // make those at least the minimum.)
     -fx-padding: -1px 2px;
     -fx-min-height: 22px;
+}
+
+.tool-bar .button {
+    -fx-skin: "pl.marcinchwedczuk.fx98.theme.skins.Fx98ToolBarButtonSkin";
+}
+
+.tool-bar .toggle-button {
+    -fx-skin: "pl.marcinchwedczuk.fx98.theme.skins.Fx98ToolBarToggleButtonSkin";
+}
+
+.tool-bar .menu-button {
+    -fx-skin: "pl.marcinchwedczuk.fx98.theme.skins.Fx98ToolBarMenuButtonSkin";
+}
+
+// A split button is as high as the higher of its two parts.
+.tool-bar .split-menu-button > .arrow-button {
+    -fx-pref-height: 22px;
+}
+
+// Not a Button, though it can have the style class (STYLE_CLASS_BUTTON).
+.tool-bar .color-picker.button {
+    -fx-skin: "pl.marcinchwedczuk.fx98.theme.skins.Fx98ColorPickerSkin";
     -fx-pref-height: 22px;
 }
 
 .tool-bar .split-menu-button {
     @include flat;
     -fx-padding: 0;
+    -fx-min-height: 22px;   // as its parts, not a push button's 23px
 }
 
 // Tool bar buttons are not tab stops on Windows and never draw a focus
