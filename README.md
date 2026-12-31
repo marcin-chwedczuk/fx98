@@ -41,7 +41,51 @@ The demo desktop:
 
 ## How to use
 
-TODO: the libraries are not published yet.
+fx98 needs Java 25 and JavaFX 25. Add the repository and the libraries to your
+`pom.xml`:
+
+```xml
+<repositories>
+  <repository>
+    <id>marcin-chwedczuk</id>
+    <url>https://marcin-chwedczuk.github.io/maven/</url>
+    <snapshots><enabled>false</enabled></snapshots>
+  </repository>
+</repositories>
+
+<dependencies>
+  <dependency>
+    <groupId>pl.marcinchwedczuk.fx98</groupId>
+    <artifactId>fx98-theme</artifactId>
+    <version>0.1.0</version>
+  </dependency>
+  <!-- Only for window frames, MDI, status bars and message boxes -->
+  <dependency>
+    <groupId>pl.marcinchwedczuk.fx98</groupId>
+    <artifactId>fx98-controls</artifactId>
+    <version>0.1.0</version>
+  </dependency>
+</dependencies>
+```
+
+Then install the theme before showing the first window:
+
+```java
+import pl.marcinchwedczuk.fx98.theme.Fx98Theme;
+
+@Override
+public void start(Stage stage) {
+    Fx98Theme.install();
+    // ...
+}
+```
+
+If your application has a `module-info.java`, require the modules in it:
+
+```java
+requires pl.marcinchwedczuk.fx98.theme;
+requires pl.marcinchwedczuk.fx98.controls;
+```
 
 To design screens with fx98 in Scene Builder, see
 [Using fx98 in Scene Builder](docs/scene-builder.md).
