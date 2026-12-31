@@ -25,7 +25,7 @@ public class MessageBoxSample implements ComponentSample {
                 .note("Windows' MessageBox from the controls module: MessageBox.show(owner, text, caption, "
                         + "buttons, icon) waits and returns the answer. The first button is the default; Esc "
                         + "and the close button answer Cancel (they are disabled for Yes/No and "
-                        + "Abort/Retry/Ignore); a button's letter presses it. The icons are placeholders.");
+                        + "Abort/Retry/Ignore); a button's letter presses it.");
 
         page.states()
                 .tile("Information, OK", inline("Notepad", "Cannot find \"fx98\".",

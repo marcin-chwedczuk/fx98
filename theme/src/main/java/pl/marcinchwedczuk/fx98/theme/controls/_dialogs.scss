@@ -85,7 +85,8 @@
     -fx-min-width: 75px;
 }
 
-// Message box icons (32px; JavaFX picks the @2x files on HiDPI screens).
+// Message box icons (32px; JavaFX picks the @2x files on HiDPI screens):
+// pictures of the ones MessageBox.createIcon draws in the controls module.
 .alert.confirmation.dialog-pane,
 .text-input-dialog.dialog-pane,
 .choice-dialog.dialog-pane {

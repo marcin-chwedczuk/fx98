@@ -14,11 +14,14 @@ import javafx.scene.shape.Circle;
 import javafx.scene.shape.Polygon;
 import javafx.scene.shape.Rectangle;
 import javafx.scene.shape.SVGPath;
+import javafx.scene.shape.StrokeLineCap;
+import javafx.scene.shape.StrokeLineJoin;
 import javafx.stage.Screen;
 import javafx.stage.Window;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Windows' MessageBox: a caption, an optional icon, the text and a centred
@@ -33,12 +36,15 @@ import java.util.List;
  * <p>As on Windows: the first button is the default (or the one asked for),
  * Esc and the close button answer Cancel (or OK when OK is the only button;
  * otherwise they're disabled), and a button's underlined letter presses it,
- * with or without Alt. The icons are simple placeholders drawn with shapes.
+ * with or without Alt. The icons are drawn with shapes.
  *
  * <p>Style classes {@code dialog-window} and {@code message-box}, with
  * {@code message-box-text} and {@code message-box-icon}.
  */
 public final class MessageBox {
+    private static final Color GLYPH_BLUE = Color.web("#0000ff");
+    private static final Color SHADOW = Color.web("#000000", 0.35);
+
     private MessageBox() { }
 
     public enum Buttons {
@@ -177,56 +183,61 @@ public final class MessageBox {
         }
     }
 
-    /** A 32x32 placeholder icon in Windows' colours, or null for {@link Icon#NONE}. */
+    /** A 32x32 icon in Windows' colours, or null for {@link Icon#NONE}. */
     public static Node createIcon(Icon icon) {
-        Group g = switch (icon) {
-            case NONE -> null;
+        if (icon == Icon.NONE) return null;
+        Group g = new Group();
+        // Always 32x32, so the icon sits on whole pixels wherever it is put.
+        g.getChildren().add(new Rectangle(32, 32, Color.TRANSPARENT));
+        switch (icon) {
             case ERROR -> {
-                Circle c = circle(Color.web("#ff0000"), Color.web("#800000"));
-                SVGPath x = new SVGPath();
-                x.setContent("M10 8 L16 14 L22 8 L24 10 L18 16 L24 22 L22 24 L16 18 L10 24 L8 22 L14 16 L8 10 Z");
-                x.setFill(Color.WHITE);
-                yield new Group(shadow(), c, x);
+                Circle circle = new Circle(15, 15, 14, Color.web("#ff0000"));
+                circle.setStroke(Color.web("#800000"));
+                Circle shadow = new Circle(16.5, 16.5, 14.5, SHADOW);
+                SVGPath x = path("M10 10 L20 20 M20 10 L10 20", null, Color.WHITE, 3.5);
+                g.getChildren().addAll(shadow, circle, x);
             }
             case WARNING -> {
-                Polygon t = new Polygon(16, 1, 31, 29, 1, 29);
+                Polygon t = new Polygon(16, 2, 30.5, 29.5, 1.5, 29.5);
                 t.setFill(Color.web("#ffff00"));
                 t.setStroke(Color.BLACK);
-                Rectangle bar = new Rectangle(14.5, 10, 3, 11);
-                Rectangle dot = new Rectangle(14.5, 23, 3, 3);
-                yield new Group(t, bar, dot);
+                t.setStrokeLineJoin(StrokeLineJoin.ROUND);
+                g.getChildren().addAll(t, new Rectangle(14.5, 11, 3, 10), new Rectangle(14.5, 23, 3, 3));
             }
             case INFORMATION -> {
-                Circle c = circle(Color.WHITE, Color.web("#000080"));
-                Rectangle dot = new Rectangle(14, 7, 4, 4);
-                dot.setFill(Color.web("#0000ff"));
-                SVGPath stem = new SVGPath();
-                stem.setContent("M12 13 H18 V23 H20 V25 H12 V23 H14 V15 H12 Z");
-                stem.setFill(Color.web("#0000ff"));
-                yield new Group(shadow(), c, dot, stem);
+                addBubble(g);
+                g.getChildren().addAll(new Circle(15, 7, 2, GLYPH_BLUE),
+                        path("M12 11 H17 V19 H19 V21 H11 V19 H13 V13 H12 Z", GLYPH_BLUE, null, 0));
             }
             case QUESTION -> {
-                Circle c = circle(Color.WHITE, Color.web("#000080"));
-                SVGPath q = new SVGPath();
-                q.setContent("M11 10 Q11 6 16 6 Q21 6 21 10.5 Q21 13 18 15 Q17 16 17 19 H15 Q15 15 16.5 13.5 Q18.5 12 18.5 10.5 Q18.5 8.5 16 8.5 Q13.5 8.5 13.5 11 Z M15 21 H17.5 V23.5 H15 Z");
-                q.setFill(Color.web("#0000ff"));
-                yield new Group(shadow(), c, q);
+                addBubble(g);
+                g.getChildren().addAll(
+                        path("M10.75 9.75 A4.25 4.25 0 1 1 17.5 13.2 Q15 14.8 15 17", null, GLYPH_BLUE, 3),
+                        new Circle(15, 20, 1.9, GLYPH_BLUE));
             }
-        };
-        if (g != null) g.getStyleClass().add(icon.name().toLowerCase());
+            default -> throw new IllegalArgumentException(icon.name());
+        }
+        g.getStyleClass().add(icon.name().toLowerCase(Locale.ROOT));
         return g;
     }
 
-    private static Circle circle(Color fill, Color stroke) {
-        Circle c = new Circle(15, 15, 14);
-        c.setFill(fill);
-        c.setStroke(stroke);
-        return c;
+    /** Windows 2000's speech bubble: an ellipse around (15, 13), and its tail. */
+    private static void addBubble(Group g) {
+        String outline = "M12.5 24.8 L5.5 29.5 L7 22.8 A14 12 0 1 1 12.5 24.8 Z";
+        SVGPath shadow = path(outline, SHADOW, SHADOW, 1);
+        shadow.setTranslateX(1.5);
+        shadow.setTranslateY(1.5);
+        g.getChildren().addAll(shadow, path(outline, Color.WHITE, Color.BLACK, 1));
     }
 
-    private static Circle shadow() {
-        Circle s = new Circle(17, 17, 14);
-        s.setFill(Color.web("#000000", 0.35));
-        return s;
+    private static SVGPath path(String content, Color fill, Color stroke, double strokeWidth) {
+        SVGPath p = new SVGPath();
+        p.setContent(content);
+        p.setFill(fill);
+        p.setStroke(stroke);
+        p.setStrokeWidth(strokeWidth);
+        p.setStrokeLineCap(StrokeLineCap.BUTT);
+        p.setStrokeLineJoin(StrokeLineJoin.ROUND);
+        return p;
     }
 }

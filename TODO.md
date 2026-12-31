@@ -1,11 +1,5 @@
 # TODO
 
-## Bugs
-
-- The stock icons in dialogs aren't centred in their bubbles, and the question
-  mark looks strange and needs redrawing. Only the warning icon looks acceptable
-  (`MessageBox.createIcon`; also check JavaFX dialogs' icons in `_dialogs.scss`).
-
 ## Found in the code review of 2026-12-30
 
 What is left of it; the serious bugs are fixed. Fix with a regression test;
@@ -164,7 +158,6 @@ it was unclear or our reading of it disagreed.
   the stage and skips the frame's `onCloseRequest`, so the frame can't veto it
   (and a DialogWindow's cancel button isn't pressed). When fixing it, make sure
   no handler runs twice for the frame's own close button.
-- Placeholder message box icons; swap in the icon library's when it comes.
 - Scene Builder refuses drops onto our containers (`GroupBox`, `StatusBar`,
   `Rebar`, `RebarBand`, `MdiDesktop`, `MdiWindow`, `WindowFrame`); the templates
   in `docs/scene-builder` work around it. A public `children` property on a
