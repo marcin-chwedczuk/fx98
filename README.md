@@ -87,6 +87,9 @@ requires pl.marcinchwedczuk.fx98.theme;
 requires pl.marcinchwedczuk.fx98.controls;
 ```
 
+The [guide](GUIDE.md) shows how to build windows, dialogs, menus and forms, with
+examples.
+
 To design screens with fx98 in Scene Builder, see
 [Using fx98 in Scene Builder](docs/scene-builder.md).
 
