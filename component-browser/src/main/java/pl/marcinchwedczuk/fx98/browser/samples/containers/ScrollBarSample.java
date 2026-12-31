@@ -26,8 +26,9 @@ public class ScrollBarSample implements ComponentSample {
                 .note("Windows 2000 scroll bars have raised arrow buttons that look pushed in while "
                         + "pressed, a dithered track that darkens where it is pressed, and a raised thumb. "
                         + "The parts are .increment-button, .decrement-button, .track and .thumb. "
-                        + "CSS limit: Windows darkens only the track between the thumb and the pointer; "
-                        + ".track:pressed darkens all of it.");
+                        + "As in Windows, only the track between the thumb and the arrow darkens, and only "
+                        + "while the pointer is on it (.track-pressed, which the theme's skin adds): "
+                        + "hold the mouse button on the tracks below to see it.");
 
         page.states()
                 .tile("Normal", bar(Orientation.HORIZONTAL))
@@ -35,7 +36,6 @@ public class ScrollBarSample implements ComponentSample {
                 .tile("Thumb pressed (dragging)", part(Orientation.HORIZONTAL, ".thumb", true))
                 .tile("Arrow button hover", part(Orientation.HORIZONTAL, ".increment-button", false))
                 .tile("Arrow button pressed", part(Orientation.HORIZONTAL, ".increment-button", true))
-                .tile("Track pressed", part(Orientation.HORIZONTAL, ".track", true))
                 .tile("Thumb at the start", value(bar(Orientation.HORIZONTAL), 0))
                 .tile("Thumb at the end", value(bar(Orientation.HORIZONTAL), 100))
                 .tile("Large thumb (little to scroll)", visibleAmount(bar(Orientation.HORIZONTAL), 80))

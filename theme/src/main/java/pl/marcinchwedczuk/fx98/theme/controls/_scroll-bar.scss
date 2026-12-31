@@ -63,10 +63,10 @@ $scroll-bar-size: 16px;
         @include flat;
     }
 
-    // Held down, Windows draws the track's dither inverted (white -> black,
-    // face -> its inverse): user32 scroll.c, PatBlt with Pn. It darkens only
-    // the track between the thumb and the pointer; CSS can only darken all of it.
-    > .track:pressed {
+    // Held down, Windows draws the dither inverted (white -> black, face -> its
+    // inverse: user32 scroll.c, PatBlt with Pn) between the thumb and the arrow,
+    // while the pointer is there. Fx98ScrollBarSkin adds this part and shows it.
+    > .track-pressed {
         @include flat(dither(black, c(scrollbar-pressed)));
     }
 
