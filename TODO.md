@@ -27,9 +27,6 @@ the sample pages.
 
 ### Windows and MDI
 
-11. **DialogWindow.showAndWait() takes over the initial focus**: it always
-    focuses the default button and replaces the application's onShown.
-    MessageBox must keep focusing its default button.
 12. **Handlers added for FrameEvent.CLOSE_REQUEST and HELP never run**, only
     those set with setOnCloseRequest/setOnHelp. Public API: settle it before
     the release, including whether an MDI child's events bubble to the frame

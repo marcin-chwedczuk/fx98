@@ -171,7 +171,7 @@ public final class MessageBox {
 
         /** Shows it and waits; closing it some other way answers Cancel (or OK). */
         public Result showAndWait() {
-            dialog.getStage().setOnShown(e -> defaultButton.requestFocus());
+            defaultButton.requestFocus();
             dialog.showAndWait();
             return answer[0] != null ? answer[0] : cancel;
         }

@@ -15,6 +15,7 @@ import javafx.stage.Modality;
 import javafx.stage.Screen;
 import javafx.stage.Stage;
 import javafx.stage.Window;
+import javafx.stage.WindowEvent;
 
 import java.util.Optional;
 
@@ -30,6 +31,11 @@ import java.util.Optional;
  * A button closes the dialog with its type as the result, except
  * {@link ButtonData#APPLY}; consume its {@link ActionEvent} in an event
  * filter to keep the dialog open (for example when input is invalid).
+ *
+ * <p>When it opens, the first control of the content has the focus, or the
+ * default button if there is none. To choose another node, call its {@link
+ * Node#requestFocus()} before showing the dialog, or in the stage's {@code
+ * onShown}.
  *
  * <p>The <b>?</b> button shows with {@link #setHelpButton(boolean)}; listen to
  * it with {@link WindowFrame#setOnHelp}.
@@ -48,6 +54,8 @@ public class DialogWindow {
     private Button currentDefault;
     private Button cancelButton;
     private ButtonType result;
+    /** The button that had the focus when the dialog was last hidden. */
+    private Node focusedWhenHidden;
 
     public DialogWindow(Window owner, String title) {
         if (owner != null) {
@@ -80,6 +88,8 @@ public class DialogWindow {
         Scene scene = stage.getScene();
         ChangeListener<Node> focusListener = (obs, old, now) -> moveDefault(now);
         scene.focusOwnerProperty().addListener(focusListener);
+        stage.addEventHandler(WindowEvent.WINDOW_HIDDEN, e ->
+                focusedWhenHidden = scene.getFocusOwner() instanceof Button b && b.getParent() == buttonBar ? b : null);
     }
 
     public Stage getStage() {
@@ -162,8 +172,7 @@ public class DialogWindow {
     public Optional<ButtonType> showAndWait() {
         result = null;
         sizeAndCenter();
-        Node first = defaultButton != null ? defaultButton : null;
-        if (first != null) stage.setOnShown(e -> first.requestFocus());
+        chooseFocus();
         stage.showAndWait();
         return Optional.ofNullable(result);
     }
@@ -172,7 +181,17 @@ public class DialogWindow {
     public void show() {
         result = null;
         sizeAndCenter();
+        chooseFocus();
         stage.show();
+    }
+
+    /** Sets the initial focus, unless the application has: a button left over from the last time doesn't count. */
+    private void chooseFocus() {
+        Node owner = stage.getScene().getFocusOwner();
+        if (owner != null && owner != focusedWhenHidden) return;
+        Node first = MdiDesktop.firstFocusable(contentHolder);
+        if (first == null) first = defaultButton;
+        if (first != null) first.requestFocus();
     }
 
     public Optional<ButtonType> getResult() {

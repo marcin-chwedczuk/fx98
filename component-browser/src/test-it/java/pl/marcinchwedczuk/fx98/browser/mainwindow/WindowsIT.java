@@ -357,6 +357,67 @@ public class WindowsIT {
         assertThat(scrolled.isFocused()).as("inside a scroll pane").isTrue();
     }
 
+    // ---- Focus of a dialog ----
+
+    @Test
+    public void a_dialog_keeps_the_applications_initial_focus_and_shown_handler() {
+        List<String> calls = new ArrayList<>();
+        TextField first = new TextField();
+        TextField second = new TextField();
+        DialogWindow[] dialog = new DialogWindow[1];
+        fx(() -> {
+            dialog[0] = dialog(new VBox(first, second));
+            dialog[0].getStage().setOnShown(e -> calls.add("shown"));
+        });
+
+        assertThat(focusWhenShown(dialog[0])).as("the first control").isSameAs(first);
+        assertThat(calls).containsExactly("shown");
+        fx(second::requestFocus);
+        assertThat(focusWhenShown(dialog[0])).as("the one asked for").isSameAs(second);
+
+        fx(() -> dialog[0].getStage().setOnShown(e -> second.requestFocus()));
+        fx(first::requestFocus);
+        assertThat(focusWhenShown(dialog[0])).as("asked for once shown").isSameAs(second);
+    }
+
+    @Test
+    public void a_dialog_with_nothing_to_fill_in_focuses_its_default_button_each_time() {
+        DialogWindow[] dialog = new DialogWindow[1];
+        Button[] buttons = new Button[2];
+        fx(() -> {
+            dialog[0] = dialog(new Label("Really?"));
+            buttons[0] = (Button) dialog[0].getButtonBar().getChildren().get(0);
+            buttons[1] = (Button) dialog[0].getButtonBar().getChildren().get(1);
+            dialog[0].setDefaultButton(buttons[1]);
+        });
+        assertThat(focusWhenShown(dialog[0])).isSameAs(buttons[1]);
+
+        // The button that closed it last time has no say in the next one.
+        fx(() -> dialog[0].getStage().setOnShown(e -> buttons[0].requestFocus()));
+        assertThat(focusWhenShown(dialog[0])).isSameAs(buttons[0]);
+        fx(() -> dialog[0].getStage().setOnShown(null));
+        assertThat(focusWhenShown(dialog[0])).isSameAs(buttons[1]);
+    }
+
+    @Test
+    public void a_message_box_focuses_its_default_button() {
+        MessageBox.Shown[] box = new MessageBox.Shown[1];
+        List<String> calls = new ArrayList<>();
+        fx(() -> {
+            box[0] = MessageBox.create(null, "Save?", "fx98", MessageBox.Buttons.YES_NO_CANCEL, null, 1);
+            box[0].dialog().getStage().setOnShown(e -> calls.add("shown"));
+        });
+        for (int round = 0; round < 2; round++) {
+            Node[] focused = new Node[1];
+            fx(() -> {
+                closeSoon(box[0].dialog(), focused);
+                box[0].showAndWait();
+            });
+            assertThat(((Button) focused[0]).getText()).isEqualTo("_No");
+        }
+        assertThat(calls).as("the application's own handler").hasSize(2);
+    }
+
     // ---- Helpers ----
 
     /** An MDI child with a text field and, if asked, OK and Cancel buttons. */
