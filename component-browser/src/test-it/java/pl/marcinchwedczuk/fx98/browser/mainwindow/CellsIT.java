@@ -1,0 +1,263 @@
+package pl.marcinchwedczuk.fx98.browser.mainwindow;
+
+import javafx.beans.property.SimpleStringProperty;
+import javafx.geometry.Bounds;
+import javafx.scene.Node;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.Control;
+import javafx.scene.control.IndexedCell;
+import javafx.scene.control.Skin;
+import javafx.scene.control.TableCell;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TreeItem;
+import javafx.scene.control.TreeTableCell;
+import javafx.scene.control.TreeTableColumn;
+import javafx.scene.control.TreeTableRow;
+import javafx.scene.control.TreeTableView;
+import javafx.scene.control.skin.TreeTableRowSkin;
+import javafx.scene.shape.Rectangle;
+import javafx.stage.Stage;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.testfx.api.FxRobot;
+import org.testfx.api.FxToolkit;
+import org.testfx.util.WaitForAsyncUtils;
+import pl.marcinchwedczuk.fx98.theme.Fx98Theme;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/** Rows of lists, trees and tables with content other than one line of text. */
+public class CellsIT {
+    private static final String LONG_TEXT = "A text much too long for one line of a narrow column. ".repeat(3).trim();
+
+    private final FxRobot robot = new FxRobot();
+    private final List<Throwable> fxErrors = new CopyOnWriteArrayList<>();
+    private Thread.UncaughtExceptionHandler previousHandler;
+    private Stage stage;
+
+    @BeforeEach
+    public void setup() throws Exception {
+        previousHandler = Thread.getDefaultUncaughtExceptionHandler();
+        Thread.setDefaultUncaughtExceptionHandler((thread, error) -> fxErrors.add(error));
+        FxToolkit.registerPrimaryStage();
+        fx(Fx98Theme::install);
+    }
+
+    @AfterEach
+    public void cleanup() throws Exception {
+        fx(() -> {
+            if (stage != null) stage.hide();
+            Fx98Theme.uninstall();
+        });
+        FxToolkit.cleanupStages();
+        Thread.setDefaultUncaughtExceptionHandler(previousHandler);
+        assertThat(fxErrors).as("exceptions on the FX thread").isEmpty();
+    }
+
+    // ---- Row heights ----
+
+    @Test
+    public void table_rows_are_as_high_as_their_cells_need() {
+        TableView<String> table = new TableView<>();
+        TableColumn<String, String> text = new TableColumn<>("Text");
+        text.setCellValueFactory(d -> new SimpleStringProperty(d.getValue()));
+        TableColumn<String, String> special = new TableColumn<>("Special");
+        special.setPrefWidth(120);
+        special.setCellValueFactory(d -> new SimpleStringProperty(d.getValue()));
+        special.setCellFactory(c -> new TableCell<>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(!empty && "wrapped".equals(item) ? LONG_TEXT : null);
+                setWrapText(!empty && "wrapped".equals(item));
+                setGraphic(empty ? null : graphicFor(item));
+            }
+        });
+        table.getColumns().addAll(List.of(text, special));
+        table.getItems().addAll("plain", "button", "image", "wrapped", "plain");
+        show(table);
+
+        List<Double> heights = rowHeights(table, 5);
+        assertThat(heights.get(0)).as("text").isEqualTo(14);
+        assertThat(heights.get(1)).as("a push button").isEqualTo(23);
+        assertThat(heights.get(2)).as("a 32px image").isEqualTo(32);
+        assertThat(heights.get(3)).as("wrapped text").isGreaterThan(5 * 13);
+        assertThat(heights.get(4)).isEqualTo(14);
+        assertRowsContainTheirCells(table, 5);
+
+        // The rows follow the column's width and changes of the items.
+        fx(() -> special.setPrefWidth(360));
+        assertThat(rowHeights(table, 5).get(3)).isBetween(26.0, heights.get(3) - 13);
+        fx(() -> table.getItems().set(1, "plain"));
+        assertThat(rowHeights(table, 5).get(1)).isEqualTo(14);
+
+        fx(() -> table.setFixedCellSize(20));
+        assertThat(rowHeights(table, 5)).as("a fixed size wins").containsOnly(20.0);
+    }
+
+    @Test
+    public void tree_table_rows_are_as_high_as_their_cells_and_icons_need() {
+        TreeItem<String> root = new TreeItem<>("plain");
+        root.setExpanded(true);
+        for (String s : List.of("button", "plain", "icon", "wrapped")) {
+            root.getChildren().add(new TreeItem<>(s, "icon".equals(s) ? new Rectangle(32, 32) : null));
+        }
+        TreeTableView<String> table = new TreeTableView<>(root);
+        TreeTableColumn<String, String> text = new TreeTableColumn<>("Text");
+        text.setPrefWidth(150);
+        text.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getValue()));
+        TreeTableColumn<String, String> special = new TreeTableColumn<>("Special");
+        special.setPrefWidth(120);
+        special.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getValue()));
+        special.setCellFactory(c -> new TreeTableCell<>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(!empty && "wrapped".equals(item) ? LONG_TEXT : null);
+                setWrapText(!empty && "wrapped".equals(item));
+                setGraphic(empty ? null : graphicFor(item));
+            }
+        });
+        table.getColumns().addAll(List.of(text, special));
+        show(table);
+
+        List<Double> heights = rowHeights(table, 5);
+        assertThat(heights.get(0)).as("text").isEqualTo(14);
+        assertThat(heights.get(1)).as("a push button").isEqualTo(23);
+        assertThat(heights.get(2)).isEqualTo(14);
+        assertThat(heights.get(3)).as("a 32px icon").isEqualTo(32);
+        assertThat(heights.get(4)).as("wrapped text").isGreaterThan(5 * 13);
+        assertRowsContainTheirCells(table, 5);
+    }
+
+    @Test
+    public void table_rows_keep_their_height_and_indent_through_every_state() {
+        TreeItem<String> root = new TreeItem<>("root");
+        root.setExpanded(true);
+        for (int i = 0; i < 200; i++) root.getChildren().add(new TreeItem<>("item " + i));
+        TreeTableView<String> table = new TreeTableView<>(root);
+        TreeTableColumn<String, String> text = new TreeTableColumn<>("Text");
+        text.setPrefWidth(200);
+        text.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getValue()));
+        table.getColumns().add(text);
+        Button other = new Button("Other");
+        fx(() -> {
+            stage = new Stage();
+            stage.setScene(new Scene(new javafx.scene.layout.VBox(table, other), 420, 300));
+            stage.show();
+        });
+        // Selecting, focusing and scrolling restyle the rows: JavaFX's style
+        // cache must not take their -fx-cell-size or -fx-indent away.
+        for (int round = 0; round < 3; round++) {
+            for (int row : new int[] { 0, 3, 90, 91, 200, 1 }) {
+                fx(() -> {
+                    table.requestFocus();
+                    table.getSelectionModel().clearAndSelect(row);
+                    table.scrollTo(row);
+                });
+                assertStandardRows(table);
+                fx(other::requestFocus);
+                assertStandardRows(table);
+            }
+            fx(() -> root.setExpanded(false));
+            fx(() -> root.setExpanded(true));
+            assertStandardRows(table);
+        }
+    }
+
+    @Test
+    public void an_applications_cell_size_is_the_rows_least_height() {
+        TableView<String> table = new TableView<>();
+        TableColumn<String, String> text = new TableColumn<>("Text");
+        text.setCellValueFactory(d -> new SimpleStringProperty(d.getValue()));
+        table.getColumns().add(text);
+        table.getItems().addAll("a", "b", "c");
+        fx(() -> {
+            stage = new Stage();
+            Scene scene = new Scene(table, 420, 300);
+            scene.getStylesheets().add("data:text/css,.table-row-cell{-fx-cell-size:30px;}");
+            stage.setScene(scene);
+            stage.show();
+        });
+        assertThat(rowHeights(table, 3)).containsOnly(30.0);
+        fx(() -> table.getSelectionModel().select(1));
+        assertThat(rowHeights(table, 3)).containsOnly(30.0);
+    }
+
+    // ---- Helpers ----
+
+    private static Node graphicFor(String item) {
+        return switch (item) {
+            case "button" -> new Button("Press");
+            case "image" -> new Rectangle(32, 32);
+            default -> null;
+        };
+    }
+
+    private static void assertStandardRows(TreeTableView<String> table) {
+        for (IndexedCell<?> row : rows(table)) {
+            assertThat(row.getHeight()).as("height of row " + row.getIndex()).isEqualTo(14);
+            Skin<?> skin = row.getSkin();
+            assertThat(((TreeTableRowSkin<?>) skin).getIndent()).as("indent of row " + row.getIndex()).isEqualTo(19);
+        }
+    }
+
+    private void fx(Runnable action) {
+        robot.interact(action);
+        WaitForAsyncUtils.waitForFxEvents();
+    }
+
+    private void show(Parent root) {
+        fx(() -> {
+            stage = new Stage();
+            stage.setScene(new Scene(root, 520, 400));
+            stage.show();
+        });
+    }
+
+    /** The visible rows with items, from the top. */
+    private static List<IndexedCell<?>> rows(Control table) {
+        List<IndexedCell<?>> rows = new ArrayList<>();
+        for (String selector : List.of(".table-row-cell", ".tree-table-row-cell")) {
+            for (Node n : table.lookupAll(selector)) {
+                if (n instanceof IndexedCell<?> c && c.isVisible() && !c.isEmpty() && c.getParent().isVisible()) rows.add(c);
+            }
+        }
+        rows.sort(Comparator.comparingInt(IndexedCell::getIndex));
+        return rows;
+    }
+
+    private static List<Double> rowHeights(Control table, int count) {
+        List<IndexedCell<?>> rows = rows(table);
+        assertThat(rows).extracting(IndexedCell::getIndex).hasSize(count).doesNotHaveDuplicates();
+        // One under another, without gaps.
+        for (int i = 1; i < count; i++) {
+            assertThat(rows.get(i).getLayoutY()).isEqualTo(rows.get(i - 1).getLayoutY() + rows.get(i - 1).getHeight());
+        }
+        return rows.stream().map(IndexedCell::getHeight).toList();
+    }
+
+    private static void assertRowsContainTheirCells(Control table, int count) {
+        for (IndexedCell<?> row : rows(table)) {
+            for (Node cell : row.getChildrenUnmodifiable()) {
+                if (!(cell instanceof IndexedCell<?> c)) continue;
+                for (Node n : c.getChildrenUnmodifiable()) {
+                    if (n instanceof javafx.scene.text.Text t && t.getText().isEmpty()) continue;
+                    Bounds b = row.sceneToLocal(n.localToScene(n.getLayoutBounds()));
+                    // (The text's line box overhangs by its empty last pixel.)
+                    assertThat(b.getMinY()).as(n + " in row " + row.getIndex()).isGreaterThanOrEqualTo(-1.5);
+                    assertThat(b.getMaxY()).as(n + " in row " + row.getIndex()).isLessThanOrEqualTo(row.getHeight() + 1.5);
+                }
+            }
+        }
+    }
+}

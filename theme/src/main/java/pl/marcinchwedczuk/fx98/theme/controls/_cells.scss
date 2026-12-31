@@ -163,7 +163,7 @@
 
 // Tables: rows of plain cells, no grid lines (Windows' list views in report
 // view draw none); rows text + 1 = 14px high (comctl32 listview.c), the text
-// 5px in.
+// 5px in. The rows' skins make a row higher when a cell needs it.
 .table-view,
 .tree-table-view {
     -fx-table-cell-border-color: transparent;
@@ -183,6 +183,14 @@
     &:filled:selected {
         @include list-row-selected;
     }
+}
+
+.table-row-cell {
+    -fx-skin: "pl.marcinchwedczuk.fx98.theme.skins.Fx98TableRowSkin";
+}
+
+.tree-table-row-cell {
+    -fx-skin: "pl.marcinchwedczuk.fx98.theme.skins.Fx98TreeTableRowSkin";
 }
 
 .table-cell,
@@ -321,6 +329,12 @@
     -fx-text-fill: c(window-text);
     -fx-highlight-fill: c(highlight);
     -fx-highlight-text-fill: c(highlight-text);
+}
+
+// No higher than the row, or the rows below would move when editing starts.
+.table-cell > .text-field,
+.tree-table-cell > .text-field {
+    -fx-padding: 1px 2px $text-line-correction;   // 1 + 14 - 1 = 14px
 }
 
 // Check box cells: centred, no label.

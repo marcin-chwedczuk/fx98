@@ -8,9 +8,6 @@ the sample pages.
 
 ### Cut-off content
 
-3. **Table and tree table rows are always 14px high**, cutting off buttons,
-   images and wrapped text. TableRowSkinBase doesn't ask the cells when
-   `-fx-cell-size` is below 24px. Needs row skins: max(14px, the cells' pref).
 4. **Tool bar buttons and tabs don't grow.** `-fx-pref-height: 22px` in
    _tool-bar.scss and `-fx-tab-max-height: 16px` in _tab-pane.scss cut off
    larger icons and fonts. Check the demo's tool bars and all four tab sides.
