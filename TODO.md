@@ -5,6 +5,9 @@
 - TextArea with scroll bars: after a click on the track to scroll to a position,
   the track sometimes stays black. It should be black only while the mouse is
   held down (`.track:pressed` in `_scroll-bar.scss`).
+- The stock icons in dialogs aren't centred in their bubbles, and the question
+  mark looks strange and needs redrawing. Only the warning icon looks acceptable
+  (`MessageBox.createIcon`; also check JavaFX dialogs' icons in `_dialogs.scss`).
 
 ## Found in the code review of 2026-12-30
 
