@@ -1,5 +1,6 @@
 package pl.marcinchwedczuk.fx98.controls;
 
+import javafx.geometry.Dimension2D;
 import javafx.geometry.Rectangle2D;
 
 /**
@@ -19,6 +20,23 @@ interface FrameHost {
 
     /** Where a maximized window goes. */
     Rectangle2D maximizedBounds();
+
+    /** The smallest size the host allows; the window has its own minimum besides. */
+    default Dimension2D minSize() {
+        return new Dimension2D(0, 0);
+    }
+
+    default Dimension2D maxSize() {
+        return new Dimension2D(Double.MAX_VALUE, Double.MAX_VALUE);
+    }
+
+    /** Whether the user can maximize the window, if the window allows it. */
+    default boolean canMaximize() {
+        return true;
+    }
+
+    /** Ends the host's own maximized state, if it is in one; the window's normal bounds are set next. */
+    default void beforeRestore() { }
 
     void minimize(WindowFrame frame);
 

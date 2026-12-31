@@ -8,7 +8,8 @@ import javafx.collections.FXCollections;
 import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 import javafx.geometry.Insets;
-import javafx.scene.layout.Region;
+import javafx.scene.Node;
+import javafx.scene.layout.Pane;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -25,12 +26,16 @@ import java.util.List;
  * <p>The grip hides while the enclosing {@link WindowFrame} is maximized or
  * isn't sizable.
  *
+ * <p>A node added to {@link #getChildren()} is added to the {@linkplain
+ * #getPanes() panes}, in a pane of its own if it isn't one.
+ *
  * <p>Style class {@code status-bar}; the simple pane has {@code simple}.
  */
-public class StatusBar extends Region {
+public class StatusBar extends Pane {
     private static final double GAP = 2;
 
     private final ObservableList<StatusBarPane> panes = FXCollections.observableArrayList();
+    private boolean rebuilding;
     private final StatusBarPane simplePane = new StatusBarPane();
     private final SizeGrip grip = new SizeGrip();
     private final StringProperty simpleText = new SimpleStringProperty(this, "simpleText") {
@@ -60,6 +65,7 @@ public class StatusBar extends Region {
     }
 
     public ObservableList<StatusBarPane> getPanes() {
+        settle();
         return panes;
     }
 
@@ -81,14 +87,43 @@ public class StatusBar extends Region {
     }
 
     private void rebuildChildren() {
-        List<javafx.scene.Node> children = new ArrayList<>();
-        if (isSimple()) children.add(simplePane);
-        else children.addAll(panes);
-        children.add(grip);
-        getChildren().setAll(children);
+        List<Node> nodes = new ArrayList<>();
+        if (isSimple()) nodes.add(simplePane);
+        else nodes.addAll(panes);
+        nodes.add(grip);
+        if (nodes.equals(getChildren())) return;
+        boolean before = rebuilding;
+        rebuilding = true;
+        try {
+            getChildren().setAll(nodes);
+        } finally {
+            rebuilding = before;
+        }
+    }
+
+    /**
+     * Brings the panes in step with {@link #getChildren()}, which FXML and Scene
+     * Builder add to. (Not from a listener: a JavaFX list can't be changed there.)
+     */
+    private void settle() {
+        if (rebuilding) return;
+        rebuilding = true;
+        try {
+            // While simple text shows, the panes aren't children, so they stay.
+            List<StatusBarPane> now = new ArrayList<>(isSimple() ? panes : List.of());
+            for (Node child : List.copyOf(getChildren())) {
+                if (child == grip || child == simplePane) continue;
+                now.add(child instanceof StatusBarPane pane ? pane : new StatusBarPane("", child));
+            }
+            if (!now.equals(panes)) panes.setAll(now);
+            rebuildChildren();
+        } finally {
+            rebuilding = false;
+        }
     }
 
     private List<StatusBarPane> shownPanes() {
+        settle();
         if (isSimple()) return List.of(simplePane);
         List<StatusBarPane> shown = new ArrayList<>();
         for (StatusBarPane p : panes) {

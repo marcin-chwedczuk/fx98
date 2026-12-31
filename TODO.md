@@ -7,9 +7,6 @@ What is left of it; the serious bugs are fixed. Fix with a regression test;
 
 Theme:
 
-- fx98 doesn't define many of Modena's colour names (`-fx-outer-border`,
-  `-fx-body-color`, `-fx-default-button`, `CHART_COLOR_1`...), so application
-  CSS using them breaks.
 - Disabled buttons and menu items keep full-colour images.
 - Tree scrolling slows down badly once most rows' height differs in parity from
   the first one's, e.g. after a font size change (Fx98TreeCellSkin.rowTopParity).
@@ -27,17 +24,14 @@ Theme:
 
 Controls:
 
-- WindowFrame.attach() erases the frame's title when the stage has none.
-- The frame ignores the stage's resizable (set before decorating), maximized,
-  iconified and min/max sizes.
-- Decorating a stage twice loses Alt+F4 and Alt+Space; decorating a dialog twice
-  makes its second show() throw.
+- The frame's `minimized` doesn't follow the stage's iconified, and the maximize
+  button doesn't set the stage's `maximized`.
 - WindowFrame overwrites its content's `visible` on every state change.
 - MDI in desktop mode: maximizing a window un-maximizes the others; Ctrl+F6
   activates minimized (hidden) ones; a window closed while minimized reopens
   invisible.
 - MDI: tiling before the first layout gives 0x0 children; a reopened maximized
-  child mixes with normal ones; open() of an open window throws; a child with
+  child mixes with normal ones; a child with
   nothing focusable leaves the focus in the previous one; two desktops in a
   scene both handle Ctrl+F4.
 - Rebar doesn't follow changes of `breakBefore` or a band's visibility.
@@ -45,9 +39,8 @@ Controls:
   titles vanish.
 - A lost mouse release leaves a caption drag on.
 - A dialog taller than its owner can open with its caption off the screen.
-- DialogWindow.setContent(null) throws; setDefaultButton() while another button
+- DialogWindow.setDefaultButton() while another button
   has the focus leaves two default buttons.
-- A second MessageBox `Shown.showAndWait()` can return the previous answer.
 - Right-to-left: resizing a frame by its right edge goes the wrong way.
 - MdiWindow.setBounds() while maximized is lost on restore; an icon changed
   while maximized doesn't reach the MdiMenuBar.
@@ -154,14 +147,3 @@ it was unclear or our reading of it disagreed.
   also ends it on a mouse click and lets the mouse drag the outline.
 - A maximized top-level window doesn't follow a screen change (resolution,
   moving between monitors) until it is restored and maximized again.
-- A close request from the system (for example the task bar's Close) goes to
-  the stage and skips the frame's `onCloseRequest`, so the frame can't veto it
-  (and a DialogWindow's cancel button isn't pressed). When fixing it, make sure
-  no handler runs twice for the frame's own close button.
-- Scene Builder refuses drops onto our containers (`GroupBox`, `StatusBar`,
-  `Rebar`, `RebarBand`, `MdiDesktop`, `MdiWindow`, `WindowFrame`); the templates
-  in `docs/scene-builder` work around it. A public `children` property on a
-  `Region` isn't enough (tried with Scene Builder 26): the class must extend
-  `Pane`. Then `getChildren()` is public and mixes our own parts (frame, title,
-  size grip) with the user's children, so children added there would have to go
-  to `content`, `panes`, `bands` or `windows`. It changes the public API.

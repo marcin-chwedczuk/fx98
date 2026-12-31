@@ -14,13 +14,13 @@
     <!-- The desktop comes first, so that the menu bar can refer to it. -->
     <center>
         <MdiDesktop fx:id="mdiDesktop">
-            <windows>
+            <children>
                 <MdiWindow title="Document 1">
-                    <content>
+                    <children>
                         <AnchorPane/>
-                    </content>
+                    </children>
                 </MdiWindow>
-            </windows>
+            </children>
         </MdiDesktop>
     </center>
     <top>
@@ -37,9 +37,9 @@
     </top>
     <bottom>
         <StatusBar>
-            <panes>
+            <children>
                 <StatusBarPane grow="true" text="Ready"/>
-            </panes>
+            </children>
         </StatusBar>
     </bottom>
 </BorderPane>

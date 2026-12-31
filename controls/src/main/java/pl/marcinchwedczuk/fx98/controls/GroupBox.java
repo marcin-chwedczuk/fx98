@@ -7,6 +7,7 @@ import javafx.geometry.Insets;
 import javafx.geometry.Orientation;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
+import javafx.scene.layout.Pane;
 import javafx.scene.layout.Region;
 
 /**
@@ -16,13 +17,17 @@ import javafx.scene.layout.Region;
  *
  * <p>Style class {@code group-box}, with {@code frame} (the etched edge) and
  * {@code title}; the padding is the room between the frame and the content.
+ *
+ * <p>It holds one node, its {@linkplain #contentProperty() content}: a node
+ * added to {@link #getChildren()} replaces it. Use a layout pane for more.
  */
-public class GroupBox extends Region {
+public class GroupBox extends Pane {
     private static final double TITLE_X = 6;
 
     private final Label title = new Label();
     private final Region frame = new Region();
     private final ObjectProperty<Node> content = new SimpleObjectProperty<>(this, "content");
+    private final ContentChild contentChild = new ContentChild(this, content, frame, title);
 
     public GroupBox() {
         this("", null);
@@ -34,11 +39,6 @@ public class GroupBox extends Region {
         this.title.getStyleClass().add("title");
         this.title.setMnemonicParsing(true);
         this.title.setText(title);
-        getChildren().addAll(frame, this.title);
-        this.content.addListener((obs, old, now) -> {
-            if (old != null) getChildren().remove(old);
-            if (now != null) getChildren().add(now);
-        });
         setContent(content);
     }
 
@@ -46,8 +46,11 @@ public class GroupBox extends Region {
     public final String getTitle() { return title.getText(); }
     public final void setTitle(String value) { title.setText(value); }
 
-    public final ObjectProperty<Node> contentProperty() { return content; }
-    public final Node getContent() { return content.get(); }
+    public final ObjectProperty<Node> contentProperty() {
+        contentChild.settle();
+        return content;
+    }
+    public final Node getContent() { return contentProperty().get(); }
     public final void setContent(Node value) { content.set(value); }
 
     /** The title label, e.g. for {@link Label#setLabelFor}. */

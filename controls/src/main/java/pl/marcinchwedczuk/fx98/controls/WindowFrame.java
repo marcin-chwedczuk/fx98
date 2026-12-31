@@ -29,6 +29,7 @@ import javafx.scene.input.KeyCombination;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
+import javafx.scene.layout.Pane;
 import javafx.scene.layout.Region;
 import javafx.scene.shape.Rectangle;
 import javafx.stage.Stage;
@@ -51,10 +52,13 @@ import javafx.stage.WindowEvent;
  * thickness with {@code -fx-padding}. The <b>?</b> button shows only on a
  * window without minimize and maximize buttons, as on Windows.
  *
+ * <p>It holds one node, its content: a node added to {@link #getChildren()}
+ * replaces it.
+ *
  * <p>Style class {@code window-frame}; pseudo-classes {@code :active},
  * {@code :sizable}, {@code :maximized}, {@code :minimized}.
  */
-public class WindowFrame extends Region {
+public class WindowFrame extends Pane {
     private static final PseudoClass ACTIVE = PseudoClass.getPseudoClass("active");
     private static final PseudoClass SIZABLE = PseudoClass.getPseudoClass("sizable");
     private static final PseudoClass MAXIMIZED = PseudoClass.getPseudoClass("maximized");
@@ -90,6 +94,7 @@ public class WindowFrame extends Region {
     private final StringProperty title = new SimpleStringProperty(this, "title", "");
     private final ObjectProperty<Node> icon = new SimpleObjectProperty<>(this, "icon");
     private final ObjectProperty<Node> content = new SimpleObjectProperty<>(this, "content");
+    private final ContentChild contentChild = new ContentChild(this, content, titleBar);
     private final BooleanProperty active = new SimpleBooleanProperty(this, "active", true);
     private final BooleanProperty sizable = new SimpleBooleanProperty(this, "sizable", true);
     private final BooleanProperty minimizable = new SimpleBooleanProperty(this, "minimizable", true);
@@ -112,6 +117,7 @@ public class WindowFrame extends Region {
     };
     /** The next event dispatched to this frame is its own FrameEvent, which its parents don't see. */
     private boolean firingFrameEvent;
+    private int askingToClose;
 
     FrameHost host;
     private Rectangle2D restoreBounds;
@@ -131,20 +137,14 @@ public class WindowFrame extends Region {
 
     public WindowFrame(String title, Node content) {
         getStyleClass().add("window-frame");
-        getChildren().add(titleBar);
         setTitle(title);
 
         titleBar.title.textProperty().bind(this.title);
         icon.addListener((obs, old, now) -> titleBar.setIcon(now));
         this.content.addListener((obs, old, now) -> {
-            if (old != null) {
-                getChildren().remove(old);
-                old.setClip(null);
-            }
-            if (now != null) {
-                getChildren().add(now);
-                now.setClip(contentClip);
-            }
+            // (Another frame may have the old one by now.)
+            if (old != null && old.getClip() == contentClip) old.setClip(null);
+            if (now != null) now.setClip(contentClip);
         });
         setContent(content);
 
@@ -220,7 +220,16 @@ public class WindowFrame extends Region {
      * <p>The frame takes the stage's title, closes it (after its own and the
      * stage's close request handlers), minimizes it to the dock or task bar,
      * maximizes it to the screen's work area, and is active while the stage
-     * has the focus. Alt+Space opens the system menu, Alt+F4 closes.
+     * has the focus. Alt+Space opens the system menu, Alt+F4 closes. When the
+     * system asks the stage to close, the frame's close request handlers run
+     * too, before the stage's.
+     *
+     * <p>The frame follows the stage's {@code resizable} (a stage that isn't has
+     * a dialog frame and can't be maximized by the user), {@code maximized} and
+     * minimum and maximum size. The other way, the maximize button doesn't set
+     * the stage's {@code maximized}: use {@link #maximizedProperty()}.
+     *
+     * <p>Decorating a stage again puts a new frame in place of the old one.
      */
     public static WindowFrame decorate(Stage stage, Node content) {
         return decorate(stage, content, StageStyle.TRANSPARENT);
@@ -251,6 +260,8 @@ public class WindowFrame extends Region {
      *
      * <p>As there, the stage is {@link StageStyle#TRANSPARENT}, with no
      * shadow; see {@link #decorate(Dialog, StageStyle)} to keep it.
+     *
+     * <p>A dialog that has a frame already keeps it, and it is returned.
      */
     public static WindowFrame decorate(Dialog<?> dialog) {
         return decorate(dialog, StageStyle.TRANSPARENT);
@@ -266,6 +277,8 @@ public class WindowFrame extends Region {
         if (scene == null || !(scene.getWindow() instanceof Stage stage)) {
             throw new IllegalStateException("The dialog has no stage of its own");
         }
+        StageHost existing = StageHost.of(stage);
+        if (existing != null) return existing.frame();
         if (stage.isShowing()) {
             throw new IllegalStateException("Decorate the dialog before it is shown");
         }
@@ -302,7 +315,7 @@ public class WindowFrame extends Region {
         if (style != StageStyle.UNDECORATED && style != StageStyle.TRANSPARENT) {
             throw new IllegalArgumentException("A frame needs an UNDECORATED or TRANSPARENT stage, not " + style);
         }
-        if (!stage.isShowing()) stage.initStyle(style);
+        if (!stage.isShowing() && stage.getStyle() != style) stage.initStyle(style);
         Scene scene = stage.getScene();
         if (scene == null) stage.setScene(new Scene(frame));
         else scene.setRoot(frame);
@@ -321,8 +334,11 @@ public class WindowFrame extends Region {
     public final void setIcon(Node value) { icon.set(value); }
 
     /** The client area. */
-    public final ObjectProperty<Node> contentProperty() { return content; }
-    public final Node getContent() { return content.get(); }
+    public final ObjectProperty<Node> contentProperty() {
+        contentChild.settle();
+        return content;
+    }
+    public final Node getContent() { return contentProperty().get(); }
     public final void setContent(Node value) { content.set(value); }
 
     /** Drawn with the active caption colours. Hosts keep it in step with the focus. */
@@ -390,10 +406,29 @@ public class WindowFrame extends Region {
 
     /** Asks to close the window: the close request handler may veto it. */
     public void close() {
-        if (!isClosable()) return;
-        FrameEvent request = fireFrameEvent(FrameEvent.CLOSE_REQUEST);
-        if (request.isConsumed()) return;
-        if (host != null) host.close(this);
+        if (host == null) requestClose();
+        else if (requestClose()) host.close(this);
+    }
+
+    /** Runs the close request handlers. Whether the window may close. */
+    boolean requestClose() {
+        if (!isClosable()) return false;
+        askingToClose++;
+        try {
+            return !fireFrameEvent(FrameEvent.CLOSE_REQUEST).isConsumed();
+        } finally {
+            askingToClose--;
+        }
+    }
+
+    /** Whether a close request handler is running now (it may be showing a dialog). */
+    boolean isAskingToClose() {
+        return askingToClose > 0;
+    }
+
+    /** Whether the user can maximize the window. */
+    boolean canMaximize() {
+        return isMaximizable() && (host == null || host.canMaximize());
     }
 
     public void maximize() {
@@ -418,6 +453,7 @@ public class WindowFrame extends Region {
         }
         if (!isMaximized()) return;
         maximized.set(false);
+        host.beforeRestore();
         if (restoreBounds != null) {
             host.setBounds(restoreBounds.getMinX(), restoreBounds.getMinY(),
                     restoreBounds.getWidth(), restoreBounds.getHeight());
@@ -511,7 +547,7 @@ public class WindowFrame extends Region {
         MenuItem move = item("_Move", null, !max, () -> beginKeyboardGesture(Gesture.MOVE));
         MenuItem size = item("_Size", null, isSizable() && !max && !min, () -> beginKeyboardGesture(Gesture.SE));
         MenuItem minimize = item("Mi_nimize", CaptionButton.Kind.MINIMIZE, isMinimizable() && !min, this::minimize);
-        MenuItem maximize = item("Ma_ximize", CaptionButton.Kind.MAXIMIZE, isMaximizable() && !max, this::maximize);
+        MenuItem maximize = item("Ma_ximize", CaptionButton.Kind.MAXIMIZE, canMaximize() && !max, this::maximize);
         MenuItem close = item("_Close", CaptionButton.Kind.CLOSE, isClosable(), this::close);
         close.getStyleClass().add("default-item");
         String shortcut = host == null ? "Alt+F4" : host.closeShortcut();
@@ -538,13 +574,13 @@ public class WindowFrame extends Region {
 
     // ---- Moving and sizing ----
 
-    private void updateState() {
+    void updateState() {
         boolean boxes = isMinimizable() || isMaximizable();
         titleBar.minButton.setVisible(boxes);
         titleBar.maxButton.setVisible(boxes);
         titleBar.helpButton.setVisible(isHelpButton() && !boxes);
         titleBar.minButton.setDisable(!isMinimizable());
-        titleBar.maxButton.setDisable(!isMaximizable());
+        titleBar.maxButton.setDisable(!canMaximize());
         titleBar.closeButton.setDisable(!isClosable());
         titleBar.minButton.setKind(isMinimized() ? CaptionButton.Kind.RESTORE : CaptionButton.Kind.MINIMIZE);
         titleBar.maxButton.setKind(isMaximized() && !isMinimized() ? CaptionButton.Kind.RESTORE : CaptionButton.Kind.MAXIMIZE);
@@ -627,17 +663,19 @@ public class WindowFrame extends Region {
             host.setBounds(Math.round(x + dx), Math.round(y + dy), w, h);
             return;
         }
-        double minW = minWidth(-1);
-        double minH = minHeight(-1);
-        if (g.right()) w = Math.max(minW, w + dx);
-        if (g.bottom()) h = Math.max(minH, h + dy);
+        double minW = Math.max(minWidth(-1), host.minSize().getWidth());
+        double minH = Math.max(minHeight(-1), host.minSize().getHeight());
+        double maxW = Math.max(minW, host.maxSize().getWidth());
+        double maxH = Math.max(minH, host.maxSize().getHeight());
+        if (g.right()) w = Math.clamp(w + dx, minW, maxW);
+        if (g.bottom()) h = Math.clamp(h + dy, minH, maxH);
         if (g.left()) {
-            double nw = Math.max(minW, w - dx);
+            double nw = Math.clamp(w - dx, minW, maxW);
             x += w - nw;
             w = nw;
         }
         if (g.top()) {
-            double nh = Math.max(minH, h - dy);
+            double nh = Math.clamp(h - dy, minH, maxH);
             y += h - nh;
             h = nh;
         }

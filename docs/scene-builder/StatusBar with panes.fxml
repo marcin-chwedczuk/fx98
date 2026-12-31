@@ -4,9 +4,9 @@
 <?import pl.marcinchwedczuk.fx98.controls.StatusBarPane?>
 
 <StatusBar xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml">
-    <panes>
+    <children>
         <StatusBarPane grow="true" text="Ready"/>
         <StatusBarPane prefWidth="80" text="Pane 2"/>
         <StatusBarPane prefWidth="80" text="Pane 3"/>
-    </panes>
+    </children>
 </StatusBar>

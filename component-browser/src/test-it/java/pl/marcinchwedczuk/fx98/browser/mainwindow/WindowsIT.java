@@ -1,6 +1,7 @@
 package pl.marcinchwedczuk.fx98.browser.mainwindow;
 
 import javafx.application.Platform;
+import javafx.event.ActionEvent;
 import javafx.event.Event;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.Node;
@@ -16,6 +17,7 @@ import javafx.scene.control.SplitPane;
 import javafx.scene.control.TextField;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
+import javafx.scene.input.MouseButton;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
@@ -23,6 +25,7 @@ import javafx.scene.text.Text;
 import javafx.stage.Screen;
 import javafx.stage.Stage;
 import javafx.stage.Window;
+import javafx.stage.WindowEvent;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -510,6 +513,299 @@ public class WindowsIT {
             }
             window = new MdiWindow(name, content);
         }
+    }
+
+    // ---- The stage's own settings ----
+
+    @Test
+    public void a_frame_keeps_its_title_when_the_stage_has_none() {
+        fx(() -> {
+            Stage stage = stage();
+            WindowFrame frame = new WindowFrame("Mine", new Label("content"));
+            WindowFrame.attach(stage, frame);
+            assertThat(frame.getTitle()).isEqualTo("Mine");
+            assertThat(stage.getTitle()).isEqualTo("Mine");
+            stage.setTitle("New");
+            assertThat(frame.getTitle()).isEqualTo("New");
+
+            Stage titled = stage();
+            titled.setTitle("The stage's");
+            WindowFrame other = new WindowFrame("Mine", null);
+            WindowFrame.attach(titled, other);
+            assertThat(other.getTitle()).isEqualTo("The stage's");
+        });
+    }
+
+    @Test
+    public void a_frame_follows_the_stages_resizable() {
+        fx(() -> {
+            Stage stage = stage();
+            stage.setResizable(false);
+            WindowFrame frame = WindowFrame.decorate(stage, new Label("content"));
+            assertThat(frame.isSizable()).isFalse();
+            assertThat(frame.getCaptionButton(CaptionButton.Kind.MAXIMIZE).isDisabled()).isTrue();
+            stage.setResizable(true);
+            assertThat(frame.isSizable()).isTrue();
+            assertThat(frame.getCaptionButton(CaptionButton.Kind.MAXIMIZE).isDisabled()).isFalse();
+        });
+    }
+
+    @Test
+    public void a_frame_follows_the_stages_maximized() {
+        for (boolean beforeShowing : new boolean[]{true, false}) {
+            for (boolean restoredByStage : new boolean[]{true, false}) {
+                String name = "before showing " + beforeShowing + ", restored by the stage " + restoredByStage;
+                Stage[] stage = new Stage[1];
+                WindowFrame[] frame = new WindowFrame[1];
+                fx(() -> {
+                    stage[0] = stage();
+                    frame[0] = WindowFrame.decorate(stage[0], new StackPane());
+                    if (beforeShowing) stage[0].setMaximized(true);
+                    ((Region) frame[0].getContent()).setPrefSize(300, 200);
+                    stage[0].show();
+                });
+                double[] normal = new double[2];
+                fx(() -> {
+                    normal[0] = frame[0].prefWidth(-1);
+                    if (!beforeShowing) {
+                        normal[0] = stage[0].getWidth();
+                        normal[1] = stage[0].getX();
+                        stage[0].setMaximized(true);
+                    }
+                });
+                fx(() -> {
+                    assertThat(frame[0].isMaximized()).as(name).isTrue();
+                    assertThat(stage[0].getWidth()).as(name).isEqualTo(Screen.getPrimary().getVisualBounds().getWidth());
+                    if (restoredByStage) stage[0].setMaximized(false);
+                    else frame[0].restore();
+                });
+                fx(() -> { });
+                fx(() -> {
+                    assertThat(frame[0].isMaximized()).as(name).isFalse();
+                    assertThat(stage[0].isMaximized()).as(name).isFalse();
+                    frame[0].applyCss();
+                    if (beforeShowing) assertThat(stage[0].getWidth()).as(name).isBetween(300.0, 320.0);
+                    else {
+                        assertThat(stage[0].getWidth()).as(name).isEqualTo(normal[0]);
+                        assertThat(stage[0].getX()).as(name).isEqualTo(normal[1]);
+                    }
+                    stage[0].hide();
+                });
+            }
+        }
+    }
+
+    @Test
+    public void a_stage_maximized_after_its_frame_was_restores_to_the_normal_size() {
+        for (boolean restoredByStage : new boolean[]{true, false}) {
+            Stage[] stage = new Stage[1];
+            WindowFrame[] frame = new WindowFrame[1];
+            fx(() -> {
+                stage[0] = stage();
+                frame[0] = WindowFrame.decorate(stage[0], new Label("content"));
+                stage[0].setWidth(300);
+                stage[0].setHeight(200);
+                stage[0].show();
+            });
+            fx(frame[0]::maximize);
+            fx(() -> stage[0].setMaximized(true));
+            fx(() -> {
+                if (restoredByStage) stage[0].setMaximized(false);
+                else frame[0].restore();
+            });
+            fx(() -> { });
+            fx(() -> {
+                assertThat(frame[0].isMaximized()).isFalse();
+                assertThat(stage[0].getWidth()).isEqualTo(300);
+                assertThat(stage[0].getHeight()).isEqualTo(200);
+                stage[0].hide();
+            });
+        }
+    }
+
+    @Test
+    public void resizing_stops_at_the_stages_minimum_and_maximum_size() {
+        Stage[] stage = new Stage[1];
+        fx(() -> {
+            stage[0] = stage();
+            WindowFrame.decorate(stage[0], new StackPane());
+            stage[0].setX(200);
+            stage[0].setY(200);
+            stage[0].setWidth(300);
+            stage[0].setHeight(200);
+            stage[0].setMinWidth(250);
+            stage[0].setMaxWidth(350);
+            stage[0].setMinHeight(150);
+            stage[0].setMaxHeight(220);
+            stage[0].show();
+        });
+        // By the left edge, whose other side must stay where it is.
+        robot.drag(201.0, 300.0, MouseButton.PRIMARY).dropTo(401.0, 300.0);
+        fx(() -> {
+            assertThat(stage[0].getWidth()).isEqualTo(250);
+            assertThat(stage[0].getX()).isEqualTo(250);
+        });
+        robot.drag(251.0, 300.0, MouseButton.PRIMARY).dropTo(51.0, 300.0);
+        fx(() -> {
+            assertThat(stage[0].getWidth()).isEqualTo(350);
+            assertThat(stage[0].getX()).isEqualTo(150);
+        });
+        robot.drag(498.0, 398.0, MouseButton.PRIMARY).dropTo(600.0, 600.0);
+        fx(() -> assertThat(stage[0].getHeight()).isEqualTo(220));
+        robot.drag(498.0, 418.0, MouseButton.PRIMARY).dropTo(480.0, 210.0);
+        fx(() -> assertThat(stage[0].getHeight()).isEqualTo(150));
+    }
+
+    // ---- Closing by the system ----
+
+    @Test
+    public void a_close_request_of_the_system_asks_the_frame_once() {
+        List<String> calls = new ArrayList<>();
+        Stage[] stage = new Stage[1];
+        WindowFrame[] frame = new WindowFrame[1];
+        boolean[] keepOpen = {true};
+        fx(() -> {
+            stage[0] = stage();
+            frame[0] = WindowFrame.decorate(stage[0], new Label("content"));
+            frame[0].setOnCloseRequest(e -> {
+                calls.add("frame");
+                if (keepOpen[0]) e.consume();
+            });
+            stage[0].setOnCloseRequest(e -> calls.add("stage"));
+            stage[0].show();
+        });
+        fx(() -> systemClose(stage[0]));
+        fx(() -> {
+            assertThat(stage[0].isShowing()).isTrue();
+            assertThat(calls).containsExactly("frame");
+            calls.clear();
+            keepOpen[0] = false;
+            systemClose(stage[0]);
+            assertThat(stage[0].isShowing()).isFalse();
+            assertThat(calls).containsExactly("frame", "stage");
+
+            calls.clear();
+            stage[0].show();
+            frame[0].close();
+            assertThat(stage[0].isShowing()).isFalse();
+            assertThat(calls).as("the frame's own close button").containsExactly("frame", "stage");
+
+            calls.clear();
+            stage[0].show();
+            frame[0].setClosable(false);
+            systemClose(stage[0]);
+            assertThat(stage[0].isShowing()).as("not closable").isTrue();
+            assertThat(calls).isEmpty();
+        });
+    }
+
+    @Test
+    public void a_second_close_request_doesnt_close_a_window_that_is_still_asking() {
+        fx(() -> {
+            Stage stage = stage();
+            WindowFrame frame = WindowFrame.decorate(stage, new Label("content"));
+            frame.setOnCloseRequest(e -> {
+                // As from the event loop of a "Save changes?" box.
+                systemClose(stage);
+                assertThat(stage.isShowing()).isTrue();
+                e.consume();
+            });
+            stage.show();
+            frame.close();
+            assertThat(stage.isShowing()).isTrue();
+        });
+    }
+
+    @Test
+    public void a_close_request_of_the_system_presses_a_dialogs_cancel_button() {
+        boolean[] cancelled = new boolean[1];
+        fx(() -> {
+            DialogWindow dialog = dialog(new TextField());
+            dialog.getButtonBar().getChildren().get(1).addEventHandler(ActionEvent.ACTION, e -> cancelled[0] = true);
+            dialog.show();
+            systemClose(dialog.getStage());
+            assertThat(cancelled[0]).isTrue();
+            assertThat(dialog.getStage().isShowing()).isFalse();
+            assertThat(dialog.getResult()).contains(ButtonType.CANCEL);
+        });
+    }
+
+    // ---- Decorating twice, empty dialogs, old answers ----
+
+    @Test
+    public void a_stage_decorated_again_has_the_keys_of_its_new_frame() {
+        Stage[] stage = new Stage[1];
+        WindowFrame[] frames = new WindowFrame[2];
+        int[] asked = new int[2];
+        fx(() -> {
+            stage[0] = stage();
+            stage[0].setTitle("Title");
+            Label content = new Label("content");
+            frames[0] = WindowFrame.decorate(stage[0], content);
+            frames[1] = WindowFrame.decorate(stage[0], content);
+            for (int i = 0; i < 2; i++) {
+                int n = i;
+                frames[i].setOnCloseRequest(e -> asked[n]++);
+            }
+            stage[0].show();
+            stage[0].setTitle("Changed");
+            assertThat(frames[1].getTitle()).isEqualTo("Changed");
+            assertThat(frames[0].getTitle()).isEqualTo("Title");
+            assertThat(frames[1].getContent()).isSameAs(content);
+            Event.fireEvent(frames[1], new KeyEvent(KeyEvent.KEY_PRESSED, "", "", KeyCode.F4,
+                    false, false, true, false));
+            assertThat(asked).containsExactly(0, 1);
+            assertThat(stage[0].isShowing()).isFalse();
+            // Also once it has been shown.
+            WindowFrame third = WindowFrame.decorate(stage[0], new Label("third"));
+            stage[0].show();
+            assertThat(stage[0].getScene().getRoot()).isSameAs(third);
+        });
+    }
+
+    @Test
+    public void a_dialog_decorated_again_keeps_its_frame_and_shows_again() {
+        fx(() -> {
+            Alert alert = new Alert(Alert.AlertType.INFORMATION, "Text", ButtonType.OK);
+            WindowFrame frame = WindowFrame.decorate(alert);
+            assertThat(WindowFrame.decorate(alert)).isSameAs(frame);
+            for (int i = 0; i < 2; i++) {
+                alert.show();
+                assertThat(frame.getContent()).isSameAs(alert.getDialogPane());
+                assertThat(WindowFrame.decorate(alert)).isSameAs(frame);
+                alert.close();
+                assertThat(frame.getContent()).isNull();
+            }
+        });
+    }
+
+    @Test
+    public void a_dialog_can_have_no_content() {
+        fx(() -> {
+            DialogWindow dialog = dialog(new Label("content"));
+            dialog.setContent(null);
+            assertThat(((StackPane) dialog.getRoot().getCenter()).getChildren()).isEmpty();
+            dialog.show();
+            dialog.close();
+        });
+    }
+
+    @Test
+    public void a_message_box_shown_again_forgets_its_last_answer() {
+        fx(() -> {
+            MessageBox.Shown box = MessageBox.create(null, "Text", "fx98", MessageBox.Buttons.YES_NO_CANCEL, null, 0);
+            Stage stage = box.dialog().getStage();
+            stages.add(stage);
+            Platform.runLater(() -> ((Button) box.dialog().getButtonBar().getChildren().getFirst()).fire());
+            assertThat(box.showAndWait()).isEqualTo(MessageBox.Result.YES);
+            Platform.runLater(stage::hide);
+            assertThat(box.showAndWait()).isEqualTo(MessageBox.Result.CANCEL);
+        });
+    }
+
+    /** What JavaFX does when the task bar, the Dock or Cmd+Q closes a window. */
+    private static void systemClose(Stage stage) {
+        Event.fireEvent(stage, new WindowEvent(stage, WindowEvent.WINDOW_CLOSE_REQUEST));
     }
 
     private void fx(Runnable action) {

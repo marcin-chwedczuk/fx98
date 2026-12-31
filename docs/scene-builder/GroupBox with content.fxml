@@ -5,11 +5,11 @@
 <?import pl.marcinchwedczuk.fx98.controls.GroupBox?>
 
 <GroupBox title="Group" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml">
-    <content>
+    <children>
         <VBox prefHeight="80" prefWidth="160" spacing="6">
             <padding>
                 <Insets bottom="4" left="4" right="4" top="4"/>
             </padding>
         </VBox>
-    </content>
+    </children>
 </GroupBox>

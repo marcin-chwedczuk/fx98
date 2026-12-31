@@ -61,7 +61,7 @@ final class TitleBar extends Region {
             if (e.getButton() == MouseButton.PRIMARY) {
                 if (e.getClickCount() == 2) {
                     if (frame.isMinimized()) frame.restore();
-                    else if (frame.isMaximizable()) frame.toggleMaximized();
+                    else if (frame.canMaximize()) frame.toggleMaximized();
                 } else {
                     frame.beginGesture(WindowFrame.Gesture.MOVE, e);
                 }

@@ -9,30 +9,30 @@
 <?import pl.marcinchwedczuk.fx98.controls.RebarBand?>
 
 <Rebar xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml">
-    <bands>
+    <children>
         <RebarBand>
-            <content>
+            <children>
                 <MenuBar>
                     <menus>
                         <Menu text="_File"/>
                         <Menu text="_Edit"/>
                     </menus>
                 </MenuBar>
-            </content>
+            </children>
         </RebarBand>
         <RebarBand breakBefore="true">
-            <content>
+            <children>
                 <ToolBar>
                     <items>
                         <Button text="Back"/>
                     </items>
                 </ToolBar>
-            </content>
+            </children>
         </RebarBand>
         <RebarBand breakBefore="true" text="A_ddress">
-            <content>
+            <children>
                 <ComboBox/>
-            </content>
+            </children>
         </RebarBand>
-    </bands>
+    </children>
 </Rebar>

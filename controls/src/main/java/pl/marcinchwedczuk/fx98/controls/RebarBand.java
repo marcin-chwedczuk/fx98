@@ -10,6 +10,7 @@ import javafx.beans.property.StringProperty;
 import javafx.geometry.Insets;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
+import javafx.scene.layout.Pane;
 import javafx.scene.layout.Region;
 
 /**
@@ -22,14 +23,18 @@ import javafx.scene.layout.Region;
  * 4px after the label (or the gripper). The label is the child's mnemonic
  * label ("A_ddress").
  *
+ * <p>It holds one node, its {@linkplain #contentProperty() content}: a node
+ * added to {@link #getChildren()} replaces it.
+ *
  * <p>Style class {@code rebar-band}, with {@code gripper} and {@code label}.
  */
-public class RebarBand extends Region {
+public class RebarBand extends Pane {
     private static final double PRE_GRIPPER = 2, GRIPPER_WIDTH = 3, SPACE = 4, POST_TEXT = 4, GRIPPER_INSET_Y = 2;
 
     private final Region gripper = new Region();
     private final Label label = new Label();
     private final ObjectProperty<Node> content = new SimpleObjectProperty<>(this, "content");
+    private final ContentChild contentChild = new ContentChild(this, content, gripper, label);
     private final BooleanProperty gripperVisible = new SimpleBooleanProperty(this, "gripperVisible", true) {
         @Override
         protected void invalidated() {
@@ -67,17 +72,15 @@ public class RebarBand extends Region {
         this.label.setText(label);
         this.label.managedProperty().bind(this.label.textProperty().isNotEmpty());
         this.label.visibleProperty().bind(this.label.managedProperty());
-        getChildren().addAll(gripper, this.label);
-        this.content.addListener((obs, old, now) -> {
-            if (old != null) getChildren().remove(old);
-            if (now != null) getChildren().add(now);
-            this.label.setLabelFor(now);
-        });
+        this.content.addListener((obs, old, now) -> this.label.setLabelFor(now));
         setContent(content);
     }
 
-    public final ObjectProperty<Node> contentProperty() { return content; }
-    public final Node getContent() { return content.get(); }
+    public final ObjectProperty<Node> contentProperty() {
+        contentChild.settle();
+        return content;
+    }
+    public final Node getContent() { return contentProperty().get(); }
     public final void setContent(Node value) { content.set(value); }
 
     public final StringProperty textProperty() { return label.textProperty(); }

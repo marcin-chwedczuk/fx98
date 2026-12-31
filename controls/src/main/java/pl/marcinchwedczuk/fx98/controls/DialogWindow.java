@@ -106,8 +106,10 @@ public class DialogWindow {
         return root;
     }
 
+    /** What the dialog shows above its buttons; null for nothing. */
     public void setContent(Node content) {
-        contentHolder.getChildren().setAll(content);
+        if (content == null) contentHolder.getChildren().clear();
+        else contentHolder.getChildren().setAll(content);
     }
 
     /** The button row. Its alignment (bottom right by default) can change; a message box centres it. */

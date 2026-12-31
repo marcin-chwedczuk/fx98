@@ -13,12 +13,12 @@ Until the libraries are published, build them:
 ./mvnw install -DskipTests
 ```
 
-You need the controls, `controls/target/controls-1.0.0-SNAPSHOT.jar`, and the
+You need the controls, `controls/target/fx98-controls-0.9.0-SNAPSHOT.jar`, and the
 stylesheet as a file, because Scene Builder can't open one inside a JAR.
 Unpack it from the theme (keep the `images` folder next to it):
 
 ```
-unzip theme/target/theme-1.0.0-SNAPSHOT.jar \
+unzip theme/target/fx98-theme-0.9.0-SNAPSHOT.jar \
     'pl/marcinchwedczuk/fx98/theme/fx98.css' \
     'pl/marcinchwedczuk/fx98/theme/images/*' -d fx98-stylesheet
 ```
@@ -48,16 +48,27 @@ Without the theme the controls have no frames or colours. Choose
 the FXML file. The application itself calls `Fx98Theme.install()`.
 
 A few standard controls don't look exactly as in the application, because
-Scene Builder can't load the theme's skins. For example, sliders have no thumb,
+Scene Builder can't load the theme's skins. For example, scroll bars aren't
+drawn, sliders have no thumb,
 titled panes aren't drawn as group boxes, and tool bar buttons don't grow with
 their images. Scene Builder logs "Failed to load skin" for them; it is harmless.
 
 ## 4. Add children
 
-Scene Builder only lets you drop children into the containers it knows, so it
-refuses a drop on an empty `GroupBox`, `StatusBar`, `Rebar`, `RebarBand`,
-`MdiDesktop`, `MdiWindow` or `WindowFrame`. Use the templates instead, which
-already have children:
+Drop children into the fx98 containers as into any pane:
+
+| Container | What a dropped node becomes |
+|---|---|
+| `GroupBox`, `RebarBand`, `MdiWindow`, `WindowFrame` | the content, in place of the one before. For more than one control, drop a layout such as a `VBox` first |
+| `StatusBar` | a pane; anything but a `StatusBarPane` gets a pane of its own |
+| `Rebar` | a band; anything but a `RebarBand` gets a band of its own |
+| `MdiDesktop` | a window; anything but an `MdiWindow` gets a window of its own |
+
+Scene Builder writes them as `<children>`. In FXML written by hand you can also
+use the properties `content`, `panes`, `bands` and `windows`; Scene Builder
+shows such children, but its Hierarchy panel doesn't list them.
+
+The templates are a quick start, with children already in place:
 
 | Template | What is in it |
 |---|---|
@@ -66,27 +77,7 @@ already have children:
 | `Rebar with bands` | a menu bar, a tool bar and an address combo box |
 | `MDI application` | a desktop with a child window, an `MdiMenuBar` and a status bar |
 
-Click a child in the design area to select it: its properties are in the
-Inspector (fx98's own under **Custom**), and Delete removes it. The Hierarchy
-panel doesn't list these children. Layouts inside them, such as the `VBox` of
-the group box, accept drops as usual.
-
-To add a pane, a band or a child window, edit the FXML file by hand. Scene
-Builder keeps what you write:
-
-```xml
-<StatusBar>
-    <panes>
-        <StatusBarPane text="Ready" grow="true"/>
-        <StatusBarPane text="Ln 1, Col 1"/>
-    </panes>
-</StatusBar>
-```
-
-The properties that hold children are `content` (`GroupBox`, `RebarBand`,
-`MdiWindow`, `WindowFrame`), `panes` (`StatusBar`), `bands` (`Rebar`),
-`windows` (`MdiDesktop`) and `menuBar` (`MdiMenuBar`).
-
+The menu bar of an `MdiMenuBar` is its `menuBar` property.
 In an `MdiMenuBar`, `desktop="$mdiDesktop"` refers to the desktop by its
 `fx:id`. The desktop must come earlier in the file than the menu bar.
 

@@ -21,7 +21,7 @@ import javafx.scene.control.MenuItem;
 import javafx.scene.control.SeparatorMenuItem;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
-import javafx.scene.layout.Region;
+import javafx.scene.layout.Pane;
 import javafx.scene.shape.Rectangle;
 import javafx.stage.Window;
 
@@ -46,9 +46,13 @@ import java.util.function.Predicate;
  * {@link #tileHorizontally()} and {@link #arrangeIcons()}; {@link
  * #installWindowList(Menu)} lists the children in a menu.
  *
+ * <p>A window added to {@link #getChildren()} is opened, one removed from
+ * there is closed, and another node gets a window of its own. Their order there
+ * is the stacking order; {@link #getWindows()} is in the order of opening.
+ *
  * <p>Style class {@code mdi-desktop}.
  */
-public class MdiDesktop extends Region {
+public class MdiDesktop extends Pane {
     /** A minimized child's width (Windows' SM_CXMINIMIZED). */
     static final double MINIMIZED_WIDTH = 160;
     /** The cascade step: SM_CYCAPTION + SM_CYFRAME - 1. */
@@ -65,6 +69,8 @@ public class MdiDesktop extends Region {
     private boolean maximizedMode;
     private boolean windowFocused = true;
     private boolean desktopMode;
+    /** The children are being brought in step with {@link #windows}. */
+    private boolean updating;
 
     private final ChangeListener<Boolean> focusListener = (obs, old, now) -> {
         windowFocused = now;
@@ -82,9 +88,15 @@ public class MdiDesktop extends Region {
         getStyleClass().add("mdi-desktop");
         setClip(clip);
         windows.addListener((ListChangeListener<MdiWindow>) c -> {
-            while (c.next()) {
-                for (MdiWindow w : c.getRemoved()) detach(w);
-                for (MdiWindow w : c.getAddedSubList()) attach(w);
+            boolean before = updating;
+            updating = true;
+            try {
+                while (c.next()) {
+                    for (MdiWindow w : c.getRemoved()) detach(w);
+                    for (MdiWindow w : c.getAddedSubList()) attach(w);
+                }
+            } finally {
+                updating = before;
             }
         });
         sceneProperty().addListener((obs, old, now) -> {
@@ -129,14 +141,38 @@ public class MdiDesktop extends Region {
         return desktopMode;
     }
 
+    /**
+     * Brings the windows in step with {@link #getChildren()}, which FXML and
+     * Scene Builder add to. (Not from a listener: a JavaFX list can't be changed
+     * there, and a window on its way to the front is removed for a moment.)
+     */
+    private void settle() {
+        if (updating) return;
+        List<Node> children = getChildren();
+        for (MdiWindow w : List.copyOf(windows)) {
+            if (!children.contains(w)) windows.remove(w);
+        }
+        for (Node child : List.copyOf(children)) {
+            if (!(child instanceof MdiWindow w)) windows.add(new MdiWindow("", child));
+            else if (!windows.contains(w)) windows.add(w);
+        }
+    }
+
     /** The children, in the order they were opened (the Window menu's order). */
     public ObservableList<MdiWindow> getWindows() {
+        settle();
         return windows;
     }
 
-    /** Adds a child and activates it. */
+    /** Adds a child and activates it. One that is open already is activated (and restored, if minimized). */
     public void open(MdiWindow window) {
-        windows.add(window);
+        settle();
+        if (window.desktop != this) {
+            windows.add(window);
+            return;
+        }
+        if (window.isMinimized()) window.restore();
+        activate(window);
     }
 
     public ReadOnlyObjectProperty<MdiWindow> activeWindowProperty() {
@@ -144,6 +180,7 @@ public class MdiDesktop extends Region {
     }
 
     public MdiWindow getActiveWindow() {
+        settle();
         return activeWindow.get();
     }
 
@@ -153,6 +190,7 @@ public class MdiDesktop extends Region {
     }
 
     public MdiWindow getMaximizedWindow() {
+        settle();
         return maximizedWindow.get();
     }
 
@@ -236,7 +274,7 @@ public class MdiDesktop extends Region {
     /** Children bottom to top, minimized ones included. */
     private List<MdiWindow> zOrder() {
         List<MdiWindow> order = new ArrayList<>();
-        for (Node n : getChildren()) {
+        for (Node n : getChildrenUnmodifiable()) {
             if (n instanceof MdiWindow w) order.add(w);
         }
         return order;
@@ -500,7 +538,7 @@ public class MdiDesktop extends Region {
         if (w.requestedBounds != null) normalBounds.put(w, w.requestedBounds);
         w.requestedBounds = null;
         w.setMinimizedState(false);
-        getChildren().add(w);
+        if (!getChildren().contains(w)) getChildren().add(w);
         activate(w);
         if (maximizedMode && !w.isMaximized()) {
             w.setRestoreBounds(normalBounds.get(w));
@@ -569,6 +607,7 @@ public class MdiDesktop extends Region {
 
     @Override
     protected void layoutChildren() {
+        settle();
         Insets in = getInsets();
         double left = in.getLeft();
         double top = in.getTop();
