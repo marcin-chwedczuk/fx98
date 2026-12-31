@@ -1,5 +1,11 @@
 # TODO
 
+## Bugs
+
+- TextArea with scroll bars: after a click on the track to scroll to a position,
+  the track sometimes stays black. It should be black only while the mouse is
+  held down (`.track:pressed` in `_scroll-bar.scss`).
+
 ## Found in the code review of 2026-12-30
 
 What is left of it; the serious bugs are fixed. Fix with a regression test;
