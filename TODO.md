@@ -27,9 +27,6 @@ the sample pages.
 
 ### Windows and MDI
 
-8. **Closing a window during keyboard Move/Size leaves the keyboard dead.**
-   The scene's key filter goes only on Enter or Esc, and Esc throws for a
-   closed MDI child. End the mode when the window closes or its host changes.
 9. **Default and cancel buttons work across MDI children.** Esc in one child
    presses Cancel in another; after one dialog closes, Enter and Esc are dead
    in the other. JavaFX registers these buttons for the whole scene; only the

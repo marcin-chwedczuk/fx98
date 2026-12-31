@@ -202,6 +202,73 @@ public class WindowsIT {
         });
     }
 
+    // ---- Keyboard Move and Size ----
+
+    @Test
+    public void closing_an_mdi_child_during_a_keyboard_move_gives_the_keyboard_back() {
+        MdiDesktop desktop = desktop();
+        TextField left = new TextField();
+        MdiWindow stays = new MdiWindow("Stays", left);
+        MdiWindow closes = new MdiWindow("Closes", new TextField());
+        fx(() -> {
+            desktop.open(stays);
+            desktop.open(closes);
+        });
+        startKeyboardMove(closes);
+        fx(closes::close);
+        fx(left::requestFocus);
+        robot.write("abc");
+        WaitForAsyncUtils.waitForFxEvents();
+        assertThat(left.getText()).isEqualTo("abc");
+        robot.type(KeyCode.ESCAPE); // Threw for the closed window.
+    }
+
+    @Test
+    public void hiding_a_window_during_a_keyboard_move_ends_the_move() {
+        TextField field = new TextField();
+        WindowFrame[] frame = new WindowFrame[1];
+        Stage[] stage = new Stage[1];
+        fx(() -> {
+            stage[0] = stage();
+            frame[0] = WindowFrame.decorate(stage[0], new VBox(field));
+            stage[0].show();
+        });
+        startKeyboardMove(frame[0]);
+        fx(stage[0]::hide);
+        fx(stage[0]::show);
+        fx(field::requestFocus);
+        press(field, KeyCode.RIGHT);
+        double x = stage[0].getX();
+        press(field, KeyCode.RIGHT);
+        assertThat(stage[0].getX()).as("the arrows don't move it any more").isEqualTo(x);
+        robot.write("abc");
+        WaitForAsyncUtils.waitForFxEvents();
+        assertThat(field.getText()).isEqualTo("abc");
+    }
+
+    @Test
+    public void a_keyboard_move_follows_the_arrows_and_esc_undoes_it() {
+        MdiDesktop desktop = desktop();
+        TextField field = new TextField();
+        MdiWindow window = new MdiWindow("Moves", field);
+        window.setBounds(100, 100, 200, 100);
+        fx(() -> desktop.open(window));
+        double x = window.getLayoutX();
+
+        startKeyboardMove(window);
+        press(field, KeyCode.RIGHT);
+        press(field, KeyCode.RIGHT);
+        assertThat(window.getLayoutX()).isEqualTo(x + 16);
+        press(field, KeyCode.ESCAPE);
+        assertThat(window.getLayoutX()).isEqualTo(x);
+
+        startKeyboardMove(window);
+        press(field, KeyCode.RIGHT);
+        press(field, KeyCode.ENTER);
+        press(field, KeyCode.RIGHT);
+        assertThat(window.getLayoutX()).isEqualTo(x + 8);
+    }
+
     // ---- Helpers ----
 
     /** An MDI child with a text field and, if asked, OK and Cancel buttons. */

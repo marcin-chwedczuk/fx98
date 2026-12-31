@@ -31,6 +31,7 @@ import javafx.scene.layout.Region;
 import javafx.scene.shape.Rectangle;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
+import javafx.stage.Window;
 import javafx.stage.WindowEvent;
 
 /**
@@ -105,6 +106,9 @@ public class WindowFrame extends Region {
     private double pressScreenX, pressScreenY;
     private Rectangle2D pressBounds;
 
+    /** Ends the system menu's Move or Size and gives the keyboard back; null when none is on. */
+    private Runnable endKeyboardGesture;
+
     private ContextMenu systemMenu;
 
     public WindowFrame() {
@@ -129,6 +133,9 @@ public class WindowFrame extends Region {
             }
         });
         setContent(content);
+
+        // The scene's key filter must not outlive the window (or its scene) in it.
+        sceneProperty().addListener((obs, old, now) -> endKeyboardGesture());
 
         active.addListener((obs, old, now) -> updateState());
         sizable.addListener((obs, old, now) -> updateState());
@@ -374,6 +381,7 @@ public class WindowFrame extends Region {
 
     public void maximize() {
         if (isMaximized() || host == null) return;
+        endKeyboardGesture();
         if (isMinimized()) {
             host.restoreFromMinimized(this);
         }
@@ -406,7 +414,9 @@ public class WindowFrame extends Region {
     }
 
     public void minimize() {
-        if (host != null && !isMinimized()) host.minimize(this);
+        if (host == null || isMinimized()) return;
+        endKeyboardGesture();
+        host.minimize(this);
     }
 
     /** The bounds the window goes back to when restored from maximized. */
@@ -427,6 +437,7 @@ public class WindowFrame extends Region {
     }
 
     void setHost(FrameHost host) {
+        endKeyboardGesture();
         this.host = host;
         updateState();
     }
@@ -604,12 +615,15 @@ public class WindowFrame extends Region {
 
     /**
      * The system menu's Move and Size: the arrow keys move the window (or its
-     * bottom-right corner), Enter keeps the change, Esc undoes it.
+     * bottom-right corner), Enter keeps the change, Esc undoes it. It also ends,
+     * keeping the change, when the window closes, minimizes or maximizes.
      */
     private void beginKeyboardGesture(Gesture g) {
         Scene scene = getScene();
-        if (scene == null || host == null) return;
+        if (scene == null || scene.getWindow() == null || host == null) return;
+        endKeyboardGesture();
         Rectangle2D start = host.bounds();
+        if (start == null) return;
         pressBounds = start;
         double[] delta = new double[2];
         EventHandler<KeyEvent> filter = new EventHandler<>() {
@@ -629,8 +643,7 @@ public class WindowFrame extends Region {
                         if (code == KeyCode.ESCAPE) {
                             host.setBounds(start.getMinX(), start.getMinY(), start.getWidth(), start.getHeight());
                         }
-                        scene.removeEventFilter(KeyEvent.ANY, this);
-                        setCursor(null);
+                        endKeyboardGesture();
                     }
                     default -> { }
                 }
@@ -640,6 +653,20 @@ public class WindowFrame extends Region {
         };
         setCursor(g == Gesture.MOVE ? Cursor.MOVE : Cursor.SE_RESIZE);
         scene.addEventFilter(KeyEvent.ANY, filter);
+        Window window = scene.getWindow();
+        EventHandler<WindowEvent> onHidden = e -> endKeyboardGesture();
+        window.addEventHandler(WindowEvent.WINDOW_HIDDEN, onHidden);
+        endKeyboardGesture = () -> {
+            scene.removeEventFilter(KeyEvent.ANY, filter);
+            window.removeEventHandler(WindowEvent.WINDOW_HIDDEN, onHidden);
+            setCursor(null);
+        };
+    }
+
+    private void endKeyboardGesture() {
+        Runnable end = endKeyboardGesture;
+        endKeyboardGesture = null;
+        if (end != null) end.run();
     }
 
     // ---- Layout ----
