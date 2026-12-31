@@ -4,6 +4,7 @@ import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.StringProperty;
 import javafx.geometry.Insets;
+import javafx.geometry.Orientation;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
 import javafx.scene.layout.Region;
@@ -75,6 +76,13 @@ public class GroupBox extends Region {
         }
     }
 
+    /** Horizontal when the content's height depends on its width (it has wrapped text). */
+    @Override
+    public Orientation getContentBias() {
+        Node c = getContent();
+        return c != null && c.getContentBias() == Orientation.HORIZONTAL ? Orientation.HORIZONTAL : null;
+    }
+
     @Override
     protected double computePrefWidth(double height) {
         Insets in = getInsets();
@@ -87,7 +95,9 @@ public class GroupBox extends Region {
     protected double computePrefHeight(double width) {
         Insets in = getInsets();
         Node c = getContent();
-        double ch = c == null ? 0 : c.prefHeight(-1);
+        // The content is asked at the width it will get, so wrapped text counts all its lines.
+        double w = width < 0 ? prefWidth(-1) : width;
+        double ch = c == null ? 0 : c.prefHeight(Math.max(0, w - in.getLeft() - in.getRight()));
         return titleHeight() + in.getTop() + ch + in.getBottom();
     }
 

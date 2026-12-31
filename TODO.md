@@ -8,9 +8,6 @@ the sample pages.
 
 ### Cut-off content
 
-2. **Wrapped text is cut off in message boxes and framed dialogs.**
-   WindowFrame.computePrefHeight ignores its width and asks the content for
-   prefHeight(-1). GroupBox does the same.
 3. **Table and tree table rows are always 14px high**, cutting off buttons,
    images and wrapped text. TableRowSkinBase doesn't ask the cells when
    `-fx-cell-size` is below 24px. Needs row skins: max(14px, the cells' pref).

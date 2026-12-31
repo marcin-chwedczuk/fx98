@@ -12,6 +12,7 @@ import javafx.css.PseudoClass;
 import javafx.event.EventHandler;
 import javafx.event.EventType;
 import javafx.geometry.Insets;
+import javafx.geometry.Orientation;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.Cursor;
 import javafx.scene.Node;
@@ -643,6 +644,13 @@ public class WindowFrame extends Region {
 
     // ---- Layout ----
 
+    /** Horizontal when the content's height depends on its width (it has wrapped text). */
+    @Override
+    public Orientation getContentBias() {
+        Node c = getContent();
+        return c != null && c.getContentBias() == Orientation.HORIZONTAL ? Orientation.HORIZONTAL : null;
+    }
+
     @Override
     protected void layoutChildren() {
         Insets in = getInsets();
@@ -684,8 +692,10 @@ public class WindowFrame extends Region {
     protected double computePrefHeight(double width) {
         Insets in = getInsets();
         Node c = getContent();
-        double ch = c == null || isMinimized() ? 0 : c.prefHeight(-1);
         if (isMinimized()) return in.getTop() + TitleBar.HEIGHT + in.getBottom();
+        // The content is asked at the width it will get, so wrapped text counts all its lines.
+        double w = width < 0 ? prefWidth(-1) : width;
+        double ch = c == null ? 0 : c.prefHeight(Math.max(0, w - in.getLeft() - in.getRight()));
         return in.getTop() + captionHeight() + ch + in.getBottom();
     }
 

@@ -1,0 +1,235 @@
+package pl.marcinchwedczuk.fx98.browser.mainwindow;
+
+import javafx.application.Platform;
+import javafx.event.Event;
+import javafx.geometry.Rectangle2D;
+import javafx.scene.Node;
+import javafx.scene.Scene;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.ContextMenu;
+import javafx.scene.control.Label;
+import javafx.scene.control.MenuItem;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.control.SplitPane;
+import javafx.scene.control.TextField;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
+import javafx.scene.text.Text;
+import javafx.stage.Screen;
+import javafx.stage.Stage;
+import javafx.stage.Window;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.testfx.api.FxRobot;
+import org.testfx.api.FxToolkit;
+import org.testfx.util.WaitForAsyncUtils;
+import pl.marcinchwedczuk.fx98.controls.DialogWindow;
+import pl.marcinchwedczuk.fx98.controls.GroupBox;
+import pl.marcinchwedczuk.fx98.controls.MdiDesktop;
+import pl.marcinchwedczuk.fx98.controls.MdiWindow;
+import pl.marcinchwedczuk.fx98.controls.MessageBox;
+import pl.marcinchwedczuk.fx98.controls.WindowFrame;
+import pl.marcinchwedczuk.fx98.theme.Fx98Theme;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/** The windows of the controls module on their own, without the component browser. */
+public class WindowsIT {
+    private static final String LONG_TEXT =
+            "This program has performed an illegal operation and will be shut down. ".repeat(12).trim();
+
+    private final FxRobot robot = new FxRobot();
+    private final List<Throwable> fxErrors = new CopyOnWriteArrayList<>();
+    private final List<Stage> stages = new ArrayList<>();
+    private Thread.UncaughtExceptionHandler previousHandler;
+
+    @BeforeEach
+    public void setup() throws Exception {
+        previousHandler = Thread.getDefaultUncaughtExceptionHandler();
+        Thread.setDefaultUncaughtExceptionHandler((thread, error) -> fxErrors.add(error));
+        FxToolkit.registerPrimaryStage();
+        fx(Fx98Theme::install);
+    }
+
+    @AfterEach
+    public void cleanup() throws Exception {
+        fx(() -> {
+            stages.forEach(Stage::hide);
+            Fx98Theme.uninstall();
+        });
+        FxToolkit.cleanupStages();
+        Thread.setDefaultUncaughtExceptionHandler(previousHandler);
+        assertThat(fxErrors).as("exceptions on the FX thread").isEmpty();
+    }
+
+    // ---- Wrapped text ----
+
+    @Test
+    public void a_message_box_shows_the_whole_of_a_long_text() {
+        MessageBox.Shown[] box = new MessageBox.Shown[1];
+        fx(() -> {
+            box[0] = MessageBox.create(null, LONG_TEXT, "fx98", MessageBox.Buttons.OK, null, 0);
+            stages.add(box[0].dialog().getStage());
+            box[0].dialog().show();
+        });
+        fx(() -> assertWholeText((Label) box[0].dialog().getRoot().lookup(".message-box-text")));
+    }
+
+    @Test
+    public void a_decorated_dialog_and_a_decorated_stage_show_the_whole_of_a_long_text() {
+        Alert[] alert = new Alert[1];
+        fx(() -> {
+            alert[0] = new Alert(Alert.AlertType.INFORMATION, LONG_TEXT, ButtonType.OK);
+            WindowFrame.decorate(alert[0]);
+            alert[0].show();
+        });
+        fx(() -> {
+            assertWholeText((Label) alert[0].getDialogPane().lookup(".content"));
+            alert[0].close();
+        });
+
+        Label label = wrapped(300);
+        fx(() -> {
+            Stage stage = stage();
+            WindowFrame.decorate(stage, new VBox(label));
+            stage.show();
+        });
+        fx(() -> assertWholeText(label));
+    }
+
+    @Test
+    public void a_group_box_is_as_high_as_its_wrapped_text_needs() {
+        Label label = wrapped(300);
+        GroupBox box = new GroupBox("Details", label);
+        Label narrow = new Label(LONG_TEXT);
+        narrow.setWrapText(true);
+        GroupBox narrowBox = new GroupBox("Narrower than the text likes", narrow);
+        fx(() -> {
+            VBox column = new VBox(box, narrowBox);
+            column.setPrefWidth(320);
+            Stage stage = stage();
+            WindowFrame.decorate(stage, column);
+            stage.show();
+        });
+        fx(() -> {
+            assertWholeText(label);
+            assertWholeText(narrow);
+        });
+    }
+
+    // ---- Helpers ----
+
+    /** An MDI child with a text field and, if asked, OK and Cancel buttons. */
+    private static final class DialogChild {
+        final TextField field = new TextField();
+        final Button ok = new Button("OK");
+        final Button cancel = new Button("Cancel");
+        final MdiWindow window;
+
+        DialogChild(String name, List<String> pressed, boolean buttons) {
+            VBox content = new VBox(field);
+            if (buttons) {
+                ok.setDefaultButton(true);
+                cancel.setCancelButton(true);
+                ok.setOnAction(e -> pressed.add(name + " ok"));
+                cancel.setOnAction(e -> pressed.add(name + " cancel"));
+                content.getChildren().addAll(ok, cancel);
+            }
+            window = new MdiWindow(name, content);
+        }
+    }
+
+    private void fx(Runnable action) {
+        robot.interact(action);
+        WaitForAsyncUtils.waitForFxEvents();
+    }
+
+    private Stage stage() {
+        Stage stage = new Stage();
+        stages.add(stage);
+        return stage;
+    }
+
+    private MdiDesktop desktop() {
+        MdiDesktop desktop = new MdiDesktop();
+        fx(() -> {
+            Stage stage = stage();
+            stage.setScene(new Scene(desktop, 600, 400));
+            stage.show();
+        });
+        return desktop;
+    }
+
+    private DialogWindow dialog(Node content) {
+        DialogWindow dialog = new DialogWindow(null, "Dialog");
+        stages.add(dialog.getStage());
+        dialog.setContent(content);
+        dialog.addButton(ButtonType.OK);
+        dialog.addButton(ButtonType.CANCEL);
+        return dialog;
+    }
+
+    /** What has the focus after showAndWait() showed the dialog; closes it again. */
+    private Node focusWhenShown(DialogWindow dialog) {
+        Node[] focused = new Node[1];
+        fx(() -> {
+            closeSoon(dialog, focused);
+            dialog.showAndWait();
+        });
+        return focused[0];
+    }
+
+    private static void closeSoon(DialogWindow dialog, Node[] focused) {
+        Platform.runLater(() -> Platform.runLater(() -> {
+            focused[0] = dialog.getStage().getScene().getFocusOwner();
+            dialog.close();
+        }));
+    }
+
+    private static Label wrapped(double width) {
+        Label label = new Label(LONG_TEXT);
+        label.setWrapText(true);
+        label.setPrefWidth(width);
+        return label;
+    }
+
+    private static void assertWholeText(Label label) {
+        Text drawn = (Text) label.lookup(".text");
+        assertThat(drawn.getText()).as("the text drawn").isEqualTo(LONG_TEXT);
+        assertThat(drawn.getLayoutBounds().getHeight()).as("wrapped").isGreaterThan(20);
+        for (Node n = label; n.getParent() instanceof Region parent; n = parent) {
+            assertThat(n.getBoundsInParent().getMaxY()).as("bottom in " + parent)
+                    .isLessThanOrEqualTo(parent.getHeight() + 0.5);
+        }
+        assertThat(drawn.getBoundsInParent().getMaxY()).isLessThanOrEqualTo(label.getHeight() + 0.5);
+    }
+
+    private void press(Node target, KeyCode code) {
+        fx(() -> {
+            target.requestFocus();
+            Event.fireEvent(target, new KeyEvent(KeyEvent.KEY_PRESSED, "", "", code, false, false, false, false));
+        });
+    }
+
+    private void startKeyboardMove(WindowFrame frame) {
+        fx(frame::showSystemMenu);
+        fx(() -> {
+            ContextMenu menu = Window.getWindows().stream()
+                    .filter(w -> w instanceof ContextMenu && w.isShowing())
+                    .map(ContextMenu.class::cast).findFirst().orElseThrow();
+            MenuItem move = menu.getItems().stream().filter(i -> "_Move".equals(i.getText())).findFirst().orElseThrow();
+            menu.hide();
+            move.fire();
+        });
+    }
+}
