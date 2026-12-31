@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Menu?>
+<?import javafx.scene.control.MenuBar?>
+<?import javafx.scene.control.ToolBar?>
+<?import pl.marcinchwedczuk.fx98.controls.Rebar?>
+<?import pl.marcinchwedczuk.fx98.controls.RebarBand?>
+
+<Rebar xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml">
+    <bands>
+        <RebarBand>
+            <content>
+                <MenuBar>
+                    <menus>
+                        <Menu text="_File"/>
+                        <Menu text="_Edit"/>
+                    </menus>
+                </MenuBar>
+            </content>
+        </RebarBand>
+        <RebarBand breakBefore="true">
+            <content>
+                <ToolBar>
+                    <items>
+                        <Button text="Back"/>
+                    </items>
+                </ToolBar>
+            </content>
+        </RebarBand>
+        <RebarBand breakBefore="true" text="A_ddress">
+            <content>
+                <ComboBox/>
+            </content>
+        </RebarBand>
+    </bands>
+</Rebar>

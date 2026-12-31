@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import pl.marcinchwedczuk.fx98.controls.StatusBar?>
+<?import pl.marcinchwedczuk.fx98.controls.StatusBarPane?>
+
+<StatusBar xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml">
+    <panes>
+        <StatusBarPane grow="true" text="Ready"/>
+        <StatusBarPane prefWidth="80" text="Pane 2"/>
+        <StatusBarPane prefWidth="80" text="Pane 3"/>
+    </panes>
+</StatusBar>

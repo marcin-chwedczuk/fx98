@@ -43,6 +43,9 @@ The demo desktop:
 
 TODO: the libraries are not published yet.
 
+To design screens with fx98 in Scene Builder, see
+[Using fx98 in Scene Builder](docs/scene-builder.md).
+
 ## How to build
 
 ### Requirements

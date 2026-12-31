@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Menu?>
+<?import javafx.scene.control.MenuBar?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.BorderPane?>
+<?import pl.marcinchwedczuk.fx98.controls.MdiDesktop?>
+<?import pl.marcinchwedczuk.fx98.controls.MdiMenuBar?>
+<?import pl.marcinchwedczuk.fx98.controls.MdiWindow?>
+<?import pl.marcinchwedczuk.fx98.controls.StatusBar?>
+<?import pl.marcinchwedczuk.fx98.controls.StatusBarPane?>
+
+<BorderPane prefHeight="420" prefWidth="640" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml">
+    <!-- The desktop comes first, so that the menu bar can refer to it. -->
+    <center>
+        <MdiDesktop fx:id="mdiDesktop">
+            <windows>
+                <MdiWindow title="Document 1">
+                    <content>
+                        <AnchorPane/>
+                    </content>
+                </MdiWindow>
+            </windows>
+        </MdiDesktop>
+    </center>
+    <top>
+        <MdiMenuBar desktop="$mdiDesktop">
+            <menuBar>
+                <MenuBar>
+                    <menus>
+                        <Menu text="_File"/>
+                        <Menu text="_Window"/>
+                    </menus>
+                </MenuBar>
+            </menuBar>
+        </MdiMenuBar>
+    </top>
+    <bottom>
+        <StatusBar>
+            <panes>
+                <StatusBarPane grow="true" text="Ready"/>
+            </panes>
+        </StatusBar>
+    </bottom>
+</BorderPane>

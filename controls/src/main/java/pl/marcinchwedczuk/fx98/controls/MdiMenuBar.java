@@ -1,5 +1,8 @@
 package pl.marcinchwedczuk.fx98.controls;
 
+import javafx.beans.property.ObjectProperty;
+import javafx.beans.property.SimpleObjectProperty;
+import javafx.beans.value.ChangeListener;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.MenuBar;
@@ -16,13 +19,17 @@ import javafx.scene.layout.StackPane;
  * system menu; double-click closes it) and its minimize, restore and close
  * buttons on the right.
  *
+ * <p>In FXML, set {@link #desktopProperty() desktop} and {@link
+ * #menuBarProperty() menuBar}. {@code desktop="$desktop"} finds the desktop by
+ * its {@code fx:id} only if the desktop comes earlier in the file.
+ *
  * <p>Style class {@code mdi-menu-bar}, with {@code mdi-child-icon} and
  * {@code mdi-child-buttons}. A child without an icon gets a
  * {@code default-icon} placeholder.
  */
 public class MdiMenuBar extends HBox {
-    private final MdiDesktop desktop;
-    private final MenuBar menuBar;
+    private final ObjectProperty<MdiDesktop> desktop = new SimpleObjectProperty<>(this, "desktop");
+    private final ObjectProperty<MenuBar> menuBar = new SimpleObjectProperty<>(this, "menuBar");
     private final StackPane iconSlot = new StackPane();
     private final Region defaultIcon = new Region();
     private final CaptionButton minButton = new CaptionButton(CaptionButton.Kind.MINIMIZE);
@@ -30,9 +37,13 @@ public class MdiMenuBar extends HBox {
     private final CaptionButton closeButton = new CaptionButton(CaptionButton.Kind.CLOSE);
     private final HBox buttons = new HBox(minButton, restoreButton, closeButton);
 
+    private final ChangeListener<MdiWindow> maximizedListener = (obs, old, now) -> show(old, now);
+
+    public MdiMenuBar() {
+        this(null, null);
+    }
+
     public MdiMenuBar(MdiDesktop desktop, MenuBar menuBar) {
-        this.desktop = desktop;
-        this.menuBar = menuBar;
         getStyleClass().add("mdi-menu-bar");
         setAlignment(Pos.CENTER_LEFT);
         setFillHeight(false);
@@ -42,12 +53,10 @@ public class MdiMenuBar extends HBox {
         buttons.getStyleClass().add("mdi-child-buttons");
         buttons.setAlignment(Pos.CENTER_RIGHT);
         HBox.setMargin(closeButton, new javafx.geometry.Insets(0, 0, 0, 2));
-        HBox.setHgrow(menuBar, Priority.ALWAYS);
-        menuBar.setMaxWidth(Double.MAX_VALUE);
-        getChildren().addAll(iconSlot, menuBar, buttons);
+        getChildren().addAll(iconSlot, buttons);
 
         iconSlot.addEventHandler(MouseEvent.MOUSE_PRESSED, e -> {
-            MdiWindow w = desktop.getMaximizedWindow();
+            MdiWindow w = maximizedWindow();
             e.consume();
             if (w == null) return;
             if (e.getButton() == MouseButton.PRIMARY && e.getClickCount() == 2) {
@@ -61,20 +70,40 @@ public class MdiMenuBar extends HBox {
         restoreButton.setOnAction(e -> run(WindowFrame::restore));
         closeButton.setOnAction(e -> run(WindowFrame::close));
 
-        desktop.maximizedWindowProperty().addListener((obs, old, now) -> show(old, now));
-        show(null, desktop.getMaximizedWindow());
+        this.menuBar.addListener((obs, old, now) -> {
+            if (old != null) getChildren().remove(old);
+            if (now != null) {
+                HBox.setHgrow(now, Priority.ALWAYS);
+                now.setMaxWidth(Double.MAX_VALUE);
+                getChildren().add(getChildren().indexOf(iconSlot) + 1, now);
+            }
+        });
+        this.desktop.addListener((obs, old, now) -> {
+            if (old != null) old.maximizedWindowProperty().removeListener(maximizedListener);
+            if (now != null) now.maximizedWindowProperty().addListener(maximizedListener);
+            show(old == null ? null : old.getMaximizedWindow(), maximizedWindow());
+        });
+        show(null, null);
+        setMenuBar(menuBar);
+        setDesktop(desktop);
     }
 
-    public MenuBar getMenuBar() {
-        return menuBar;
-    }
+    /** The application's menus. */
+    public final ObjectProperty<MenuBar> menuBarProperty() { return menuBar; }
+    public final MenuBar getMenuBar() { return menuBar.get(); }
+    public final void setMenuBar(MenuBar value) { menuBar.set(value); }
 
-    public MdiDesktop getDesktop() {
-        return desktop;
+    /** The desktop whose maximized child this shows. */
+    public final ObjectProperty<MdiDesktop> desktopProperty() { return desktop; }
+    public final MdiDesktop getDesktop() { return desktop.get(); }
+    public final void setDesktop(MdiDesktop value) { desktop.set(value); }
+
+    private MdiWindow maximizedWindow() {
+        return getDesktop() == null ? null : getDesktop().getMaximizedWindow();
     }
 
     private void run(java.util.function.Consumer<MdiWindow> action) {
-        MdiWindow w = desktop.getMaximizedWindow();
+        MdiWindow w = maximizedWindow();
         if (w != null) action.accept(w);
     }
 
