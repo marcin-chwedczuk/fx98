@@ -5,8 +5,8 @@
     <packaging>pom</packaging>
 
     <groupId>pl.marcinchwedczuk.fx98</groupId>
-    <artifactId>parent-project</artifactId>
-    <version>1.0.0-SNAPSHOT</version>
+    <artifactId>fx98-parent</artifactId>
+    <version>0.9.0-SNAPSHOT</version>
 
     <name>${project.groupId}:${project.artifactId}</name>
     <url>https://github.com/marcin-chwedczuk/fx98</url>
@@ -63,12 +63,12 @@
         <dependencies>
             <dependency>
                 <groupId>pl.marcinchwedczuk.fx98</groupId>
-                <artifactId>theme</artifactId>
+                <artifactId>fx98-theme</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
                 <groupId>pl.marcinchwedczuk.fx98</groupId>
-                <artifactId>controls</artifactId>
+                <artifactId>fx98-controls</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
