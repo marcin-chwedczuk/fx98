@@ -27,10 +27,6 @@ the sample pages.
 
 ### Windows and MDI
 
-10. **Opening an MDI child can leave the focus in the previous one**, when its
-    controls are inside a SplitPane or ScrollPane that has no skin yet
-    (MdiDesktop.moveFocusInto). The demo's Explorer and Shut Down dialog work
-    around it: remove the workarounds.
 11. **DialogWindow.showAndWait() takes over the initial focus**: it always
     focuses the default button and replaces the application's onShown.
     MessageBox must keep focusing its default button.

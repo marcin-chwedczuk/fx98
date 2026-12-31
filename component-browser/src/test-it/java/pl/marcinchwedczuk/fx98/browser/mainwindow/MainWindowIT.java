@@ -1406,6 +1406,7 @@ public class MainWindowIT {
 
         WindowFrame explorer = (WindowFrame) screen.lookup(".mdi-window");
         assertThat(explorer.getTitle()).isEqualTo("C:\\");
+        assertThat(explorer.lookup(".tree-view").isFocused()).as("folder tree focused").isTrue();
         assertThat(List.of(explorer.getLayoutX(), explorer.getLayoutY(), explorer.getWidth(), explorer.getHeight()))
                 .containsExactly(5.0, 8.0, 745.0, 549.0);
         Function<Node, Bounds> in = n -> explorer.sceneToLocal(n.localToScene(n.getLayoutBounds()));
@@ -1556,6 +1557,7 @@ public class MainWindowIT {
         @SuppressWarnings("unchecked")
         ComboBox<String> action = (ComboBox<String>) shutDown.lookup(".combo-box");
         assertThat(action.getValue()).isEqualTo("Shut down");
+        assertThat(action.isFocused()).as("choice focused").isTrue();
         robot.interact(() -> action.setValue("Restart"));
         assertThat(shutDown.lookupAll(".label").stream().map(l -> ((Labeled) l).getText()).toList())
                 .contains("Ends your session, shuts down OpenSails, and starts OpenSails again.");

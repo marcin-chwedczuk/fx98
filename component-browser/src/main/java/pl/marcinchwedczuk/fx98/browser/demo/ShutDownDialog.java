@@ -1,6 +1,5 @@
 package pl.marcinchwedczuk.fx98.browser.demo;
 
-import javafx.application.Platform;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
@@ -70,9 +69,6 @@ final class ShutDownDialog {
         window.setBounds(Math.round((screenWidth - WIDTH) / 2), Math.round((screenHeight - HEIGHT) / 2),
                 WIDTH, HEIGHT);
         DialogPage.showMnemonics(client);
-        action.sceneProperty().addListener((o, was, scene) -> {
-            if (scene != null) Platform.runLater(action::requestFocus);
-        });
         return window;
     }
 }

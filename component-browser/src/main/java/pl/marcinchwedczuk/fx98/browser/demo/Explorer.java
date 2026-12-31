@@ -335,10 +335,6 @@ final class Explorer {
 
         TreeItem<String> drive = tree.getRoot().getChildren().get(1).getChildren().get(1);
         tree.getSelectionModel().select(drive);
-        // The tree has the focus when the window opens, as in Explorer.
-        tree.sceneProperty().addListener((o, was, scene) -> {
-            if (scene != null) javafx.application.Platform.runLater(tree::requestFocus);
-        });
         return bar;
     }
 

@@ -337,6 +337,26 @@ public class WindowsIT {
         assertThat(pressed).containsExactly("child ok");
     }
 
+    // ---- Focus of a new MDI child ----
+
+    @Test
+    public void a_new_mdi_child_takes_the_focus_into_split_and_scroll_panes() {
+        MdiDesktop desktop = desktop();
+        TextField first = new TextField();
+        TextField split = new TextField();
+        TextField scrolled = new TextField();
+        fx(() -> desktop.open(new MdiWindow("First", first)));
+        assertThat(first.isFocused()).isTrue();
+
+        fx(() -> desktop.open(new MdiWindow("Split", new SplitPane(new StackPane(split), new Label("Right")))));
+        assertThat(split.isFocused()).as("inside a split pane").isTrue();
+
+        ScrollPane pane = new ScrollPane(new VBox(scrolled));
+        pane.setFocusTraversable(false);
+        fx(() -> desktop.open(new MdiWindow("Scrolled", pane)));
+        assertThat(scrolled.isFocused()).as("inside a scroll pane").isTrue();
+    }
+
     // ---- Helpers ----
 
     /** An MDI child with a text field and, if asked, OK and Cancel buttons. */

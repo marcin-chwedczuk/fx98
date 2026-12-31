@@ -246,11 +246,14 @@ public class MdiDesktop extends Region {
         Scene scene = getScene();
         if (scene == null) return;
         if (windowContaining(scene.getFocusOwner()) == w) return;
+        // A new window's split panes, scroll panes and tabs have no children
+        // before their skins exist: make those now, not on the next pulse.
+        if (!w.isMinimized()) w.applyCss();
         Node target = w.lastFocused != null && isInside(w.lastFocused, w) ? w.lastFocused : firstFocusable(w.getContent());
         if (target != null && !w.isMinimized()) target.requestFocus();
     }
 
-    private static Node firstFocusable(Node node) {
+    static Node firstFocusable(Node node) {
         if (node == null || !node.isVisible() || node.isDisabled()) return null;
         if (node.isFocusTraversable()) return node;
         if (node instanceof Parent p) {
