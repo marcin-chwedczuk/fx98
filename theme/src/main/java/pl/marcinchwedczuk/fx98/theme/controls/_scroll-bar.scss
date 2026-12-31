@@ -5,6 +5,7 @@
 $scroll-bar-size: 16px;
 
 .scroll-bar {
+    -fx-skin: "pl.marcinchwedczuk.fx98.theme.skins.Fx98ScrollBarSkin";
     @include flat(dither(white, c(scrollbar)));
     -fx-padding: 0;
 
