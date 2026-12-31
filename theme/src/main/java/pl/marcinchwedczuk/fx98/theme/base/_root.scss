@@ -9,7 +9,7 @@
     -fx-font-size: $font-size;
     -fx-background-color: c(button-face);
 
-    // Modena's names for its main colours, mapped to the palette, so
+    // Modena's names for its colours, mapped to the palette, so
     // application CSS written against Modena still resolves.
     -fx-base: c(button-face);
     -fx-background: c(button-face);
@@ -25,6 +25,39 @@
     -fx-mark-color: c(window-text);
     -fx-box-border: c(button-shadow);
     -fx-text-box-border: c(button-shadow);
+    -fx-control-inner-background-alt: c(window);
+    -fx-dark-text-color: c(window-text);
+    -fx-mid-text-color: c(window-text);
+    -fx-light-text-color: c(highlight-text);
+    -fx-color: c(button-face);
+    -fx-hover-base: c(button-face);
+    -fx-pressed-base: c(button-face);
+    -fx-default-button: c(button-face);
+    -fx-body-color: c(button-face);
+    -fx-body-color-bottomup: c(button-face);
+    -fx-body-color-to-right: c(button-face);
+    -fx-outer-border: c(button-shadow);
+    -fx-inner-border: c(button-highlight);
+    -fx-inner-border-horizontal: c(button-highlight);
+    -fx-inner-border-bottomup: c(button-highlight);
+    -fx-shadow-highlight-color: c(button-highlight);
+    -fx-mark-highlight-color: c(button-highlight);
+    -fx-selection-bar-non-focused: c(button-face);
+    -fx-cell-hover-color: c(window);
+    -fx-cell-focus-inner-border: c(focus-on-highlight);
+    -fx-table-cell-border-color: transparent;
+    -fx-page-bullet-border: c(button-shadow);
+    -fx-page-indicator-hover-border: c(button-shadow);
+    -fx-focused-text-base-color: c(highlight-text);
+    -fx-focused-mark-color: c(highlight-text);
+
+    @for $i from 1 through 8 {
+        CHART_COLOR_#{$i}: c('chart-fill-#{$i}');
+        // JavaFX CSS can't make a looked-up colour transparent, so these
+        // don't follow a change of the chart colours.
+        CHART_COLOR_#{$i}_TRANS_20: rgba(map-get($palette, 'chart-fill-#{$i}'), 0.2);
+        CHART_COLOR_#{$i}_TRANS_70: rgba(map-get($palette, 'chart-fill-#{$i}'), 0.7);
+    }
 
     // The white copy under embossed (disabled) text.
     -fx98-emboss: c(button-highlight);
