@@ -3,12 +3,14 @@ package pl.marcinchwedczuk.fx98.theme.skins;
 import javafx.beans.InvalidationListener;
 import javafx.beans.WeakInvalidationListener;
 import javafx.css.CssMetaData;
+import javafx.css.PseudoClass;
 import javafx.css.StyleOrigin;
 import javafx.css.StyleableProperty;
 import javafx.event.EventHandler;
 import javafx.event.WeakEventHandler;
 import javafx.geometry.Bounds;
 import javafx.scene.Node;
+import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.TreeCell;
 import javafx.scene.control.TreeItem;
 import javafx.scene.control.TreeView;
@@ -38,7 +40,9 @@ import java.util.WeakHashMap;
  *
  * <p>Adds two children to the cell: {@code tree-lines} (a path of the
  * dotted lines' pixels) and {@code text-box} (behind the text: the
- * highlight and the focus rectangle).
+ * highlight and the focus rectangle). A row with a graphic and no text
+ * (and not being edited) has the pseudo-class {@code graphic-only}, and the
+ * box behind the graphic.
  */
 public class Fx98TreeCellSkin<T> extends TreeCellSkin<T> {
     /** Style class of a tree view without lines and boxes on its top level. */
@@ -48,6 +52,7 @@ public class Fx98TreeCellSkin<T> extends TreeCellSkin<T> {
     // 3px; comctl32 puts the icon 1px into the column.
     private static final double GRAPHIC_SHIFT = 4;
     private static final double TEXT_BOX_PADDING = 2;
+    private static final PseudoClass GRAPHIC_ONLY = PseudoClass.getPseudoClass("graphic-only");
     private static final String BOX_CENTRE_KEY = Fx98TreeCellSkin.class.getName() + ".boxCentre";
     private static final String ROW_HEIGHTS_KEY = Fx98TreeCellSkin.class.getName() + ".rowHeights";
 
@@ -77,6 +82,11 @@ public class Fx98TreeCellSkin<T> extends TreeCellSkin<T> {
         // can change without the row's item changing.
         registerChangeListener(cell.treeViewProperty(), e -> watchRoot());
         registerChangeListener(cell.indexProperty(), e -> cell.requestLayout());
+        registerChangeListener(cell.textProperty(), e -> updateGraphicOnly());
+        registerChangeListener(cell.graphicProperty(), e -> updateGraphicOnly());
+        registerChangeListener(cell.contentDisplayProperty(), e -> updateGraphicOnly());
+        registerChangeListener(cell.editingProperty(), e -> updateGraphicOnly());
+        updateGraphicOnly();
         // The skin, set by the stylesheet, gets its -fx-indent a CSS pass
         // after the cell's first layout; TreeCellSkin doesn't lay out again.
         registerChangeListener(indentProperty(), e -> {
@@ -129,6 +139,7 @@ public class Fx98TreeCellSkin<T> extends TreeCellSkin<T> {
         watch(null);
         if (watchedTree != null) watchedTree.rootProperty().removeListener(weakRootChanged);
         watchedTree = null;
+        getSkinnable().pseudoClassStateChanged(GRAPHIC_ONLY, false);
         getChildren().removeAll(lines, textBox);
         super.dispose();
     }
@@ -377,15 +388,27 @@ public class Fx98TreeCellSkin<T> extends TreeCellSkin<T> {
         dots.add(new LineTo(x + 1, y + 0.5));
     }
 
+    private void updateGraphicOnly() {
+        TreeCell<T> cell = getSkinnable();
+        if (cell == null) return;
+        ContentDisplay display = cell.getContentDisplay();
+        boolean noText = cell.getText() == null || cell.getText().isEmpty() || display == ContentDisplay.GRAPHIC_ONLY;
+        cell.pseudoClassStateChanged(GRAPHIC_ONLY,
+                noText && cell.getGraphic() != null && display != ContentDisplay.TEXT_ONLY && !cell.isEditing());
+    }
+
     private void placeTextBox(TreeCell<T> cell, double h) {
         Text text = null;
         for (Node n : getChildren()) if (n instanceof Text t) text = t;
         String s = text == null ? null : text.getText();
-        if (cell.isEmpty() || text == null || !text.isVisible() || s == null || s.isEmpty()) {
+        Node shown = text != null && text.isVisible() && s != null && !s.isEmpty() ? text
+                : cell.isEditing() ? null // the graphic is the editor
+                : cell.getGraphic();
+        if (cell.isEmpty() || shown == null || !shown.isVisible() || shown.getParent() != cell) {
             textBox.setVisible(false);
             return;
         }
-        Bounds b = text.getBoundsInParent();
+        Bounds b = shown.getBoundsInParent();
         double left = snapPositionX(b.getMinX() - TEXT_BOX_PADDING);
         double right = snapPositionX(b.getMaxX() + TEXT_BOX_PADDING);
         textBox.setVisible(true);

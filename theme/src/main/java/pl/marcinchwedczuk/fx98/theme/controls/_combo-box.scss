@@ -87,22 +87,31 @@
 }
 
 .combo-box {
+    // The field's cell shows the list's selected item, so it is :selected
+    // itself; only the focus highlights it here.
+    -fx98-row-selection: transparent;
+    -fx98-row-selection-text: c(window-text);
+
     > .list-cell {
         @include drop-down-value;
+        -fx-text-base-color: c(window-text);
     }
 
     &:focused > .list-cell {
         @include drop-down-value-focused;
+        -fx-text-base-color: c(highlight-text);
     }
 
     &:showing > .list-cell {
         @include flat;
         -fx-text-fill: c(window-text);
+        -fx-text-base-color: c(window-text);
         -fx-border-color: transparent;
     }
 
     &:disabled > .list-cell {
         -fx-text-fill: c(gray-text);
+        -fx-text-base-color: c(gray-text);
     }
 }
 
@@ -123,10 +132,12 @@
         -fx-border-insets: 0;
         -fx-padding: 0 1px $text-line-correction;
         -fx-text-fill: c(window-text);
+        -fx-text-base-color: c(window-text);
 
         &:filled:selected {
             @include flat(c(highlight));
             -fx-text-fill: c(highlight-text);
+            -fx-text-base-color: c(highlight-text);
         }
     }
 
@@ -134,11 +145,13 @@
     &:hover .list-cell:filled:selected {
         @include flat(c(window));
         -fx-text-fill: c(window-text);
+        -fx-text-base-color: c(window-text);
     }
 
     &:hover .list-cell:filled:hover {
         @include flat(c(highlight));
         -fx-text-fill: c(highlight-text);
+        -fx-text-base-color: c(highlight-text);
     }
 }
 

@@ -63,6 +63,8 @@ final class SpecialCells {
                 super.updateItem(item, empty);
                 Node graphic = empty || getTreeItem() == null ? null : getTreeItem().getGraphic();
                 editor.show(empty ? null : item, graphic, getIndex());
+                // fx98 doesn't highlight a tree cell that is really being edited.
+                setStyle(!empty && getIndex() == editIndex ? "-fx98-row-selection: transparent;" : null);
             }
 
             @Override

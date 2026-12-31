@@ -7,6 +7,20 @@ import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.CheckBox;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Hyperlink;
+import javafx.scene.control.Labeled;
+import javafx.scene.control.ListCell;
+import javafx.scene.control.ListView;
+import javafx.scene.control.RadioButton;
+import javafx.scene.control.TreeCell;
+import javafx.scene.control.TreeView;
+import javafx.scene.control.cell.TextFieldTreeCell;
+import javafx.scene.control.skin.ComboBoxListViewSkin;
+import javafx.scene.layout.HBox;
+import javafx.scene.paint.Color;
+import javafx.scene.paint.Paint;
 import javafx.scene.control.Control;
 import javafx.scene.control.IndexedCell;
 import javafx.scene.control.Label;
@@ -19,6 +33,7 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TreeItem;
 import javafx.scene.control.TreeTableCell;
 import javafx.scene.control.TreeTableColumn;
+import javafx.scene.control.TreeTableRow;
 import javafx.scene.control.TreeTableView;
 import javafx.scene.control.skin.TreeTableRowSkin;
 import javafx.scene.layout.Region;
@@ -229,6 +244,145 @@ public class CellsIT {
 
     private static Region tabOf(TabPane pane, int index) {
         return pane.lookupAll(".tab").stream().map(Region.class::cast).toList().get(index);
+    }
+
+    // ---- Selected tree rows ----
+
+    @Test
+    public void a_selected_tree_row_with_only_a_graphic_is_highlighted_behind_it() {
+        Label only = new Label("Only a graphic");
+        Label beside = new Label("Beside the text");
+        TreeItem<String> root = new TreeItem<>("root");
+        root.setExpanded(true);
+        root.getChildren().addAll(List.of(new TreeItem<>("only"), new TreeItem<>("beside")));
+        TreeView<String> tree = new TreeView<>(root);
+        tree.setCellFactory(t -> new TreeCell<>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || "only".equals(item) ? null : item);
+                setGraphic(empty ? null : "only".equals(item) ? only : "beside".equals(item) ? beside : null);
+            }
+        });
+        show(tree);
+
+        fx(() -> tree.getSelectionModel().select(1));
+        TreeCell<?> row = (TreeCell<?>) only.getParent();
+        Region box = (Region) row.lookup(".text-box");
+        assertThat(box.isVisible()).isTrue();
+        assertThat(box.getBackground().getFills().getFirst().getFill()).isEqualTo(HIGHLIGHT);
+        assertThat(only.getTextFill()).isEqualTo(Color.WHITE);
+        Bounds label = only.getBoundsInParent();
+        assertThat(box.getBoundsInParent().contains(label.getCenterX(), box.getHeight() / 2)).isTrue();
+        assertThat(box.getBoundsInParent().getMinX()).isBetween(label.getMinX() - 3, label.getMinX());
+        assertThat(box.getBoundsInParent().getMaxX()).isBetween(label.getMaxX(), label.getMaxX() + 3);
+
+        // With a text, only that is highlighted: what's beside it stays black on white.
+        fx(() -> tree.getSelectionModel().clearAndSelect(2));
+        assertThat(only.getTextFill()).as("no longer selected").isEqualTo(Color.BLACK);
+        assertThat(beside.getTextFill()).isEqualTo(Color.BLACK);
+        Region besideBox = (Region) beside.getParent().lookup(".text-box");
+        assertThat(besideBox.getBoundsInParent().getMinX()).isGreaterThan(beside.getBoundsInParent().getMinX() + 20);
+        assertThat(((TreeCell<?>) beside.getParent()).getTextFill()).isEqualTo(Color.WHITE);
+    }
+
+    @Test
+    public void a_tree_row_being_edited_has_no_highlight_around_its_text_field() {
+        TreeItem<String> root = new TreeItem<>("root");
+        TreeView<String> tree = new TreeView<>(root);
+        tree.setEditable(true);
+        tree.setCellFactory(TextFieldTreeCell.forTreeView());
+        show(tree);
+        fx(() -> {
+            tree.getSelectionModel().select(0);
+            tree.edit(root);
+        });
+        TreeCell<?> row = (TreeCell<?>) tree.lookup(".text-field").getParent();
+        assertThat(row.isEditing()).isTrue();
+        assertThat(row.lookup(".text-box").isVisible()).isFalse();
+        fx(row::cancelEdit);
+        assertThat(row.lookup(".text-box").isVisible()).isTrue();
+        assertThat(row.getTextFill()).isEqualTo(Color.WHITE);
+    }
+
+    // ---- Text colours in selected rows ----
+
+    @Test
+    public void controls_in_selected_list_rows_are_as_readable_as_labels() {
+        List<Labeled> controls = List.of(new Label("Label"), new CheckBox("Check box"),
+                new RadioButton("Radio button"), new Hyperlink("Link"));
+        ListView<Labeled> list = new ListView<>();
+        list.getItems().addAll(controls);
+        CheckBox outside = new CheckBox("Outside");
+        show(new VBox(list, outside));
+
+        List<Paint> normal = controls.stream().map(Labeled::getTextFill).toList();
+        assertThat(normal.subList(0, 3)).containsOnly(Color.BLACK);
+        assertThat(normal.get(3)).as("a link").isNotEqualTo(Color.BLACK).isNotEqualTo(Color.WHITE);
+        for (int i = 0; i < controls.size(); i++) {
+            int index = i;
+            fx(() -> list.getSelectionModel().clearAndSelect(index));
+            for (int j = 0; j < controls.size(); j++) {
+                assertThat(controls.get(j).getTextFill()).as(controls.get(j).getText())
+                        .isEqualTo(j == i ? Color.WHITE : normal.get(j));
+            }
+        }
+        assertThat(outside.getTextFill()).isEqualTo(Color.BLACK);
+    }
+
+    @Test
+    public void labels_in_combo_box_cells_have_the_colour_of_the_text() {
+        ComboBox<String> combo = new ComboBox<>();
+        combo.getItems().addAll("One", "Two", "Three");
+        combo.setCellFactory(c -> new LabelCell());
+        combo.setButtonCell(new LabelCell());
+        combo.getSelectionModel().select(1);
+        Button other = new Button("Other");
+        show(new VBox(combo, other));
+
+        LabelCell field = (LabelCell) combo.getButtonCell();
+        fx(other::requestFocus);
+        assertThat(field.label.getTextFill()).as("in the field").isEqualTo(Color.BLACK);
+        fx(combo::requestFocus);
+        assertThat(field.getBackground().getFills().getFirst().getFill()).isEqualTo(HIGHLIGHT);
+        assertThat(field.label.getTextFill()).as("in the focused field").isEqualTo(Color.WHITE);
+
+        robot.moveTo(other); // away from the list: the selected row is lit
+        fx(combo::show);
+        assertThat(field.label.getTextFill()).as("in the field, list open").isEqualTo(Color.BLACK);
+        ListView<?> list = (ListView<?>) ((ComboBoxListViewSkin<?>) combo.getSkin()).getPopupContent();
+        assertThat(listLabels(list)).containsExactly(Color.BLACK, Color.WHITE, Color.BLACK);
+        Node third = listCells(list).get(2);
+        robot.moveTo(third);
+        WaitForAsyncUtils.waitForFxEvents();
+        assertThat(listLabels(list)).as("only the row under the mouse is lit")
+                .containsExactly(Color.BLACK, Color.BLACK, Color.WHITE);
+        fx(combo::hide);
+        fx(() -> combo.setDisable(true));
+        assertThat(field.label.getTextFill()).as("disabled").isEqualTo(field.getTextFill()).isNotEqualTo(Color.BLACK);
+    }
+
+    private static final Color HIGHLIGHT = Color.web("#0a246a");
+
+    /** Shows its text in a label, as cells with icons and layouts of their own do. */
+    private static final class LabelCell extends ListCell<String> {
+        final Label label = new Label();
+
+        @Override
+        protected void updateItem(String item, boolean empty) {
+            super.updateItem(item, empty);
+            label.setText(item);
+            setGraphic(empty ? null : new HBox(label));
+        }
+    }
+
+    private static List<LabelCell> listCells(ListView<?> list) {
+        return list.lookupAll(".list-cell").stream().map(LabelCell.class::cast).filter(c -> !c.isEmpty())
+                .sorted(Comparator.comparingInt(IndexedCell::getIndex)).toList();
+    }
+
+    private static List<Paint> listLabels(ListView<?> list) {
+        return listCells(list).stream().map(c -> c.label.getTextFill()).toList();
     }
 
     // ---- Helpers ----

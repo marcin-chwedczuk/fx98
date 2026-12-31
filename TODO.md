@@ -18,16 +18,6 @@ the sample pages.
    controls with the style class `button`), or document that bars with larger
    images set their own height, as the comment in the stylesheet says now.
 
-### Unreadable selection
-
-5. **A selected tree row with only a graphic looks blank**: white text and no
-   highlight. Fx98TreeCellSkin.placeTextBox should cover the graphic when the
-   cell has no text.
-6. **Wrong text colours in selected rows.** Labels in combo box cells are black
-   on navy or white on white (_combo-box.scss sets `-fx-text-fill` without
-   `-fx-text-base-color`; `-fx98-row-selection*` isn't defined there). Check
-   boxes, radio buttons and links in selected list rows stay black or blue.
-
 ### Windows and MDI
 
 12. **Handlers added for FrameEvent.CLOSE_REQUEST and HELP never run**, only
@@ -101,8 +91,7 @@ Component browser and CI:
   accordions, pagination, progress indicators or charts.
 - **19 of the 55 integration tests run only under Modena**; run the page sweeps
   under both themes.
-- No test covers MDI tiling and cascading, Ctrl+F6, the system menu, or keyboard
-  Move/Size.
+- No test covers MDI tiling and cascading, Ctrl+F6, or the system menu.
 
 ## Custom skins for the fx98 theme
 

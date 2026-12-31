@@ -15,7 +15,8 @@ $check-box-gap: 5px;
     @include focus-rect(0 0 0 ($text-x - 2px));
     -fx-padding: 0 1px 0 (-($text-x - 1px));
     -fx-label-padding: 0 0 0 ($text-x - $box-size);
-    -fx-text-fill: c(button-text);
+    // (Black, but white in a selected row, like labels.)
+    -fx-text-fill: -fx-text-base-color;
 
     &:focus-visible {
         @include focus-rect-shown;

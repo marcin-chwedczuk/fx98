@@ -39,10 +39,17 @@
     -fx98-emboss: transparent;
 }
 
-@mixin list-row-selected {
-    @include flat(-fx98-row-selection);
+// The row's text and that of any control inside it, links included.
+@mixin list-row-selected-text {
     -fx-text-fill: -fx98-row-selection-text;
     -fx-text-base-color: -fx98-row-selection-text;
+    -fx98-link: -fx98-row-selection-text;
+    -fx98-visited-link: -fx98-row-selection-text;
+}
+
+@mixin list-row-selected {
+    @include flat(-fx98-row-selection);
+    @include list-row-selected-text;
 }
 
 .list-view,
@@ -96,7 +103,8 @@
 // a white box with a black + or -), at x 5..13 of the level's 19px; the text
 // starts at x 21, an icon at x 20 with the text 5px after it. The skin draws
 // the dotted lines and puts a box behind the text: only the text is
-// highlighted, the focus rectangle around it (comctl32 treeview.c).
+// highlighted, the focus rectangle around it (comctl32 treeview.c). A row
+// with only a graphic (a check box, a box of labels) has that highlighted.
 .tree-cell {
     -fx-skin: "pl.marcinchwedczuk.fx98.theme.skins.Fx98TreeCellSkin";
     -fx-indent: 19px;
@@ -104,7 +112,10 @@
 
     &:filled:selected {
         -fx-text-fill: -fx98-row-selection-text;
-        -fx-text-base-color: -fx98-row-selection-text;
+    }
+
+    &:filled:selected:graphic-only {
+        @include list-row-selected-text;
     }
 
     > .tree-lines {
@@ -205,9 +216,7 @@
 // Cell selection (selection mode per cell): the cell is highlighted.
 .table-row-cell > .table-cell:selected,
 .tree-table-row-cell > .tree-table-cell:selected {
-    @include flat(-fx98-row-selection);
-    -fx-text-fill: -fx98-row-selection-text;
-    -fx-text-base-color: -fx98-row-selection-text;
+    @include list-row-selected;
 }
 
 .table-view:focused:row-selection > .virtual-flow > .clipped-container > .sheet > .table-row-cell:focused,
