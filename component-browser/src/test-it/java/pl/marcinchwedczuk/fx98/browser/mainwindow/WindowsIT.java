@@ -269,6 +269,74 @@ public class WindowsIT {
         assertThat(window.getLayoutX()).isEqualTo(x + 8);
     }
 
+    // ---- Default and cancel buttons of MDI children ----
+
+    @Test
+    public void enter_and_esc_press_only_the_active_childs_buttons() {
+        MdiDesktop desktop = desktop();
+        List<String> pressed = new ArrayList<>();
+        DialogChild a = new DialogChild("a", pressed, true);
+        DialogChild b = new DialogChild("b", pressed, true);
+        DialogChild plain = new DialogChild("plain", pressed, false);
+        fx(() -> {
+            desktop.open(a.window);
+            desktop.open(b.window);
+            desktop.open(plain.window);
+        });
+
+        press(plain.field, KeyCode.ENTER);
+        press(plain.field, KeyCode.ESCAPE);
+        assertThat(pressed).as("a window with no such buttons").isEmpty();
+
+        fx(() -> desktop.activate(a.window));
+        press(a.field, KeyCode.ENTER);
+        press(a.field, KeyCode.ESCAPE);
+        assertThat(pressed).containsExactly("a ok", "a cancel");
+        pressed.clear();
+
+        fx(() -> desktop.activate(b.window));
+        press(b.field, KeyCode.ENTER);
+        press(b.field, KeyCode.ESCAPE);
+        assertThat(pressed).containsExactly("b ok", "b cancel");
+        pressed.clear();
+
+        // Closing the one JavaFX registered last left the other's keys dead.
+        fx(b.window::close);
+        fx(() -> desktop.activate(a.window));
+        press(a.field, KeyCode.ENTER);
+        press(a.field, KeyCode.ESCAPE);
+        assertThat(pressed).containsExactly("a ok", "a cancel");
+        pressed.clear();
+
+        fx(() -> a.ok.setDisable(true));
+        press(a.field, KeyCode.ENTER);
+        assertThat(pressed).as("disabled").isEmpty();
+    }
+
+    @Test
+    public void enter_outside_the_desktop_presses_the_applications_own_default_button() {
+        List<String> pressed = new ArrayList<>();
+        MdiDesktop desktop = new MdiDesktop();
+        desktop.setPrefSize(500, 300);
+        TextField outside = new TextField();
+        Button apply = new Button("Apply");
+        apply.setDefaultButton(true);
+        apply.setOnAction(e -> pressed.add("application"));
+        DialogChild child = new DialogChild("child", pressed, true);
+        fx(() -> {
+            Stage stage = stage();
+            stage.setScene(new Scene(new VBox(outside, apply, desktop)));
+            stage.show();
+            desktop.open(child.window);
+        });
+        fx(outside::requestFocus);
+        press(outside, KeyCode.ENTER);
+        assertThat(pressed).containsExactly("application");
+        pressed.clear();
+        press(child.field, KeyCode.ENTER);
+        assertThat(pressed).containsExactly("child ok");
+    }
+
     // ---- Helpers ----
 
     /** An MDI child with a text field and, if asked, OK and Cancel buttons. */

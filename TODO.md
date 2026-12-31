@@ -27,10 +27,6 @@ the sample pages.
 
 ### Windows and MDI
 
-9. **Default and cancel buttons work across MDI children.** Esc in one child
-   presses Cancel in another; after one dialog closes, Enter and Esc are dead
-   in the other. JavaFX registers these buttons for the whole scene; only the
-   active child's should be registered.
 10. **Opening an MDI child can leave the focus in the previous one**, when its
     controls are inside a SplitPane or ScrollPane that has no skin yet
     (MdiDesktop.moveFocusInto). The demo's Explorer and Shut Down dialog work

@@ -14,6 +14,7 @@ import javafx.geometry.Rectangle2D;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.Button;
 import javafx.scene.control.CheckMenuItem;
 import javafx.scene.control.Menu;
 import javafx.scene.control.MenuItem;
@@ -28,6 +29,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
 
 /**
  * An MDI client area: the application-workspace grey, sunken, holding
@@ -37,7 +39,8 @@ import java.util.Map;
  * the focus); clicking a child or focusing a control in it activates it.
  * Maximizing one maximizes whichever child is active from then on, until it
  * is restored. Keys: Ctrl+F6 and Ctrl+Shift+F6 switch children, Ctrl+F4
- * closes the active one, Alt+- opens its system menu.
+ * closes the active one, Alt+- opens its system menu. Enter and Esc press the
+ * default and cancel buttons of the active child only.
  *
  * <p>The Window menu commands are {@link #cascade()}, {@link #tileVertically()},
  * {@link #tileHorizontally()} and {@link #arrangeIcons()}; {@link
@@ -89,12 +92,14 @@ public class MdiDesktop extends Region {
                 old.focusOwnerProperty().removeListener(focusOwnerListener);
                 old.windowProperty().removeListener(windowListener);
                 old.removeEventFilter(KeyEvent.KEY_PRESSED, keyFilter);
+                old.removeEventHandler(KeyEvent.KEY_PRESSED, dialogKeys);
                 windowListener.changed(null, old.getWindow(), null);
             }
             if (now != null) {
                 now.focusOwnerProperty().addListener(focusOwnerListener);
                 now.windowProperty().addListener(windowListener);
                 now.addEventFilter(KeyEvent.KEY_PRESSED, keyFilter);
+                now.addEventHandler(KeyEvent.KEY_PRESSED, dialogKeys);
                 windowListener.changed(null, null, now.getWindow());
             }
         });
@@ -318,6 +323,57 @@ public class MdiDesktop extends Region {
             e.consume();
         }
     };
+
+    /**
+     * Enter and Esc for the children's default and cancel buttons. JavaFX keeps
+     * one of each for the whole scene, the last one set, whichever window it is
+     * in; this runs before that and presses the active child's.
+     */
+    private final EventHandler<KeyEvent> dialogKeys = e -> {
+        if (e.isConsumed() || e.isShiftDown() || e.isControlDown() || e.isAltDown() || e.isMetaDown()) return;
+        Predicate<Button> kind = switch (e.getCode()) {
+            case ENTER -> Button::isDefaultButton;
+            case ESCAPE -> Button::isCancelButton;
+            default -> null;
+        };
+        // With no such button in any child, JavaFX does the right thing.
+        if (kind == null || windows.stream().allMatch(w -> findButton(w, kind) == null)) return;
+
+        Node focused = getScene().getFocusOwner();
+        MdiWindow target = activeWindow.get();
+        Button button = null;
+        for (Node n = focused; n != null; n = n.getParent()) {
+            if (n instanceof MdiWindow w && w.desktop != null) {
+                if (w.desktop != this) return; // another desktop's child, and its keys
+                target = w;
+                break;
+            }
+            // The focus is outside the desktop: the application's own button comes first.
+            if (n.getParent() == null && n != this) button = findButton(n, kind);
+        }
+        if (button == null) button = findButton(target, kind);
+        if (button != null && !button.isDisabled()) button.fire();
+        e.consume();
+    };
+
+    /** The first such button in {@code node}, a visible one if there is any; doesn't look into (other) MDI children. */
+    private static Button findButton(Node node, Predicate<Button> kind) {
+        Button visible = findButton(node, kind, true);
+        return visible != null ? visible : findButton(node, kind, false);
+    }
+
+    private static Button findButton(Node node, Predicate<Button> kind, boolean visibleOnly) {
+        if (node == null || visibleOnly && !node.isVisible()) return null;
+        if (node instanceof Button b && kind.test(b)) return b;
+        if (node instanceof Parent p) {
+            for (Node child : p.getChildrenUnmodifiable()) {
+                if (child instanceof MdiWindow) continue;
+                Button found = findButton(child, kind, visibleOnly);
+                if (found != null) return found;
+            }
+        }
+        return null;
+    }
 
     // ---- Window menu ----
 
