@@ -8,9 +8,15 @@ the sample pages.
 
 ### Cut-off content
 
-4. **Tool bar buttons and tabs don't grow.** `-fx-pref-height: 22px` in
-   _tool-bar.scss and `-fx-tab-max-height: 16px` in _tab-pane.scss cut off
-   larger icons and fonts. Check the demo's tool bars and all four tab sides.
+4. **Tool bar buttons don't grow** with larger icons and fonts:
+   `-fx-pref-height: 22px` in _tool-bar.scss cuts them off. It can't just go:
+   ToolBar sizes itself (and finds what overflows) from its items' preferred
+   heights and ignores their minimum, so text buttons would make 20px bars.
+   CSS can't say "at least 22px". To decide: skins for the buttons in tool
+   bars whose preferred height is at least the minimum (three small classes,
+   set with `-fx-skin` for `.tool-bar .button` and the like, which breaks other
+   controls with the style class `button`), or document that bars with larger
+   images set their own height, as the comment in the stylesheet says now.
 
 ### Unreadable selection
 

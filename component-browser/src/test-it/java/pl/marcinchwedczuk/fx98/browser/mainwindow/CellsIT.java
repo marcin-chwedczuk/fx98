@@ -2,22 +2,27 @@ package pl.marcinchwedczuk.fx98.browser.mainwindow;
 
 import javafx.beans.property.SimpleStringProperty;
 import javafx.geometry.Bounds;
+import javafx.geometry.Side;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Control;
 import javafx.scene.control.IndexedCell;
+import javafx.scene.control.Label;
 import javafx.scene.control.Skin;
+import javafx.scene.control.Tab;
+import javafx.scene.control.TabPane;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TreeItem;
 import javafx.scene.control.TreeTableCell;
 import javafx.scene.control.TreeTableColumn;
-import javafx.scene.control.TreeTableRow;
 import javafx.scene.control.TreeTableView;
 import javafx.scene.control.skin.TreeTableRowSkin;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
 import javafx.scene.shape.Rectangle;
 import javafx.stage.Stage;
 import org.junit.jupiter.api.AfterEach;
@@ -152,7 +157,7 @@ public class CellsIT {
         Button other = new Button("Other");
         fx(() -> {
             stage = new Stage();
-            stage.setScene(new Scene(new javafx.scene.layout.VBox(table, other), 420, 300));
+            stage.setScene(new Scene(new VBox(table, other), 420, 300));
             stage.show();
         });
         // Selecting, focusing and scrolling restyle the rows: JavaFX's style
@@ -191,6 +196,39 @@ public class CellsIT {
         assertThat(rowHeights(table, 3)).containsOnly(30.0);
         fx(() -> table.getSelectionModel().select(1));
         assertThat(rowHeights(table, 3)).containsOnly(30.0);
+    }
+
+    // ---- Tabs ----
+
+    @Test
+    public void tabs_grow_with_their_icons_and_fonts_on_every_side() {
+        for (Side side : Side.values()) {
+            Tab icon = new Tab("Icon", new Label());
+            icon.setGraphic(new Rectangle(32, 32));
+            TabPane tabs = new TabPane(new Tab("Text", new Label()), icon);
+            TabPane plain = new TabPane(new Tab("Text", new Label()));
+            TabPane large = new TabPane(new Tab("Text", new Label()));
+            large.setStyle("-fx-font-size: 24px;");
+            for (TabPane p : List.of(tabs, plain, large)) p.setSide(side);
+            show(new VBox(tabs, plain, large));
+
+            double standard = tabOf(plain, 0).getHeight();
+            assertThat(standard).as(side + ": text").isBetween(21.0, 22.0);
+            assertThat(tabOf(tabs, 1).getHeight()).as(side + ": a 32px icon").isEqualTo(standard + 16);
+            assertThat(tabOf(large, 0).getHeight()).as(side + ": a large font").isGreaterThan(standard + 8);
+            for (TabPane p : List.of(tabs, large)) {
+                Region tab = tabOf(p, p == tabs ? 1 : 0);
+                Region label = (Region) tab.lookup(".tab-label");
+                assertThat(label.getHeight()).as(side + ": label not cut").isEqualTo(label.prefHeight(-1));
+                Region row = (Region) p.lookup(".tab-header-area");
+                assertThat(row.getHeight()).as(side + ": the row holds the tab").isGreaterThanOrEqualTo(tab.getHeight());
+            }
+            fx(stage::hide);
+        }
+    }
+
+    private static Region tabOf(TabPane pane, int index) {
+        return pane.lookupAll(".tab").stream().map(Region.class::cast).toList().get(index);
     }
 
     // ---- Helpers ----

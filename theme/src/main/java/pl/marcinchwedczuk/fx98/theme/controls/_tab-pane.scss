@@ -54,9 +54,9 @@ $tab-lighting: (
 .tab-pane {
     -fx-skin: "pl.marcinchwedczuk.fx98.theme.skins.Fx98TabPaneSkin";
     // Tabs are 18px (Tahoma's 13px line + 2 + 3, as in Windows Me and Wine's
-    // tab.c); the selected one 2px more, up to the pane's far edge.
+    // tab.c); the selected one 2px more, up to the pane's far edge. Larger icons
+    // and fonts make them higher.
     -fx-tab-min-height: 16px;
-    -fx-tab-max-height: 16px;
 
     // The tab row sits against the panel; the selected tab reaches the
     // pane's far edge (Wine: items start SELECTED_TAB_OFFSET in, the selected
