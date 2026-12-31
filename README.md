@@ -125,6 +125,26 @@ the mouse and keyboard, or windows: those need integration tests.
 This makes `component-browser/target/component-browser.zip`, a standalone
 image with its own Java runtime.
 
+### Build a macOS application
+
+```
+./mvnw package -Pmacos-app -DskipTests
+```
+
+This makes `component-browser/target/macos/fx98 Component Browser.app`, which
+runs without Java installed: `jpackage` wraps the same runtime image. It is for
+the processor it was built on (Apple silicon or Intel), and it isn't signed with
+an Apple developer certificate, so macOS warns about it when it was downloaded
+from the internet.
+
+An application that uses fx98 needs nothing special for `jlink` and `jpackage`:
+`theme` and `controls` are named modules. Require them in `module-info.java`:
+
+```java
+requires pl.marcinchwedczuk.fx98.theme;
+requires pl.marcinchwedczuk.fx98.controls;
+```
+
 ### Rebuild the stylesheets
 
 The build compiles the `.scss` files. To recompile them alone, for example

@@ -15,6 +15,10 @@
     <description>fx98 component browser (demo application)</description>
 
     <properties>
+        <macos.app.name>fx98 Component Browser</macos.app.name>
+        <!-- Numbers only: macOS doesn't take -SNAPSHOT. -->
+        <macos.app.version>1.0.0</macos.app.version>
+
         <extra-jvm-options-when-running-tests>
             --add-opens javafx.graphics/com.sun.javafx.application=ALL-UNNAMED
             --add-opens javafx.graphics/com.sun.glass.ui=ALL-UNNAMED
@@ -196,6 +200,8 @@
                     <options>
                         <!-- Enable assertions -->
                         <option>-ea</option>
+                        <!-- JavaFX loads native libraries; without this Java warns about it. -->
+                        <option>--enable-native-access=javafx.graphics</option>
 
                         <!-- uncomment to enable debugger's "Attach to Process..." -->
                         <!--
@@ -212,4 +218,83 @@
             </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <!-- Makes target/macos/fx98 Component Browser.app: jpackage wraps the
+             runtime image that javafx:jlink (configured above) builds. -->
+        <profile>
+            <id>macos-app</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <!-- jpackage doesn't replace an application that is already there. -->
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-clean-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>remove-old-macos-app</id>
+                                <phase>prepare-package</phase>
+                                <goals>
+                                    <goal>clean</goal>
+                                </goals>
+                                <configuration>
+                                    <excludeDefaultDirectories>true</excludeDefaultDirectories>
+                                    <filesets>
+                                        <fileset>
+                                            <directory>${project.build.directory}/macos</directory>
+                                        </fileset>
+                                    </filesets>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.openjfx</groupId>
+                        <artifactId>javafx-maven-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>runtime-image</id>
+                                <phase>package</phase>
+                                <goals>
+                                    <goal>jlink</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>exec-maven-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>macos-app</id>
+                                <phase>package</phase>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <configuration>
+                                    <executable>${java.home}/bin/jpackage</executable>
+                                    <arguments>
+                                        <argument>--type</argument>
+                                        <argument>app-image</argument>
+                                        <argument>--name</argument>
+                                        <argument>${macos.app.name}</argument>
+                                        <argument>--app-version</argument>
+                                        <argument>${macos.app.version}</argument>
+                                        <argument>--runtime-image</argument>
+                                        <argument>${project.build.directory}/component-browser</argument>
+                                        <argument>--module</argument>
+                                        <argument>pl.marcinchwedczuk.fx98.browser/pl.marcinchwedczuk.fx98.browser.App</argument>
+                                        <argument>--java-options</argument>
+                                        <argument>--enable-native-access=javafx.graphics</argument>
+                                        <argument>--dest</argument>
+                                        <argument>${project.build.directory}/macos</argument>
+                                    </arguments>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>
